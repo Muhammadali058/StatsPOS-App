@@ -48,20 +48,20 @@ import com.graphees.statspos.presentation.ui.screens.main.login.CloseAppScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.SubscriptionsScreen
+import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.ViewPurchaseBillItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_orders.PurchaseOrdersScreen
-import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseItemsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.accounts.AccountsReportsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.items.ItemsReportsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.profit.ProfitReportsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.purchase.PurchaseReportsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.sales.SalesReportsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.stock.StockReportsScreen
-import com.graphees.statspos.presentation.ui.screens.sales.sales_bill.ViewSalesBillItemsScreen
 import com.graphees.statspos.presentation.ui.screens.sales.sales_bill.SalesItemsScreen
+import com.graphees.statspos.presentation.ui.screens.sales.sales_bill.ViewSalesBillItemsScreen
 import com.graphees.statspos.presentation.ui.screens.shopping_app.ShoppingAppScreen
-import com.graphees.statspos.presentation.ui.screens.utilities.settings.home.SalesSettingsScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.settings.SettingsScreen
+import com.graphees.statspos.presentation.ui.screens.utilities.settings.home.SalesSettingsScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UpdateUserScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UsersScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.gatepass.GatepassScreen
@@ -162,7 +162,6 @@ fun MainScreen(
 
     val sharedViewModel = hiltViewModel<SharedViewModel>()
     val backStack = rememberNavBackStack(TopRoutes.Home)
-//    val activity = LocalActivity.current as Activity
     BackHandler {
         if (backStack.size == 1) {
             activity.finish()

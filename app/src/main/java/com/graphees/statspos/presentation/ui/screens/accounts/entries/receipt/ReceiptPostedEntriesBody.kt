@@ -159,7 +159,6 @@ fun ReceiptPostedEntriesBody(
 
         if (share) {
             val image = pdfToImage(context, file)
-//            sharePdf(context, image)
             shareFileToWhatsApp(context, image, entry.contact!!)
         } else
             openPdf(context, file)

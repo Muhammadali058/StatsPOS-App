@@ -1,7 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.main.main
 
 import android.app.Activity
-import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
@@ -156,8 +155,8 @@ fun HomeScreen(
             },
         )
     }
-
-    // Edit data when update
+    
+    // Check App Subscription
     LaunchedEffect(Unit) {
         if (!state.hasLoadedOnce) {
             if (HP.appSubscription.isActive == true && HP.appSubscription.expiryDays!! <= 0) {

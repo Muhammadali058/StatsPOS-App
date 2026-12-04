@@ -1,10 +1,13 @@
 package com.graphees.statspos.presentation.viewmodels.accounts.entries
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.TotalReport
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.domain.repository.accounts.AccountsRepository
@@ -27,6 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LedgerViewModel @Inject constructor(
     private val api: AccountReportsRepository,
+    private val accountsRepository: AccountsRepository,
 ) : ViewModel() {
 
     // region ScreenState
@@ -157,6 +161,55 @@ class LedgerViewModel @Inject constructor(
             }
         }
     }
+
+    fun getEntry(entryId: Long, onSuccess: (EntryVoucher, List<AccountReport>?) -> Unit) {
+        viewModelScope.launch {
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
+
+            when (val result = accountsRepository.getEntry(entryId)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+
+                    val entryVoucher = Gson().get<EntryVoucher>(result.data.get("entry").asJsonArray.get(0).asJsonObject)
+                    var ledger: List<AccountReport>? = null
+
+                    if (HP.settings.showLedgerInVoucher == true) {
+                        ledger = Gson().getListOf<AccountReport>(result.data.get("ledger").asJsonArray)
+                    }
+
+                    onSuccess(entryVoucher, ledger)
+                }
+            }
+        }
+    }
+
+    fun deleteEntry(id: Long, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            if (state.value.isLoading)
+                return@launch
+
+            if (id == 0L)
+                return@launch
+
+            beforeRequest()
+
+            when (val result = accountsRepository.deleteEntry(id)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+
+                    onSuccess()
+                }
+            }
+        }
+    }
+
     // endregion
 
     // region Others

@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 data class EntryVoucher(
     var id: Long? = null,
     var accountName: String? = null,
+    var contact: String? = null,
     var accountId: Long? = null,
     var amount: Double? = null,
 

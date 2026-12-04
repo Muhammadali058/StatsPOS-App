@@ -15,6 +15,8 @@ data class AccountReport(
     var debit: Double? = null,
     var credit: Double? = null,
     var balance: Double? = null,
+    var entryType: Int? = null,
+    var entryId: Long? = null,
 
     var amount: Double? = null,
     var expense: String? = null,

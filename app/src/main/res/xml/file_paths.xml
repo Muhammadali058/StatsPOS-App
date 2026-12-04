@@ -9,4 +9,8 @@
         name="cache"
         path="." />
 
+    <cache-path
+        name="receipt_images"
+        path="receipt_images/" />
+
 </paths>

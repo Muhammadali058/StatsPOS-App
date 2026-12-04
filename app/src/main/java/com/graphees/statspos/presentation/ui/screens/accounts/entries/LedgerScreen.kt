@@ -42,15 +42,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.presentation.ui.components.AppButton
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.DateTextbox
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.ListColorIcon
 import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
 import com.graphees.statspos.presentation.ui.components.ListLabel
@@ -60,7 +59,6 @@ import com.graphees.statspos.presentation.ui.components.ListReportIcon
 import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.reports.accounts.ledgerReport
-import com.graphees.statspos.presentation.ui.theme.blue
 import com.graphees.statspos.presentation.ui.theme.green
 import com.graphees.statspos.presentation.ui.theme.red
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
@@ -73,6 +71,7 @@ import com.graphees.statspos.utils.EntryType
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import com.graphees.statspos.utils.getEntryType
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import kotlin.math.abs
@@ -83,6 +82,9 @@ private sealed class Routes : NavKey {
 
     @Serializable
     data class Entry(val entryType: EntryType) : Routes()
+
+    @Serializable
+    data class Voucher(val entryVoucher: EntryVoucher, val ledger:List<AccountReport>?) : Routes()
 }
 
 @Composable
@@ -91,6 +93,7 @@ fun LedgerScreen(
     onBack: () -> Unit,
 ) {
     val sharedViewModel = hiltViewModel<SharedViewModel>()
+    val ledgerViewModel = hiltViewModel<LedgerViewModel>()
 
     val backStack = rememberNavBackStack(Routes.Home)
     fun navigate(key: NavKey) {
@@ -108,9 +111,13 @@ fun LedgerScreen(
             entry<Routes.Home> {
                 Home(
                     sharedViewModel = sharedViewModel,
+                    viewModel = ledgerViewModel,
                     account = account,
                     onEntryClick = { entryType ->
                         navigate(Routes.Entry(entryType))
+                    },
+                    onVoucherClick = { entryVoucher, ledger->
+                        navigate(Routes.Voucher(entryVoucher, ledger))
                     },
                     onBack = onBack,
                 )
@@ -125,6 +132,17 @@ fun LedgerScreen(
                     }
                 )
             }
+            entry<Routes.Voucher> { key->
+                EntryVoucherScreen (
+                    sharedViewModel = sharedViewModel,
+                    viewModel = ledgerViewModel,
+                    entry  = key.entryVoucher,
+                    ledger = key.ledger,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
         }
     )
 }
@@ -132,12 +150,13 @@ fun LedgerScreen(
 @Composable
 private fun Home(
     sharedViewModel: SharedViewModel,
+    viewModel: LedgerViewModel,
     account: Accounts,
     onEntryClick: (EntryType) -> Unit,
+    onVoucherClick: (EntryVoucher, List<AccountReport>?) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val viewModel = hiltViewModel<LedgerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -283,15 +302,22 @@ private fun Home(
                             }
 
                             Spacer(Modifier.width(8.dp))
-                            Column(
-                                verticalArrangement = Arrangement.Top,
+                            Row(
+                                verticalAlignment = Alignment.Bottom,
+//                                verticalArrangement = Arrangement.Top,
                             ) {
-                                ListReportIcon{
+                                ListReportIcon(
+                                    buttonSize = 32.dp,
+                                    size = 20.dp,
+                                ){
                                     showLedger()
                                 }
                                 if(account.contact!!.isNotEmpty()) {
-                                    Spacer(Modifier.height(10.dp))
-                                    ListWhatsappIcon {
+                                    Spacer(Modifier.width(8.dp))
+                                    ListWhatsappIcon(
+                                        buttonSize = 32.dp,
+                                        size = 20.dp,
+                                    ) {
                                         showLedger(true)
                                     }
                                 }
@@ -382,6 +408,15 @@ private fun Home(
                             modifier = Modifier
                                 .weight(1f),
                             items = state.accountReport,
+                            onClick = { entryId->
+                                viewModel.getEntry(
+                                    entryId = entryId,
+                                    onSuccess = { entryVoucher, ledger ->
+                                        onVoucherClick(entryVoucher, ledger)
+                                    }
+                                )
+
+                            }
                         )
                     }
                     // endregion
@@ -456,6 +491,7 @@ private fun DateBox(
 private fun BodyList(
     modifier: Modifier = Modifier,
     items: List<AccountReport>,
+    onClick:(Long)->Unit,
 ) {
     LazyColumn(
         modifier = modifier
@@ -463,7 +499,10 @@ private fun BodyList(
             .background(MaterialTheme.colorScheme.background)
     ) {
         items(items.reversed()) { item ->
-            ListCard(item = item)
+            ListCard(
+                item = item,
+                onClick = onClick,
+            )
         }
     }
 }
@@ -472,6 +511,7 @@ private fun BodyList(
 private fun ListCard(
     modifier: Modifier = Modifier,
     item: AccountReport,
+    onClick:(Long)->Unit,
 ) {
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
     val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
@@ -480,7 +520,9 @@ private fun ListCard(
         modifier = modifier,
         shape = RectangleShape,
         onClick = {
-
+            if(item.entryType == getEntryType(EntryType.RECEIPT) || item.entryType == getEntryType(EntryType.PAYMENT)){
+                onClick(item.entryId!!)
+            }
         },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

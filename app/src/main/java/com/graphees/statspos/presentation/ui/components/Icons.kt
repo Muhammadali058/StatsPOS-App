@@ -319,8 +319,8 @@ fun FilterIcon(
 fun ListColorIcon(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,
-    buttonSize: Dp = 26.dp,
-    size: Dp = 14.dp,
+    buttonSize: Dp = 30.dp,
+    size: Dp = 18.dp,
     cornerRadius: Dp = 5.dp,
     color: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     onClick: () -> Unit,
@@ -339,12 +339,16 @@ fun ListColorIcon(
 @Composable
 fun ListWhatsappIcon(
     modifier: Modifier = Modifier,
+    buttonSize: Dp = 30.dp,
+    size: Dp = 18.dp,
     onClick: () -> Unit,
 ) {
     ListColorIcon(
         modifier = modifier,
         icon = R.drawable.whatsapp_outlined,
         color = greenWhatsapp,
+        buttonSize = buttonSize,
+        size = size,
         onClick = onClick
     )
 }
@@ -352,12 +356,16 @@ fun ListWhatsappIcon(
 @Composable
 fun ListReportIcon(
     modifier: Modifier = Modifier,
+    buttonSize: Dp = 30.dp,
+    size: Dp = 18.dp,
     onClick: () -> Unit,
 ) {
     ListColorIcon(
         modifier = modifier,
         icon = R.drawable.report,
         color = blue,
+        buttonSize = buttonSize,
+        size = size,
         onClick = onClick
     )
 }
@@ -365,12 +373,16 @@ fun ListReportIcon(
 @Composable
 fun ListCallIcon(
     modifier: Modifier = Modifier,
+    buttonSize: Dp = 30.dp,
+    size: Dp = 16.dp,
     onClick: () -> Unit,
 ) {
     ListColorIcon(
         modifier = modifier,
         icon = R.drawable.call,
         color = blue,
+        buttonSize = buttonSize,
+        size = size,
         onClick = onClick
     )
 }

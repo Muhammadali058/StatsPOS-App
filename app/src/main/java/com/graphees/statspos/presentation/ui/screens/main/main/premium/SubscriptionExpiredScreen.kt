@@ -107,12 +107,12 @@ fun SubscriptionExpiredScreen(
                             HP.getFormatedDate(HP.toLocalDate(HP.appSubscription.expiryDate!!))
                         )
 
-                        Spacer(Modifier.height(12.dp))
-
-                        InfoRow(
-                            "Package",
-                            "Starting from Rs. 1,000 / Month"
-                        )
+//                        Spacer(Modifier.height(12.dp))
+//
+//                        InfoRow(
+//                            "Package",
+//                            "Starting from Rs. 1,000 / Month"
+//                        )
                     }
                 }
             }

@@ -71,7 +71,6 @@ sealed class TopRoutes : NavKey {
     data object Help : TopRoutes()
 
     // endregion
-
     // region Sales
     @Serializable
     data class AddUpdateSales(
@@ -170,4 +169,5 @@ sealed class TopRoutes : NavKey {
     @Serializable
     data object AuditReports : TopRoutes()
     // endregion
+
 }

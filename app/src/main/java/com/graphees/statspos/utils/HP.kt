@@ -226,13 +226,6 @@ object HP {
                 )
             }
             banks = Gson().getListOf<DropdownItem>(jsonObject.get("banks").asJsonArray)
-//            subBanks = jsonObject.get("subBanks").asJsonArray.map { obj ->
-//                DropdownItem(
-//                    id = obj.asJsonObject.get("id").asLong,
-//                    name = obj.asJsonObject.get("name").asString,
-//                    mainId = obj.asJsonObject.get("bankId").asLong,
-//                )
-//            }
             warehouses = Gson().getListOf<DropdownItem>(jsonObject.get("warehouses").asJsonArray)
             branches = Gson().getListOf<DropdownItem>(jsonObject.get("branches").asJsonArray)
             branchGroups =
@@ -260,24 +253,37 @@ object HP {
         return DB.HOST + "/" + clientId.toString() + "/images/" + imageUrl
     }
 
-    fun formatDecimal(rate: Double?, numberOfDecimals: Int = 2, mustDecimals: Int = 0): String {
-        if (rate == null) {
-            return ""
-        }
 
-        val pattern = if (numberOfDecimals > 0) {
+    fun formatDecimal(
+        rate: Double?,
+        numberOfDecimals: Int = 2,
+        mustDecimals: Int = 0,
+        addComma: Boolean = false
+    ): String {
+        if (rate == null) return ""
+
+        val basePattern = if (numberOfDecimals > 0) {
             "0." + "#".repeat(numberOfDecimals)
         } else {
             "0"
         }
 
+        val pattern = if (addComma) {
+            if (numberOfDecimals > 0)
+                "#,##$basePattern"
+            else
+                "#,##0"
+        } else {
+            basePattern
+        }
+
         val df = DecimalFormat(pattern)
         val value = df.format(rate)
 
-        if (value.contains('.'))
-            return value
-        else {
-            return if (mustDecimals > 0)
+        return if (value.contains('.')) {
+            value
+        } else {
+            if (mustDecimals > 0)
                 value + "." + "0".repeat(mustDecimals)
             else
                 value

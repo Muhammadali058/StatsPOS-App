@@ -1,5 +1,6 @@
 package com.graphees.statspos.presentation.viewmodels.accounts.entries.receipt
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.graphees.statspos.domain.models.DropdownItem
@@ -215,8 +216,7 @@ class ReceiptEntriesViewModel @Inject constructor(
                     var ledger: List<AccountReport>? = null
 
                     if (HP.settings.showLedgerInVoucher == true) {
-                        ledger =
-                            Gson().getListOf<AccountReport>(result.data.get("ledger").asJsonArray)
+                        ledger = Gson().getListOf<AccountReport>(result.data.get("ledger").asJsonArray)
                     }
 
                     onSuccess(entryVoucher, ledger)

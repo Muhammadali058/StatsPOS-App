@@ -554,7 +554,7 @@ private fun ListCard(
                         ListWhatsappIcon {
                             openWhatsapp(context, item.contact!!)
                         }
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(8.dp))
                         ListCallIcon {
                             openCall(context, item.contact!!)
                         }

@@ -404,7 +404,7 @@ private fun ListCard(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        if(HP.userRights.accountsReport == true) {
+                        if(HP.userRights.entry == true) {
                             Spacer(Modifier.width(8.dp))
                             ArrowIconButton {
                                 onItemClick(item)

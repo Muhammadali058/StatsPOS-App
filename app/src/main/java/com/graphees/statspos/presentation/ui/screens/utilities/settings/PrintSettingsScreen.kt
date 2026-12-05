@@ -268,50 +268,62 @@ private fun Body(
     onShowItemDiscChange: (Boolean) -> Unit,
     onShowTotalDiscChange: (Boolean) -> Unit,
 ) {
-    Row (
+    val paddingBottom = 24.dp
+
+    Row(
         modifier = Modifier
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ){
-        AppSwitch(
-            checked = showUrdu,
-            onCheckedChange = onShowUrduChange,
-            label = "Show Urdu"
-        )
-        AppSwitch(
-            checked = showLogo,
-            onCheckedChange = onShowLogoChange,
-            label = "Show Logo"
-        )
-    }
-    Spacer(Modifier.height(24.dp))
-    Row (
-        modifier = Modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ){
-        AppSwitch(
-            checked = showItemDiscPercent,
-            onCheckedChange = onShowItemDiscPercentChange,
-            label = "Show Percent Disc"
-        )
-        AppSwitch(
-            checked = showItemDisc,
-            onCheckedChange = onShowItemDiscChange,
-            label = "Show Item Disc"
-        )
-    }
-    Spacer(Modifier.height(24.dp))
-    Row (
-        modifier = Modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ){
-        AppSwitch(
-            checked = showTotalDisc,
-            onCheckedChange = onShowTotalDiscChange,
-            label = "Show Total Disc"
-        )
+    ) {
+        // region Column 1
+        Column(
+            modifier =
+                Modifier.weight(1f),
+        ){
+            AppSwitch(
+                modifier = Modifier
+                    .padding(bottom = paddingBottom),
+                checked = showUrdu,
+                onCheckedChange = onShowUrduChange,
+                label = "Show Urdu"
+            )
+            AppSwitch(
+                modifier = Modifier
+                    .padding(bottom = paddingBottom),
+                checked = showItemDiscPercent,
+                onCheckedChange = onShowItemDiscPercentChange,
+                label = "Show Percent Disc"
+            )
+            AppSwitch(
+                modifier = Modifier
+                    .padding(bottom = paddingBottom),
+                checked = showLogo,
+                onCheckedChange = onShowLogoChange,
+                label = "Show Logo"
+            )
+        }
+        // endregion
+
+        // region Column 2
+        Column(
+            modifier =
+                Modifier.weight(1f),
+        ){
+            AppSwitch(
+                modifier = Modifier
+                    .padding(bottom = paddingBottom),
+                checked = showTotalDisc,
+                onCheckedChange = onShowTotalDiscChange,
+                label = "Show Total Disc"
+            )
+            AppSwitch(
+                modifier = Modifier
+                    .padding(bottom = paddingBottom),
+                checked = showItemDisc,
+                onCheckedChange = onShowItemDiscChange,
+                label = "Show Item Disc"
+            )
+        }
+        // endregion
     }
 }
 

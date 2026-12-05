@@ -332,7 +332,9 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-            onItemClick(item)
+            if(HP.userRights.entry == true) {
+                onItemClick(item)
+            }
         }
     ) {
         Row(

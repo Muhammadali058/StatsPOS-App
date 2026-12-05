@@ -44,6 +44,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.presentation.ui.components.AppButton
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
@@ -58,7 +59,6 @@ import com.graphees.statspos.presentation.ui.components.ListMainHeading
 import com.graphees.statspos.presentation.ui.components.ListMainLabel
 import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
 import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.EntryScreen
 import com.graphees.statspos.presentation.ui.screens.reports.accounts.ledgerReport
 import com.graphees.statspos.presentation.ui.theme.blue
 import com.graphees.statspos.presentation.ui.theme.green
@@ -73,6 +73,7 @@ import com.graphees.statspos.utils.EntryType
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import com.graphees.statspos.utils.getEntryType
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import kotlin.math.abs
@@ -83,6 +84,9 @@ private sealed class BankStatementRoutes : NavKey {
 
     @Serializable
     data class Entry(val entryType: EntryType) : BankStatementRoutes()
+
+    @Serializable
+    data class Voucher(val entryVoucher: EntryVoucher, val ledger:List<AccountReport>?) : BankStatementRoutes()
 }
 
 @Composable
@@ -91,6 +95,7 @@ fun BankStatementScreen(
     onBack: () -> Unit,
 ) {
     val sharedViewModel = hiltViewModel<SharedViewModel>()
+    val ledgerViewModel = hiltViewModel<LedgerViewModel>()
 
     val backStack = rememberNavBackStack(BankStatementRoutes.Home)
     fun navigate(key: NavKey) {
@@ -108,9 +113,13 @@ fun BankStatementScreen(
             entry<BankStatementRoutes.Home> {
                 Home(
                     sharedViewModel = sharedViewModel,
+                    viewModel = ledgerViewModel,
                     account = account,
                     onEntryClick = { entryType ->
                         navigate(BankStatementRoutes.Entry(entryType))
+                    },
+                    onVoucherClick = { entryVoucher, ledger->
+                        navigate(BankStatementRoutes.Voucher(entryVoucher, ledger))
                     },
                     onBack = onBack,
                 )
@@ -125,6 +134,17 @@ fun BankStatementScreen(
                     }
                 )
             }
+            entry<BankStatementRoutes.Voucher> { key->
+                BankEntryVoucherScreen (
+                    sharedViewModel = sharedViewModel,
+                    viewModel = ledgerViewModel,
+                    entry  = key.entryVoucher,
+                    ledger = key.ledger,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
         }
     )
 }
@@ -132,12 +152,13 @@ fun BankStatementScreen(
 @Composable
 private fun Home(
     sharedViewModel: SharedViewModel,
+    viewModel: LedgerViewModel,
     account: Accounts,
     onEntryClick: (EntryType) -> Unit,
+    onVoucherClick: (EntryVoucher, List<AccountReport>?) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val viewModel = hiltViewModel<LedgerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -386,6 +407,14 @@ private fun Home(
                             modifier = Modifier
                                 .weight(1f),
                             items = state.accountReport,
+                            onClick = { entryId->
+                                viewModel.getEntry(
+                                    entryId = entryId,
+                                    onSuccess = { entryVoucher, ledger ->
+                                        onVoucherClick(entryVoucher, ledger)
+                                    }
+                                )
+                            }
                         )
                     }
                     // endregion
@@ -460,6 +489,7 @@ private fun DateBox(
 private fun BodyList(
     modifier: Modifier = Modifier,
     items: List<AccountReport>,
+    onClick:(Long)->Unit,
 ) {
     LazyColumn(
         modifier = modifier
@@ -467,7 +497,10 @@ private fun BodyList(
             .background(MaterialTheme.colorScheme.background)
     ) {
         items(items.reversed()) { item ->
-            ListCard(item = item)
+            ListCard(
+                item = item,
+                onClick = onClick,
+            )
         }
     }
 }
@@ -476,6 +509,7 @@ private fun BodyList(
 private fun ListCard(
     modifier: Modifier = Modifier,
     item: AccountReport,
+    onClick:(Long)->Unit,
 ) {
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
     val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
@@ -484,7 +518,9 @@ private fun ListCard(
         modifier = modifier,
         shape = RectangleShape,
         onClick = {
-
+            if(item.entryType == getEntryType(EntryType.RECEIPT) || item.entryType == getEntryType(EntryType.PAYMENT)){
+                onClick(item.entryId!!)
+            }
         },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,

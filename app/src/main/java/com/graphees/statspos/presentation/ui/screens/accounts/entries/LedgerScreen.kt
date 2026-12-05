@@ -415,7 +415,6 @@ private fun Home(
                                         onVoucherClick(entryVoucher, ledger)
                                     }
                                 )
-
                             }
                         )
                     }

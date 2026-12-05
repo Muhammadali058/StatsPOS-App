@@ -422,7 +422,7 @@ private fun ListCard(
                     Row(
                         modifier = Modifier.weight(1f),
                     ) {
-                        if (HP.userRights.accountsReport == true) {
+                        if (HP.userRights.entry == true) {
                             ListReportIcon {
                                 onReportClick(item)
                             }

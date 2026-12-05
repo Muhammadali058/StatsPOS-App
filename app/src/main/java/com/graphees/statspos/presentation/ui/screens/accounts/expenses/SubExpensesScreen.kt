@@ -40,7 +40,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.domain.models.accounts.Expenses
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -49,16 +48,12 @@ import com.graphees.statspos.presentation.ui.components.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.EditIconButton
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ListCard
-import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.ListMainLabel
 import com.graphees.statspos.presentation.ui.components.ListReportIcon
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.screens.accounts.banks.BankStatementScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.expenses.SubExpensesViewModel
@@ -68,7 +63,6 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import kotlinx.serialization.Serializable
-import kotlin.math.exp
 
 private sealed class SubRoutes : NavKey {
     @Serializable
@@ -79,7 +73,7 @@ private sealed class SubRoutes : NavKey {
         SubRoutes()
 
     @Serializable
-    data class Ledger(val account: Accounts) : SubRoutes()
+    data class Entry(val account: Accounts) : SubRoutes()
 }
 
 @Composable
@@ -109,8 +103,8 @@ fun SubExpensesScreen(
                     onAddButtonClick = { updateId, isUpdated ->
                         navigate(SubRoutes.AddUpdateSubExpense(updateId, isUpdated, expenseId))
                     },
-                    onLedgerClick = { account ->
-                        navigate(SubRoutes.Ledger(account))
+                    onEntryClick = { account ->
+                        navigate(SubRoutes.Entry(account))
                     },
                     onReportClick = { subExpenseId ->
                         onReportClick(subExpenseId)
@@ -129,10 +123,10 @@ fun SubExpensesScreen(
                     }
                 )
             }
-            entry<SubRoutes.Ledger> { key ->
+            entry<SubRoutes.Entry> { key ->
                 ExpenseEntryScreen (
                     sharedViewModel = sharedViewModel,
-                    subExpenseId = key.account.id!!,
+                    account = key.account,
                     onBack = {
                         backStack.removeLastOrNull()
                     },
@@ -147,7 +141,7 @@ private fun Home(
     sharedViewModel: SharedViewModel,
     expenseId: Long,
     onAddButtonClick: (Long, Boolean) -> Unit,
-    onLedgerClick: (Accounts) -> Unit,
+    onEntryClick: (Accounts) -> Unit,
     onReportClick: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -282,7 +276,7 @@ private fun Home(
                         },
                         items = state.list,
                         onItemClick = { subExpense ->
-                            onLedgerClick(subExpense)
+                            onEntryClick(subExpense)
                         },
                         onEditClick = { subExpense ->
                             onAddButtonClick(subExpense.id!!, true)
@@ -359,7 +353,9 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-            onItemClick(item)
+            if(HP.userRights.entry == true) {
+                onItemClick(item)
+            }
         }
     ) {
         Row(
@@ -403,7 +399,7 @@ private fun ListCard(
                     Row(
                         modifier = Modifier.weight(1f),
                     ) {
-                        if(HP.userRights.accountsReport == true) {
+                        if(HP.userRights.entry == true) {
                             ListReportIcon {
                                 onReportClick(item)
                             }

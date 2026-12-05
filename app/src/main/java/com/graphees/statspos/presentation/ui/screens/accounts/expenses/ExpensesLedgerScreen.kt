@@ -36,7 +36,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
+import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -54,17 +61,80 @@ import com.graphees.statspos.presentation.ui.theme.red
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.openPdf
+import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.entries.LedgerViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.expenses.ExpenseReportViewModel
+import com.graphees.statspos.utils.EntryType
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import com.graphees.statspos.utils.getEntryType
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import kotlin.math.abs
 
+private sealed class ExpenseRoutes : NavKey {
+    @Serializable
+    data object Home : ExpenseRoutes()
+
+    @Serializable
+    data class Voucher(val entryVoucher: EntryVoucher) : ExpenseRoutes()
+}
 @Composable
 fun ExpensesLedgerScreen(
     expenseId: Long,
     subExpenseId: Long,
+    onBack: () -> Unit,
+){
+    val sharedViewModel = hiltViewModel<SharedViewModel>()
+    val ledgerViewModel = hiltViewModel<LedgerViewModel>()
+
+    val backStack = rememberNavBackStack(ExpenseRoutes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<ExpenseRoutes.Home> {
+                Home(
+                    sharedViewModel = sharedViewModel,
+                    ledgerViewModel = ledgerViewModel,
+                    expenseId = expenseId,
+                    subExpenseId = subExpenseId,
+                    onVoucherClick = { entryVoucher ->
+                        navigate(ExpenseRoutes.Voucher(entryVoucher))
+                    },
+                    onBack = onBack,
+                )
+            }
+            entry<ExpenseRoutes.Voucher> { key->
+                ExpenseEntryVoucherScreen (
+                    sharedViewModel = sharedViewModel,
+                    viewModel = ledgerViewModel,
+                    entry  = key.entryVoucher,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
+    sharedViewModel: SharedViewModel,
+    ledgerViewModel: LedgerViewModel,
+    expenseId: Long,
+    subExpenseId: Long,
+    onVoucherClick: (EntryVoucher) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -105,6 +175,14 @@ fun ExpensesLedgerScreen(
                 showErrorDialog = false
             },
         )
+    }
+
+    val sharedViewModelState by sharedViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(sharedViewModelState.dataChanged) {
+        if (sharedViewModelState.dataChanged) {
+            viewModel.loadExpenses()
+            sharedViewModel.consumeDataChanged()
+        }
     }
 
     fun showLedger(
@@ -245,7 +323,7 @@ fun ExpensesLedgerScreen(
                     ) {
                         Row(
                             modifier = Modifier
-                                .weight(1f),
+                                .weight(1.5f),
                         ) {
 
                         }
@@ -256,7 +334,7 @@ fun ExpensesLedgerScreen(
                         ) {
                             Column(
                                 modifier = Modifier
-                                    .weight(1f),
+                                    .fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 ListMainHeading("Amount")
@@ -279,6 +357,14 @@ fun ExpensesLedgerScreen(
                             modifier = Modifier
                                 .weight(1f),
                             items = state.accountReport,
+                            onClick = { entryId->
+                                ledgerViewModel.getEntry(
+                                    entryId = entryId,
+                                    onSuccess = { entryVoucher, ledger ->
+                                        onVoucherClick(entryVoucher)
+                                    }
+                                )
+                            }
                         )
                     }
                     // endregion
@@ -321,14 +407,18 @@ private fun DateBox(
 private fun BodyList(
     modifier: Modifier = Modifier,
     items: List<AccountReport>,
+    onClick:(Long)->Unit,
 ) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        items(items.reversed()) { item ->
-            ListCard(item = item)
+        items(items) { item ->
+            ListCard(
+                item = item,
+                onClick = onClick,
+            )
         }
     }
 }
@@ -337,6 +427,7 @@ private fun BodyList(
 private fun ListCard(
     modifier: Modifier = Modifier,
     item: AccountReport,
+    onClick:(Long)->Unit,
 ) {
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
     val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
@@ -345,7 +436,9 @@ private fun ListCard(
         modifier = modifier,
         shape = RectangleShape,
         onClick = {
-
+            if(item.entryType == getEntryType(EntryType.EXPENSE)){
+                onClick(item.entryId!!)
+            }
         },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -364,7 +457,7 @@ private fun ListCard(
             ) {
                 Column(
                     modifier = Modifier
-                        .weight(1f),
+                        .weight(1.5f),
                 ) {
                     ListHeading(item.naration.toString())
                     Spacer(Modifier.height(8.dp))
@@ -380,7 +473,7 @@ private fun ListCard(
                 ) {
                     Column(
                         modifier = Modifier
-                            .weight(1f),
+                            .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         ListHeading(

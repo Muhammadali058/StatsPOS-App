@@ -781,7 +781,7 @@ private fun HomeBody(
 
         item {
             HomeTitle(
-                "Create Accounts",
+                "Accounts",
                 subTitle = "Manage your financial accounts",
                 icon = R.drawable.accounts,
                 access = HP.userRights.accounts == true

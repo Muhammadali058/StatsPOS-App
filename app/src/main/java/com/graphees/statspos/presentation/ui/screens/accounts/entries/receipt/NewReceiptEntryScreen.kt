@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.AppSwitch
 import com.graphees.statspos.presentation.ui.components.AppText
 import com.graphees.statspos.presentation.ui.components.BalanceBox
@@ -52,6 +54,7 @@ import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.MOPSection
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.entries.receipt.NewReceiptEntryViewModel
@@ -64,14 +67,15 @@ import kotlinx.coroutines.yield
 import java.time.LocalDate
 
 @Composable
-fun NewReceiptEntryBody(
+fun NewReceiptEntryScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState
+    onBack:()->Unit,
 ) {
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
     val viewModel = hiltViewModel<NewReceiptEntryViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -99,91 +103,109 @@ fun NewReceiptEntryBody(
         )
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            AppSnackbarHost(
+                snackbarHostState = snackbarHostState,
+            )
+        },
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Receipt Entry",
+            )
+        }
+    ) { innerPadding ->
+        Box(
             Modifier
                 .fillMaxSize()
-                .padding(top = 8.dp, bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState),
+                    .fillMaxSize()
+                    .padding(top = 8.dp, bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Body(
-                    accountFocusRequester = accountFocusRequester,
-                    amountFocusRequester = amountFocusRequester,
-                    customerName = state.customerName,
-                    vendorName = state.vendorName,
-                    isVendor = state.isVendor,
-                    amount = state.amount,
-                    date = state.date,
-                    naration = state.naration,
-                    balance = state.balance,
-                    remarks = state.remarks,
-                    onCustomerNameChange = viewModel::onCustomerNameChange,
-                    onVendorNameChange = viewModel::onVendorNameChange,
-                    onCustomerSelected = { customer ->
-                        viewModel.onCustomerIdChange(customer.id)
-                        scope.launch {
-                            yield()
-                            amountFocusRequester.requestFocus()
-                        }
-                    },
-                    onVendorSelected = { vendor ->
-                        viewModel.onVendorIdChange(vendor.id)
-                        scope.launch {
-                            yield()
-                            amountFocusRequester.requestFocus()
-                        }
-                    },
-                    onIsVendorChanged = viewModel::onIsVendorChange,
-                    onAmountChanged = viewModel::onAmountChange,
-                    onDateChanged = viewModel::onDateChange,
-                    onNarationChanged = viewModel::onNarationChange,
-                )
-                MOPSection(
-                    mop = state.mop,
-                    bank = state.bank,
-                    onMOPChange = viewModel::onMOPChange,
-                    onBankSelected = viewModel::onBankSelected,
-                )
-            }
-
-            // Post Button
-            Box(
-                modifier = Modifier
-                    .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    .windowInsetsPadding(
-                        WindowInsets.navigationBars
-                            .union(WindowInsets.ime)
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Body(
+                        accountFocusRequester = accountFocusRequester,
+                        amountFocusRequester = amountFocusRequester,
+                        customerName = state.customerName,
+                        vendorName = state.vendorName,
+                        isVendor = state.isVendor,
+                        amount = state.amount,
+                        date = state.date,
+                        naration = state.naration,
+                        balance = state.balance,
+                        remarks = state.remarks,
+                        onCustomerNameChange = viewModel::onCustomerNameChange,
+                        onVendorNameChange = viewModel::onVendorNameChange,
+                        onCustomerSelected = { customer ->
+                            viewModel.onCustomerIdChange(customer.id)
+                            scope.launch {
+                                yield()
+                                amountFocusRequester.requestFocus()
+                            }
+                        },
+                        onVendorSelected = { vendor ->
+                            viewModel.onVendorIdChange(vendor.id)
+                            scope.launch {
+                                yield()
+                                amountFocusRequester.requestFocus()
+                            }
+                        },
+                        onIsVendorChanged = viewModel::onIsVendorChange,
+                        onAmountChanged = viewModel::onAmountChange,
+                        onDateChanged = viewModel::onDateChange,
+                        onNarationChanged = viewModel::onNarationChange,
                     )
-            ) {
-                if (state.isSaving) {
-                    AppCircularProgressIndicator()
-                } else {
-                    AppSaveButton(
-                        text = "Post"
-                    ) {
-                        viewModel.passEntry {
-                            context.showToast("Enter posted successfully")
-                            sharedViewModel.notifyDataChanged()
-                            keyboardController?.hide()
+                    MOPSection(
+                        mop = state.mop,
+                        bank = state.bank,
+                        onMOPChange = viewModel::onMOPChange,
+                        onBankSelected = viewModel::onBankSelected,
+                    )
+                }
+
+                // Post Button
+                Box(
+                    modifier = Modifier
+                        .padding(ConstantPaddings.BODY_HORIZONTAL)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars
+                                .union(WindowInsets.ime)
+                        )
+                ) {
+                    if (state.isSaving) {
+                        AppCircularProgressIndicator()
+                    } else {
+                        AppSaveButton(
+                            text = "Post"
+                        ) {
+                            viewModel.passEntry {
+                                context.showToast("Enter posted successfully")
+                                sharedViewModel.notifyDataChanged()
+                                keyboardController?.hide()
 //                            accountFocusRequester.requestFocus()
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (state.isLoading) {
-            ProgressBarLayout()
+            if (state.isLoading) {
+                ProgressBarLayout()
+            }
         }
     }
 }

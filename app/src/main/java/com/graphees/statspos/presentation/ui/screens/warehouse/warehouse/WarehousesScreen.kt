@@ -63,63 +63,10 @@ import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import kotlinx.serialization.Serializable
 
-private sealed class Routes : NavKey {
-    @Serializable
-    data object Home : Routes()
-
-    @Serializable
-    data class AddUpdateWarehouse(val updateId: Long, val isUpdate: Boolean) : Routes()
-}
-
 @Composable
 fun WarehousesScreen(
     sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
-) {
-    val backStack = rememberNavBackStack(Routes.Home)
-    fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) {
-            backStack.add(key)
-        }
-    }
-    NavDisplay(
-        backStack = backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<Routes.Home> {
-                Home(
-                    sharedViewModel = sharedViewModel,
-                    onAddButtonClick = { updateId, isUpdate ->
-                        navigate(Routes.AddUpdateWarehouse(updateId, isUpdate))
-                    },
-                    onBack = {
-                        onBack()
-                    },
-                )
-            }
-            entry<Routes.AddUpdateWarehouse> { key ->
-                AddUpdateWarehouseScreen(
-                    sharedViewModel = sharedViewModel,
-                    updateId = key.updateId,
-                    isUpdate = key.isUpdate,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-        }
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun Home(
-    sharedViewModel: SharedViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
-    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -175,32 +122,17 @@ private fun Home(
     }
 
     Scaffold(
-        snackbarHost = {
-            AppSnackbarHost(
-                snackbarHostState = snackbarHostState,
-            )
-        },
         floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
+            AppFloatingActionButton{
                 onAddButtonClick(0L, false)
             }
         },
-        topBar = {
-            TopAppBar(
-                onNavigationClick = {
-                    onBack()
-                },
-                title = "Warehouses",
-            )
-        }
     ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
+
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(

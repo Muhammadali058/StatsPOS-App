@@ -102,16 +102,7 @@ sealed class TopRoutes : NavKey {
     // endregion
     // region Accounts
     @Serializable
-    data object Customers : TopRoutes()
-
-    @Serializable
-    data object Vendors : TopRoutes()
-
-    @Serializable
-    data object Suppliers : TopRoutes()
-
-    @Serializable
-    data object Banks : TopRoutes()
+    data object Accounts : TopRoutes()
 
     @Serializable
     data object Expenses : TopRoutes()
@@ -122,30 +113,12 @@ sealed class TopRoutes : NavKey {
     // endregion
     // region Entries
     @Serializable
-    data object ReceiptEntry : TopRoutes()
-
-    @Serializable
-    data object PaymentEntry : TopRoutes()
-
-    @Serializable
-    data object ExpenseEntry : TopRoutes()
-
-    @Serializable
-    data object JournalEntry : TopRoutes()
-
-    @Serializable
-    data object StockEntry : TopRoutes()
+    data object Entries : TopRoutes()
 
     // endregion
     // region Warehouse
     @Serializable
-    data object Warehouses : TopRoutes()
-
-    @Serializable
-    data object TransferStock : TopRoutes()
-
-    @Serializable
-    data object Gatepass : TopRoutes()
+    data object Warehouse : TopRoutes()
     // endregion
     // region Reports
     @Serializable

@@ -781,7 +781,7 @@ private fun HomeBody(
 
         item {
             HomeTitle(
-                "Accounts",
+                "Accounts & Entries",
                 subTitle = "Manage your financial accounts",
                 icon = R.drawable.accounts,
                 access = HP.userRights.accounts == true
@@ -791,29 +791,29 @@ private fun HomeBody(
             HomeGrid(
                 items = listOf(
                     TopItem(
-                        "Customers",
-                        TopRoutes.Customers,
+                        "Accounts",
+                        TopRoutes.Accounts,
                         R.drawable.customers,
-                        HP.userRights.customers == true
+                        HP.userRights.accounts == true
                     ),
-                    TopItem(
-                        "Vendors",
-                        TopRoutes.Vendors,
-                        R.drawable.vendors,
-                        HP.userRights.vendors == true
-                    ),
-                    TopItem(
-                        "Suppliers",
-                        TopRoutes.Suppliers,
-                        R.drawable.suppliers,
-                        HP.userRights.suppliers == true
-                    ),
-                    TopItem(
-                        "Banks",
-                        TopRoutes.Banks,
-                        R.drawable.banks,
-                        HP.userRights.banks == true
-                    ),
+//                    TopItem(
+//                        "Vendors",
+//                        TopRoutes.Vendors,
+//                        R.drawable.vendors,
+//                        HP.userRights.vendors == true
+//                    ),
+//                    TopItem(
+//                        "Suppliers",
+//                        TopRoutes.Suppliers,
+//                        R.drawable.suppliers,
+//                        HP.userRights.suppliers == true
+//                    ),
+//                    TopItem(
+//                        "Banks",
+//                        TopRoutes.Banks,
+//                        R.drawable.banks,
+//                        HP.userRights.banks == true
+//                    ),
                     TopItem(
                         "Expenses",
                         TopRoutes.Expenses,
@@ -831,85 +831,67 @@ private fun HomeBody(
             )
         }
 
-        item {
-            HomeTitle(
-                "Transactions",
-                subTitle = "Record and manage your business transactions",
-                icon = R.drawable.transactions,
-                access = HP.userRights.entry == true
-            )
-        }
+//        item {
+//            HomeTitle(
+//                "Transactions",
+//                subTitle = "Record and manage your business transactions",
+//                icon = R.drawable.transactions,
+//                access = HP.userRights.entry == true
+//            )
+//        }
         item {
             HomeGrid(
                 items = listOf(
                     TopItem(
-                        "Receipt",
-                        TopRoutes.ReceiptEntry,
-                        R.drawable.receipt_entry,
+                        "Entries",
+                        TopRoutes.Entries,
+                        R.drawable.transactions,
                         access = HP.userRights.entry == true
                     ),
                     TopItem(
-                        "Payment",
-                        TopRoutes.PaymentEntry,
-                        R.drawable.payment_entry,
-                        access = HP.userRights.entry == true
-                    ),
-                    TopItem(
-                        "Expense",
-                        TopRoutes.ExpenseEntry,
-                        R.drawable.expense_entry,
-                        access = HP.userRights.entry == true
-                    ),
-                    TopItem(
-                        "Journal",
-                        TopRoutes.JournalEntry,
-                        R.drawable.journal_entry,
-                        access = HP.userRights.entry == true
-                    ),
-                    TopItem(
-                        "Stock",
-                        TopRoutes.StockEntry,
-                        R.drawable.stock_entry,
-                        access = HP.userRights.entry == true
+                        "Warehouse",
+                        TopRoutes.Warehouse,
+                        R.drawable.warehouses,
+                        HP.userRights.warehouse == true
                     ),
                 ),
                 onClick = onTopRouteClick
             )
         }
 
-        item {
-            HomeTitle(
-                "Warehouse",
-                subTitle = "Manage stock in different warehouses",
-                icon = R.drawable.warehouse,
-                access = HP.userRights.warehouse == true
-            )
-        }
-        item {
-            HomeGrid(
-                items = listOf(
-                    TopItem(
-                        "Warehouses",
-                        TopRoutes.Warehouses,
-                        R.drawable.warehouses,
-                        HP.userRights.warehouse == true
-                    ),
-                    TopItem(
-                        "Transfer\nStock",
-                        TopRoutes.TransferStock,
-                        R.drawable.transfer_stock,
-                        HP.userRights.warehouse == true
-                    ),
-                    TopItem(
-                        "Gatepass",
-                        TopRoutes.Gatepass,
-                        R.drawable.gatepass,
-                        HP.userRights.warehouse == true
-                    ),
-                ),
-                onClick = onTopRouteClick
-            )
-        }
+//        item {
+//            HomeTitle(
+//                "Warehouse",
+//                subTitle = "Manage stock in different warehouses",
+//                icon = R.drawable.warehouse,
+//                access = HP.userRights.warehouse == true
+//            )
+//        }
+//        item {
+//            HomeGrid(
+//                items = listOf(
+//                    TopItem(
+//                        "Warehouse",
+//                        TopRoutes.Warehouse,
+//                        R.drawable.warehouses,
+//                        HP.userRights.warehouse == true
+//                    ),
+//                    TopItem(
+//                        "Transfer\nStock",
+//                        TopRoutes.TransferStock,
+//                        R.drawable.transfer_stock,
+//                        HP.userRights.warehouse == true
+//                    ),
+//                    TopItem(
+//                        "Gatepass",
+//                        TopRoutes.Gatepass,
+//                        R.drawable.gatepass,
+//                        HP.userRights.warehouse == true
+//                    ),
+//                ),
+//                onClick = onTopRouteClick
+//            )
+//        }
 
         item {
             Spacer(Modifier.height(8.dp))

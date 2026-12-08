@@ -1,11 +1,9 @@
 package com.graphees.statspos.presentation.viewmodels.accounts.entries
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Accounts
 import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.TotalReport

@@ -33,12 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -64,77 +58,12 @@ import com.graphees.statspos.utils.PasswordFor
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
-import kotlinx.serialization.Serializable
-
-private sealed class Routes : NavKey {
-    @Serializable
-    data object Home : Routes()
-
-    @Serializable
-    data class AddUpdateBank(val updateId: Long, val isUpdate: Boolean) : Routes()
-
-    @Serializable
-    data class Ledger(val account: Accounts) : Routes()
-}
 
 @Composable
 fun BanksScreen(
     sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
-) {
-    val backStack = rememberNavBackStack(Routes.Home)
-    fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) {
-            backStack.add(key)
-        }
-    }
-    NavDisplay(
-        backStack = backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<Routes.Home> {
-                Home(
-                    sharedViewModel = sharedViewModel,
-                    onAddButtonClick = { updateId, isUpdated ->
-                        navigate(Routes.AddUpdateBank(updateId, isUpdated))
-                    },
-                    onLedgerClick = { account ->
-                        navigate(Routes.Ledger(account))
-                    },
-                    onBack = onBack,
-                )
-            }
-            entry<Routes.AddUpdateBank> { key ->
-                AddUpdateBankScreen(
-                    sharedViewModel = sharedViewModel,
-                    updateId = key.updateId,
-                    isUpdate = key.isUpdate,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<Routes.Ledger> { key ->
-                BankStatementScreen (
-                    account = key.account,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-        }
-    )
-}
-
-@Composable
-private fun Home(
-    sharedViewModel: SharedViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
-    onLedgerClick: (Accounts) -> Unit,
-    onBack: () -> Unit,
+    onBankStatementClick: (Accounts) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -207,32 +136,17 @@ private fun Home(
     }
 
     Scaffold(
-        snackbarHost = {
-            AppSnackbarHost(
-                snackbarHostState = snackbarHostState,
-            )
-        },
         floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
+            AppFloatingActionButton{
                 onAddButtonClick(0L, false)
             }
         },
-        topBar = {
-            TopAppBar(
-                onNavigationClick = {
-                    onBack()
-                },
-                title = "Banks",
-            )
-        }
     ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
+
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
@@ -261,7 +175,7 @@ private fun Home(
                         },
                         items = state.list,
                         onItemClick = { bank ->
-                            onLedgerClick(bank)
+                            onBankStatementClick(bank)
                         },
                         onEditClick = { bank ->
                             onAddButtonClick(bank.id!!, true)

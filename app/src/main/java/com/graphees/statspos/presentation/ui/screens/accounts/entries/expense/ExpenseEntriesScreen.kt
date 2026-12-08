@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.screens.accounts.entries.payment
+package com.graphees.statspos.presentation.ui.screens.accounts.entries.expense
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,8 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Entries
-import com.graphees.statspos.domain.models.accounts.EntryVoucher
-import com.graphees.statspos.domain.models.reports.accounts.AccountReport
+import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -46,23 +45,15 @@ import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ListCard
 import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.ListImageView
 import com.graphees.statspos.presentation.ui.components.ListLabel
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PlaceHolder
-import com.graphees.statspos.presentation.ui.components.PrintIconButton
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.components.SearchTextbox
-import com.graphees.statspos.presentation.ui.components.WhatsappIcon
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.vouchers.entryVoucher
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
-import com.graphees.statspos.presentation.ui.utils.pdfToImage
-import com.graphees.statspos.presentation.ui.utils.openPdf
-import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.entries.payment.PaymentEntriesViewModel
-import com.graphees.statspos.utils.EntryType
+import com.graphees.statspos.presentation.viewmodels.accounts.entries.expense.ExpenseEntriesViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.PasswordFor
 import com.graphees.statspos.utils.UiEvent
@@ -71,13 +62,14 @@ import com.graphees.statspos.utils.showToast
 import java.time.LocalDate
 
 @Composable
-fun PaymentPostedEntriesBody(
+fun ExpenseEntriesScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState
+    onEntryButtonClick:() ->Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<PaymentEntriesViewModel>()
+    val viewModel = hiltViewModel<ExpenseEntriesViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -144,101 +136,84 @@ fun PaymentPostedEntriesBody(
         )
     }
 
-    fun showVoucher(
-        entryVoucher: EntryVoucher,
-        ledger: List<AccountReport>?,
-        share:Boolean = false,
-        entry: Entries,
-        ) {
-        val file = entryVoucher(
-            context = context,
-            entryType = EntryType.PAYMENT,
-            entry = entryVoucher,
-            ledger = ledger,
-        )
+    Scaffold(
+        floatingActionButton = {
+            AppFloatingActionButton(
+                modifier = Modifier
+                    .navigationBarsPadding()
+            ){
+                onEntryButtonClick()
+            }
+        },
+    ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
 
-        if(share) {
-            val image = pdfToImage(context, file)
-//            sharePdf(context, image)
-            shareFileToWhatsApp(context, image, entry.contact!!)
-        }
-        else
-            openPdf(context, file)
-    }
-
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Column(
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxSize()
             ) {
-                SearchBox {
-                    SearchBox(
-                        value = state.search,
-                        fromDate = state.fromDate,
-                        toDate = state.toDate,
-                        selectedMOP = state.selectedMOP,
-                        onValueChange = viewModel::onSearchChange,
-                        onFromDateChange = { date ->
-                            viewModel.onFromDateChange(date)
-                            viewModel.loadEntries()
-                        },
-                        onToDateChange = { date ->
-                            viewModel.onToDateChange(date)
-                            viewModel.loadEntries()
-                        },
-                        onSelectedMOPChange = { mop ->
-                            viewModel.onSelectedMOPChange(mop)
-                            viewModel.loadEntries()
-                        },
-                        onSearchClick = {
-                            viewModel.loadEntries()
-                            keyboardController?.hide()
-                        },
-                    )
-                }
-                BodyList(
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL),
-                    isRefreshing = state.isLoading,
-                    onRefresh = {
-                        viewModel.loadEntries()
-                    },
-                    items = state.list,
-                    onDeleteClick = { entry ->
-                        selectedId = entry.id!!
-
-                        if (HP.passwords.useDeleteAccount == true) {
-                            showPasswordDialog = true
-                        } else {
-                            showDeleteDialog = true
-                        }
-                    },
-                    onPrintClick = { entry, share ->
-                        viewModel.getEntry(
-                            entryId = entry.id!!,
-                            onSuccess = { entryVoucher, ledger ->
-                                showVoucher(entryVoucher, ledger, share, entry)
-                            }
+                ) {
+                    SearchBox {
+                        SearchBox(
+                            value = state.search,
+                            fromDate = state.fromDate,
+                            toDate = state.toDate,
+                            selectedMOP = state.selectedMOP,
+                            onValueChange = viewModel::onSearchChange,
+                            onFromDateChange = { date ->
+                                viewModel.onFromDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                            onToDateChange = { date ->
+                                viewModel.onToDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                            onSelectedMOPChange = { mop ->
+                                viewModel.onSelectedMOPChange(mop)
+                                viewModel.loadEntries()
+                            },
+                            onSearchClick = {
+                                viewModel.loadEntries()
+                                keyboardController?.hide()
+                            },
                         )
-                    },
+                    }
+                    BodyList(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(ConstantPaddings.BODY_HORIZONTAL),
+                        isRefreshing = state.isLoading,
+                        onRefresh = {
+                            viewModel.loadEntries()
+                        },
+                        items = state.list,
+                        onDeleteClick = { entry ->
+                            selectedId = entry.id!!
+
+                            if (HP.passwords.useDeleteAccount == true) {
+                                showPasswordDialog = true
+                            } else {
+                                showDeleteDialog = true
+                            }
+                        }
+                    )
+                }
+
+                BottomHeading(
+                    modifier = Modifier
+                        .navigationBarsPadding(),
+                    text = "Total Entries: ",
+                    value = state.totalEntries.toString()
                 )
             }
-
-            BottomHeading(
-                modifier = Modifier
-                    .navigationBarsPadding(),
-                text = "Total Entries: ",
-                value = state.totalEntries.toString()
-            )
         }
     }
 }
@@ -317,22 +292,19 @@ private fun BodyList(
     onRefresh: () -> Unit,
     items: List<Entries>,
     onDeleteClick: (Entries) -> Unit,
-    onPrintClick: (Entries, Boolean) -> Unit,
 ) {
     PullToRefreshList(
         modifier = modifier,
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(
-                item = item,
-                onDeleteClick = onDeleteClick,
-                onPrintClick = onPrintClick,
-            )
+            ListCard(item = item) {
+                onDeleteClick(it)
+            }
         }
     }
 }
@@ -341,8 +313,7 @@ private fun BodyList(
 private fun ListCard(
     modifier: Modifier = Modifier,
     item: Entries,
-    onDeleteClick: (Entries) -> Unit,
-    onPrintClick: (Entries, Boolean) -> Unit,
+    onDeleteClick: (Entries) -> Unit
 ) {
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
     val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
@@ -355,49 +326,23 @@ private fun ListCard(
 
         }
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
+            Text(
+                modifier = Modifier,
+                text = item.accountName.toString(),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Row(
                 modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
+                    .fillMaxWidth()
             ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Text(
-                    modifier = Modifier,
-                    text = item.accountName.toString(),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    ListHeading("Amount: ")
-                    ListLabel(HP.formatDecimal((item.amount)))
-                }
-            }
-
-            Row {
-                PrintIconButton {
-                    onPrintClick(item, false)
-                }
-                Spacer(Modifier.width(8.dp))
-                WhatsappIcon {
-                    onPrintClick(item, true)
-                }
+                ListHeading("Amount: ")
+                ListLabel(HP.formatDecimal((item.amount)))
             }
         }
 
@@ -421,7 +366,7 @@ private fun ListCard(
                 modifier = Modifier
                     .fillMaxWidth(),
             ) {
-                ListLabel(item.username.toString(),Modifier.width(120.dp))
+                ListLabel(item.username.toString(), Modifier.width(120.dp))
                 ListLabel(item.mop.toString(), Modifier.width(50.dp))
                 ListLabel(item.date.toString(), Modifier.weight(1f))
             }
@@ -452,3 +397,4 @@ private fun ListCard(
         }
     }
 }
+

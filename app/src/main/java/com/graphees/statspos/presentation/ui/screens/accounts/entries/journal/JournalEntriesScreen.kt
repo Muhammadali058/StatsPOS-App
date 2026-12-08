@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.screens.accounts.entries.stock
+package com.graphees.statspos.presentation.ui.screens.accounts.entries.journal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -13,49 +13,60 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Entries
+import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
-import com.graphees.statspos.presentation.ui.components.ComboBox
+import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DateTextbox
+import com.graphees.statspos.presentation.ui.components.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ListCard
 import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
 import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.PlaceHolder
+import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.entries.stock.StockEntriesViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.entries.journal.JournalEntriesViewModel
 import com.graphees.statspos.utils.HP
+import com.graphees.statspos.utils.PasswordFor
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import com.graphees.statspos.utils.showToast
 import java.time.LocalDate
 
 @Composable
-fun StockPostedEntriesBody(
+fun JournalEntriesScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState
+    onEntryButtonClick:() ->Unit,
 ) {
-    val viewModel = hiltViewModel<StockEntriesViewModel>()
+    val context = LocalContext.current
+    val viewModel = hiltViewModel<JournalEntriesViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showPasswordDialog by remember { mutableStateOf(false) }
+    var selectedId by remember { mutableLongStateOf(0L) }
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -84,56 +95,105 @@ fun StockPostedEntriesBody(
         )
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Column(
-            modifier = Modifier
+    if (showDeleteDialog) {
+        ConfirmDialog(
+            text = "Are you sure to delete this entry",
+            onDismiss = {
+                showDeleteDialog = false
+            },
+            onConfirm = {
+                showDeleteDialog = false
+                viewModel.deleteEntry(selectedId) {
+                    selectedId = 0L
+                    context.showToast("Entry deleted successfully")
+                }
+            }
+        )
+    }
+
+    if (showPasswordDialog) {
+        PasswordDialog(
+            passwordFor = PasswordFor.DELETE_ENTRY,
+            onDismiss = {
+                showPasswordDialog = false
+            },
+            onConfirm = {
+                showPasswordDialog = false
+                viewModel.deleteEntry(selectedId) {
+                    selectedId = 0L
+                    context.showToast("Entry deleted successfully")
+                }
+            }
+        )
+    }
+
+    Scaffold(
+        floatingActionButton = {
+            AppFloatingActionButton(
+                modifier = Modifier
+                    .navigationBarsPadding()
+            ){
+                onEntryButtonClick()
+            }
+        },
+    ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
+
+        Box(
+            Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxSize()
             ) {
-                SearchBox {
-                    SearchBox(
-                        fromDate = state.fromDate,
-                        toDate = state.toDate,
-                        selectedMOP = state.selectedMOP,
-                        onFromDateChange = { date ->
-                            viewModel.onFromDateChange(date)
-                            viewModel.loadEntries()
-                        },
-                        onToDateChange = { date ->
-                            viewModel.onToDateChange(date)
-                            viewModel.loadEntries()
-                        },
-                        onSelectedMOPChange = { mop ->
-                            viewModel.onSelectedMOPChange(mop)
-                            viewModel.loadEntries()
-                        },
-                    )
-                }
-                BodyList(
+                Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL),
-                    isRefreshing = state.isLoading,
-                    onRefresh = {
-                        viewModel.loadEntries()
-                    },
-                    items = state.list,
+                ) {
+                    SearchBox {
+                        SearchBox(
+                            fromDate = state.fromDate,
+                            toDate = state.toDate,
+                            onFromDateChange = { date ->
+                                viewModel.onFromDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                            onToDateChange = { date ->
+                                viewModel.onToDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                        )
+                    }
+                    BodyList(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(ConstantPaddings.BODY_HORIZONTAL),
+                        isRefreshing = state.isLoading,
+                        onRefresh = {
+                            viewModel.loadEntries()
+                        },
+                        items = state.list,
+                        onDeleteClick = { entry ->
+                            selectedId = entry.id!!
+
+                            if (HP.passwords.useDeleteAccount == true) {
+                                showPasswordDialog = true
+                            } else {
+                                showDeleteDialog = true
+                            }
+                        }
+                    )
+                }
+
+                BottomHeading(
+                    modifier = Modifier
+                        .navigationBarsPadding(),
+                    text = "Total Entries: ",
+                    value = state.totalEntries.toString()
                 )
             }
-
-            BottomHeading(
-                modifier = Modifier
-                    .navigationBarsPadding(),
-                text = "Total Entries: ",
-                value = state.totalEntries.toString()
-            )
         }
     }
 }
@@ -143,34 +203,13 @@ private fun SearchBox(
     modifier: Modifier = Modifier,
     fromDate: LocalDate,
     toDate: LocalDate,
-    selectedMOP: DropdownItem?,
     onFromDateChange: (LocalDate) -> Unit,
     onToDateChange: (LocalDate) -> Unit,
-    onSelectedMOPChange: (DropdownItem) -> Unit,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth(),
     ) {
-        ComboBox(
-            modifier = Modifier
-                .fillMaxWidth(),
-            items = listOf(
-                DropdownItem(1, "Cash"),
-                DropdownItem(2, "Bank"),
-            ),
-            selectedItem = selectedMOP,
-            onItemSelected = onSelectedMOPChange,
-            label = {
-                Text(text = "M.O.P")
-            },
-            placeholder = {
-                PlaceHolder(text = "M.O.P")
-            },
-            noneText = "Both",
-            addNone = true,
-            outlined = true,
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
@@ -200,6 +239,7 @@ private fun BodyList(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     items: List<Entries>,
+    onDeleteClick: (Entries) -> Unit,
 ) {
     PullToRefreshList(
         modifier = modifier,
@@ -210,7 +250,9 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(item = item)
+            ListCard(item = item) {
+                onDeleteClick(it)
+            }
         }
     }
 }
@@ -218,7 +260,8 @@ private fun BodyList(
 @Composable
 private fun ListCard(
     modifier: Modifier = Modifier,
-    item: Entries
+    item: Entries,
+    onDeleteClick: (Entries) -> Unit
 ) {
     val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
     val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
@@ -235,6 +278,22 @@ private fun ListCard(
             modifier = Modifier
                 .fillMaxWidth(),
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+            ) {
+                ListHeading("Debit: ")
+                ListLabel(item.debitAccountName.toString())
+            }
+            Spacer(Modifier.height(2.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+            ) {
+                ListHeading("Credit: ")
+                ListLabel(item.creditAccountName.toString())
+            }
+            Spacer(Modifier.height(4.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -277,9 +336,21 @@ private fun ListCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            ListHeading("Naration: ", color = primaryColor)
-            ListLabel(item.naration.toString(), color = secondaryColor)
+            Row(
+                modifier = Modifier
+                    .weight(1f),
+            ) {
+                ListHeading("Naration: ", color = primaryColor)
+                ListLabel(item.naration.toString(), color = secondaryColor)
+            }
+
+            if (HP.userRights.deleteAnything == true) {
+                DeleteIconButton {
+                    onDeleteClick(item)
+                }
+            }
         }
     }
 }

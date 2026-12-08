@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,15 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.BottomSheet
@@ -66,10 +58,6 @@ import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
-import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.LedgerScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openCall
 import com.graphees.statspos.presentation.ui.utils.openWhatsapp
@@ -81,106 +69,13 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-
-private sealed class Routes : NavKey {
-    @Serializable
-    data object Home : Routes()
-
-    @Serializable
-    data class AddUpdateVendor(val updateId: Long, val isUpdate: Boolean) : Routes()
-
-    @Serializable
-    data object Payment : Routes()
-
-    @Serializable
-    data object Help : Routes()
-
-    @Serializable
-    data class Ledger(val account: Accounts) : Routes()
-}
-
-@Composable
-fun VendorsScreen(
-    sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
-) {
-    val backStack = rememberNavBackStack(Routes.Home)
-    fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) {
-            backStack.add(key)
-        }
-    }
-    NavDisplay(
-        backStack = backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<Routes.Home> {
-                Home(
-                    sharedViewModel = sharedViewModel,
-                    onAddButtonClick = { updateId, isUpdate ->
-                        navigate(Routes.AddUpdateVendor(updateId, isUpdate))
-                    },
-                    onLedgerClick = { account ->
-                        navigate(Routes.Ledger(account))
-                    },
-                    onBack = {
-                        onBack()
-                    },
-                )
-            }
-            entry<Routes.AddUpdateVendor> { key ->
-                AddUpdateVendorScreen(
-                    sharedViewModel = sharedViewModel,
-                    updateId = key.updateId,
-                    isUpdate = key.isUpdate,
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
-                    },
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Help> {
-                HelpScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Ledger> { key ->
-                LedgerScreen (
-                    account = key.account,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-        }
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Home(
+fun VendorsScreen(
     sharedViewModel: SharedViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
     onLedgerClick: (Accounts) -> Unit,
-    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -257,28 +152,14 @@ private fun Home(
     }
 
     Scaffold(
-        snackbarHost = {
-            AppSnackbarHost(
-                snackbarHostState = snackbarHostState,
-            )
-        },
         floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
+            AppFloatingActionButton{
                 onAddButtonClick(0L, false)
             }
         },
-        topBar = {
-            TopAppBar(
-                onNavigationClick = {
-                    onBack()
-                },
-                title = "Vendors",
-            )
-        }
     ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
+
         // Bottom Sheet
         if (showBottomSheet) {
             BottomSheet(
@@ -319,7 +200,6 @@ private fun Home(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(

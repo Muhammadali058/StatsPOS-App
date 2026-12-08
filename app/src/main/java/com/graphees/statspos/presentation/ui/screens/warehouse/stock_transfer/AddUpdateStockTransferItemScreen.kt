@@ -42,7 +42,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -51,10 +58,10 @@ import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.HeadingMedium
 import com.graphees.statspos.presentation.ui.components.LabelMedium
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.SearchItemBox
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
 import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.warehouse.stock_transfer.AddUpdateStockTransferItemViewModel
@@ -62,9 +69,64 @@ import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
+import kotlinx.serialization.Serializable
+
+private sealed class Routes : NavKey {
+    @Serializable
+    data object Home : Routes()
+
+    @Serializable
+    data object SearchItem : Routes()
+}
 
 @Composable
 fun AddUpdateStockTransferItemScreen(
+    sharedViewModel: SharedViewModel,
+    updateId: Long = 0,
+    isUpdate: Boolean = false,
+    warehouseId: Long = 0,
+    onBack: () -> Unit,
+) {
+    val backStack = rememberNavBackStack(Routes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<Routes.Home> {
+                Home(
+                    sharedViewModel = sharedViewModel,
+                    updateId = updateId,
+                    isUpdate = isUpdate,
+                    warehouseId = warehouseId,
+                    onSearchItemClick = {
+                        navigate(Routes.SearchItem)
+                    },
+                    onBack = onBack,
+                )
+            }
+            entry<Routes.SearchItem> {
+                SearchItemsScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
     sharedViewModel: SharedViewModel,
     updateId: Long = 0,
     isUpdate: Boolean = false,
@@ -186,20 +248,6 @@ fun AddUpdateStockTransferItemScreen(
                     onBack()
                 },
                 title = if (isUpdate) "Update Item" else "Add Item",
-//                actions = {
-//                    Row {
-//                        if (isUpdate && HP.userRights.deleteAnything == true) {
-//                            IconButton(onClick = {
-//                                showDeleteDialog = true
-//                            }) {
-//                                AppIcon(
-//                                    icon = Icons.Default.Delete,
-//                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-//                                )
-//                            }
-//                        }
-//                    }
-//                }
             )
         }
     ) { innerPadding ->

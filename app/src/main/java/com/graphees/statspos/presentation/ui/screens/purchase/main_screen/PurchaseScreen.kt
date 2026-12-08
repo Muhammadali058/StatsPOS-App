@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
 import com.graphees.statspos.presentation.ui.components.AccessDeniedBox
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
 import com.graphees.statspos.presentation.ui.components.TabLayout
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.utils.HP
@@ -31,7 +32,7 @@ fun PurchaseScreen(
             modifier = Modifier
                 .fillMaxSize()
         ) {
-            TabLayout(
+            SegmentedTabsLayout(
                 pagerState = pagerState,
                 tabs = tabs,
             )

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,10 +34,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.warehouse.GatepassItems
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
-import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
@@ -45,10 +51,11 @@ import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
 import com.graphees.statspos.presentation.ui.components.ListImageView
 import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.components.SearchTextbox
+import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.warehouse.gatepass.GatepassItemsViewModel
@@ -56,18 +63,86 @@ import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
+import kotlinx.serialization.Serializable
+
+private sealed class SubRoutes : NavKey {
+    @Serializable
+    data object Home : SubRoutes()
+
+    @Serializable
+    data class AddUpdateGatepassItem(val updateId: Long, val isUpdate: Boolean, val gatepassId: Long) : SubRoutes()
+
+    data object SearchItem : SubRoutes()
+}
 
 @Composable
-fun GatepassItemsBody(
+fun GatepassItemsScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState,
-    onAddButtonClick: (Long, Boolean, Long) -> Unit,
+    gatepassId: Long,
+    onBack: () -> Unit,
+) {
+    val backStack = rememberNavBackStack(SubRoutes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<SubRoutes.Home> {
+                Home(
+                    sharedViewModel = sharedViewModel,
+                    gatepassId = gatepassId,
+                    onAddButtonClick = { updateId, isUpdated ->
+                        navigate(SubRoutes.AddUpdateGatepassItem(updateId, isUpdated, gatepassId))
+                    },
+                    onBack = onBack,
+                )
+            }
+            entry<SubRoutes.AddUpdateGatepassItem> { key ->
+                AddUpdateGatepassItemScreen (
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    gatepassId = key.gatepassId,
+                    onSearchItemClick = {
+                        navigate(SubRoutes.SearchItem)
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<SubRoutes.SearchItem> { key ->
+                SearchItemsScreen(
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
+    sharedViewModel: SharedViewModel,
+    gatepassId: Long,
+    onAddButtonClick: (Long, Boolean) -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel = hiltViewModel<GatepassItemsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
+    val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedId by remember { mutableLongStateOf(0L) }
@@ -80,6 +155,17 @@ fun GatepassItemsBody(
                 showErrorDialog = true
             }
         )
+    }
+
+    // Edit data when update
+    LaunchedEffect(Unit) {
+        if (!state.hasLoadedOnce) {
+            viewModel.updateInitialState(
+                gatepassId = gatepassId
+            )
+            viewModel.loadData()
+            viewModel.setHasLoadedOnce(true)
+        }
     }
 
     val sharedViewModelState by sharedViewModel.state.collectAsStateWithLifecycle()
@@ -117,20 +203,26 @@ fun GatepassItemsBody(
 
     Scaffold(
         floatingActionButton = {
-            AppFloatingActionButton {
-                if (state.gatepass.id == 0L) {
-                    viewModel.onEvent(UiEvent.ShowSnackbar("Please select gatepass"))
-                } else {
-                    onAddButtonClick(0L, false, state.gatepass.id)
-                }
+            AppFloatingActionButton(
+                modifier = Modifier
+                    .navigationBarsPadding()
+            ) {
+                onAddButtonClick(0L, false)
             }
         },
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Gatepass Items",
+            )
+        }
     ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
         Box(
             Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
@@ -141,33 +233,14 @@ fun GatepassItemsBody(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox {
-                        ComboBox(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            items = HP.gatepasses,
-                            selectedItem = state.gatepass,
-                            onItemSelected = { dropdownItem ->
-                                viewModel.onGatepassSelected(dropdownItem)
-                                viewModel.loadData()
-                            },
-                            label = {
-                                Text("Gatepass")
-                            },
-                            placeholder = {
-                                PlaceHolder(text = "Gatepass")
-                            },
-                            addNone = true,
-                        )
-                        SearchTextbox(
-                            value = state.search,
-                            onValueChange = viewModel::onSearchChange,
-                            onSearchClick = {
-                                viewModel.loadData()
-                                keyboardController?.hide()
-                            },
-                        )
-                    }
+                    SearchBox(
+                        value = state.search,
+                        onValueChange = viewModel::onSearchChange,
+                        onSearchClick = {
+                            viewModel.loadData()
+                            keyboardController?.hide()
+                        },
+                    )
                     BodyList(
                         modifier = Modifier
                             .weight(1f)
@@ -178,7 +251,7 @@ fun GatepassItemsBody(
                         },
                         items = state.list,
                         onItemClick = { gatepassItem ->
-                            onAddButtonClick(gatepassItem.id!!, true, state.gatepass.id)
+                            onAddButtonClick(gatepassItem.id!!, true)
                         },
                         onDeleteClick = { gatepassItem ->
                             selectedId = gatepassItem.id!!

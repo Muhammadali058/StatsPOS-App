@@ -1,0 +1,276 @@
+package com.graphees.statspos.presentation.ui.screens.accounts
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
+import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.accounts.banks.AddUpdateBankScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.banks.BankStatementScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.banks.BanksScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.customers.AddUpdateCustomerScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.customers.CustomersScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.LedgerScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.suppliers.AddUpdateSupplierScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.suppliers.SuppliersScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.vendors.AddUpdateVendorScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.vendors.VendorsScreen
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
+import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.utils.HP
+import kotlinx.serialization.Serializable
+
+private sealed class Routes : NavKey {
+    @Serializable
+    data object Home : Routes()
+
+    @Serializable
+    data class AddUpdateCustomer(val updateId: Long, val isUpdate: Boolean) : Routes()
+
+    @Serializable
+    data class AddUpdateVendor(val updateId: Long, val isUpdate: Boolean) : Routes()
+
+    @Serializable
+    data class AddUpdateSupplier(val updateId: Long, val isUpdate: Boolean) : Routes()
+
+    @Serializable
+    data class AddUpdateBank(val updateId: Long, val isUpdate: Boolean) : Routes()
+
+    @Serializable
+    data object Payment : Routes()
+
+    @Serializable
+    data object Help : Routes()
+
+    @Serializable
+    data class Ledger(val account: Accounts) : Routes()
+
+    @Serializable
+    data class BankStatement(val account: Accounts) : Routes()
+
+}
+
+@Composable
+fun AccountsScreen(
+    sharedViewModel: SharedViewModel,
+    onBack: () -> Unit,
+) {
+    val backStack = rememberNavBackStack(Routes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<Routes.Home> {
+                Home(
+                    sharedViewModel = sharedViewModel,
+                    onAddCustomerClick = { updateId, isUpdate ->
+                        navigate(Routes.AddUpdateCustomer(updateId, isUpdate))
+                    },
+                    onAddVendorClick = { updateId, isUpdate ->
+                        navigate(Routes.AddUpdateVendor(updateId, isUpdate))
+                    },
+                    onAddSupplierClick = { updateId, isUpdate ->
+                        navigate(Routes.AddUpdateSupplier(updateId, isUpdate))
+                    },
+                    onAddBankClick = { updateId, isUpdate ->
+                        navigate(Routes.AddUpdateBank(updateId, isUpdate))
+                    },
+                    onLedgerClick = { account ->
+                        navigate(Routes.Ledger(account))
+                    },
+                    onBankStatementClick = { account ->
+                        navigate(Routes.BankStatement(account))
+                    },
+                    onBack = {
+                        onBack()
+                    },
+                )
+            }
+            entry<Routes.AddUpdateCustomer> { key ->
+                AddUpdateCustomerScreen(
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    onUpgradeClick = {
+                        navigate(Routes.Payment)
+                    },
+                    onHelpClick = {
+                        navigate(Routes.Help)
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.AddUpdateVendor> { key ->
+                AddUpdateVendorScreen(
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    onUpgradeClick = {
+                        navigate(Routes.Payment)
+                    },
+                    onHelpClick = {
+                        navigate(Routes.Help)
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.AddUpdateSupplier> { key ->
+                AddUpdateSupplierScreen(
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.AddUpdateBank> { key ->
+                AddUpdateBankScreen(
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.Ledger> { key ->
+                LedgerScreen(
+                    account = key.account,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.BankStatement> { key ->
+                BankStatementScreen(
+                    account = key.account,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.Payment> {
+                PaymentScreen(
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+            entry<Routes.Help> {
+                HelpScreen(
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
+    sharedViewModel: SharedViewModel,
+    onAddCustomerClick: (Long, Boolean) -> Unit,
+    onAddVendorClick: (Long, Boolean) -> Unit,
+    onAddSupplierClick: (Long, Boolean) -> Unit,
+    onAddBankClick: (Long, Boolean) -> Unit,
+    onLedgerClick: (Accounts) -> Unit,
+    onBankStatementClick: (Accounts) -> Unit,
+    onBack: () -> Unit,
+) {
+    val tabs = buildList {
+        if (HP.userRights.customers == true) add("Customers")
+        if (HP.userRights.vendors == true) add("Vendors")
+        if (HP.userRights.suppliers == true) add("Suppliers")
+        if (HP.userRights.banks == true) add("Banks")
+    }
+
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { tabs.size }
+    )
+
+    Scaffold(
+//        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Accounts",
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            SegmentedTabsLayout(
+                pagerState = pagerState,
+                tabs = tabs,
+            )
+
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxSize(),
+            ) { page ->
+                when (tabs[page]) {
+                    "Customers" ->
+                        CustomersScreen(
+                            sharedViewModel = sharedViewModel,
+                            onAddButtonClick = onAddCustomerClick,
+                            onLedgerClick = onLedgerClick,
+                        )
+                    "Vendors" ->
+                        VendorsScreen(
+                            sharedViewModel = sharedViewModel,
+                            onAddButtonClick = onAddVendorClick,
+                            onLedgerClick = onLedgerClick,
+                        )
+                    "Suppliers" ->
+                        SuppliersScreen (
+                            sharedViewModel = sharedViewModel,
+                            onAddButtonClick = onAddSupplierClick,
+                            onLedgerClick = onLedgerClick,
+                        )
+                    "Banks" ->
+                        BanksScreen (
+                            sharedViewModel = sharedViewModel,
+                            onAddButtonClick = onAddBankClick,
+                            onBankStatementClick = onBankStatementClick,
+                        )
+
+                }
+            }
+        }
+    }
+}

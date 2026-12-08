@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.screens.accounts.entries.journal
+package com.graphees.statspos.presentation.ui.screens.accounts.entries.expense
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,38 +35,40 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.Dropdown
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.ComboBox
+import com.graphees.statspos.presentation.ui.components.DateTextbox
+import com.graphees.statspos.presentation.ui.components.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.MOPSection
+import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.SubComboBox
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.entries.journal.NewJournalEntryViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.entries.expense.NewExpenseEntryViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.yield
 import java.time.LocalDate
 
 @Composable
-fun NewJournalEntryBody(
+fun NewExpenseEntryScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState
+    onBack:()->Unit,
 ) {
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
-    val viewModel = hiltViewModel<NewJournalEntryViewModel>()
+    val viewModel = hiltViewModel<NewExpenseEntryViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -92,76 +95,90 @@ fun NewJournalEntryBody(
         )
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            AppSnackbarHost(
+                snackbarHostState = snackbarHostState,
+            )
+        },
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Expense Entry",
+            )
+        }
+    ) { innerPadding ->
+        Box(
             Modifier
                 .fillMaxSize()
-                .padding(top = 8.dp)
-                .padding(bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState),
+                    .fillMaxSize()
+                    .padding(top = 8.dp)
+                    .padding(bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Body(
-                    amountFocusRequester = amountFocusRequester,
-                    debitAccountName = state.debitAccountName,
-                    creditAccountName = state.creditAccountName,
-                    amount = state.amount,
-                    date = state.date,
-                    naration = state.naration,
-                    onDebitAccountNameChange = viewModel::onDebitAccountNameChange,
-                    onCreditAccountNameChange = viewModel::onCreditAccountNameChange,
-                    onDebitAccountSelected = { account ->
-                        viewModel.onDebitAccountIdChange(account.id)
-                    },
-                    onCreditAccountSelected = { account ->
-                        viewModel.onCreditAccountIdChange(account.id)
-                        scope.launch {
-                            yield()
-                            amountFocusRequester.requestFocus()
-                        }
-                    },
-                    onAmountChanged = viewModel::onAmountChange,
-                    onDateChanged = viewModel::onDateChange,
-                    onNarationChanged = viewModel::onNarationChange,
-                )
-            }
-
-            // Post Button
-            Box(
-                modifier = Modifier
-                    .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    .windowInsetsPadding(
-                        WindowInsets.navigationBars
-                            .union(WindowInsets.ime)
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Body(
+                        amountFocusRequester = amountFocusRequester,
+                        expense = state.expense,
+                        subExpense = state.subExpense,
+                        amount = state.amount,
+                        date = state.date,
+                        naration = state.naration,
+                        onExpenseSelected = viewModel::onExpenseSelected,
+                        onSubExpenseSelected = viewModel::onSubExpenseSelected,
+                        onAmountChanged = viewModel::onAmountChange,
+                        onDateChanged = viewModel::onDateChange,
+                        onNarationChanged = viewModel::onNarationChange,
                     )
-            ) {
-                if (state.isSaving) {
-                    AppCircularProgressIndicator()
-                } else {
-                    AppSaveButton(
-                        text = "Post"
-                    ) {
-                        viewModel.passEntry {
-                            context.showToast("Enter posted successfully")
-                            sharedViewModel.notifyDataChanged()
+                    MOPSection(
+                        mop = state.mop,
+                        bank = state.bank,
+                        onMOPChange = viewModel::onMOPChange,
+                        onBankSelected = viewModel::onBankSelected,
+                    )
+                }
+
+                // Post Button
+                Box(
+                    modifier = Modifier
+                        .padding(ConstantPaddings.BODY_HORIZONTAL)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars
+                                .union(WindowInsets.ime)
+                        )
+                ) {
+                    if (state.isSaving) {
+                        AppCircularProgressIndicator()
+                    } else {
+                        AppSaveButton(
+                            text = "Post"
+                        ) {
+                            viewModel.passEntry {
+                                context.showToast("Enter posted successfully")
+                                sharedViewModel.notifyDataChanged()
 //                            keyboardController?.hide()
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (state.isLoading) {
-            ProgressBarLayout()
+            if (state.isLoading) {
+                ProgressBarLayout()
+            }
         }
     }
 }
@@ -169,15 +186,13 @@ fun NewJournalEntryBody(
 @Composable
 private fun Body(
     amountFocusRequester: FocusRequester?,
-    debitAccountName: String,
-    creditAccountName: String,
+    expense: DropdownItem?,
+    subExpense: DropdownItem?,
     amount: String,
     date: LocalDate,
     naration: String,
-    onDebitAccountNameChange: (String) -> Unit,
-    onCreditAccountNameChange: (String) -> Unit,
-    onDebitAccountSelected: (DropdownItem) -> Unit,
-    onCreditAccountSelected: (DropdownItem) -> Unit,
+    onExpenseSelected: (DropdownItem) -> Unit,
+    onSubExpenseSelected: (DropdownItem) -> Unit,
     onAmountChanged: (String) -> Unit,
     onDateChanged: (LocalDate) -> Unit,
     onNarationChanged: (String) -> Unit,
@@ -187,27 +202,30 @@ private fun Body(
             .fillMaxWidth()
             .padding(ConstantPaddings.BODY_HORIZONTAL)
     ) {
-        Dropdown(
-            value = debitAccountName,
-            onValueChange = onDebitAccountNameChange,
-            items = HP.accounts,
-            onItemSelected = onDebitAccountSelected,
+        ComboBox(
+            modifier = Modifier
+                .fillMaxWidth(),
+            items = HP.expenses,
+            selectedItem = expense,
+            onItemSelected = onExpenseSelected,
             label = {
-                Text("Debit Account")
+                Text("Expense")
             },
             outlined = true,
-            addType = true,
+            addNone = true,
         )
-        Dropdown(
-            value = creditAccountName,
-            onValueChange = onCreditAccountNameChange,
-            items = HP.accounts,
-            onItemSelected = onCreditAccountSelected,
+        SubComboBox(
+            modifier = Modifier
+                .fillMaxWidth(),
+            items = HP.subExpenses,
+            selectedItem = subExpense,
+            onItemSelected = onSubExpenseSelected,
             label = {
-                Text("Credit Account")
+                Text("Sub-Expense")
             },
             outlined = true,
-            addType = true,
+            addNone = true,
+            mainId = expense?.id ?: 0L
         )
         Row(
             modifier = Modifier
@@ -244,31 +262,6 @@ private fun Body(
             label = {
                 Text("Naration")
             },
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun Prev() {
-    Column(
-        Modifier
-            .fillMaxSize(),
-    ) {
-        Body(
-            null,
-            debitAccountName = "",
-            creditAccountName = "",
-            amount = "",
-            date = LocalDate.now(),
-            naration = "",
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
         )
     }
 }

@@ -1,11 +1,14 @@
 package com.graphees.statspos.presentation.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +18,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 @Composable
@@ -52,6 +57,8 @@ fun TabLayout(
     ) {
         tabs.forEachIndexed { index, title ->
             Tab(
+//                modifier = Modifier
+//                    .height(34.dp),
                 selected = pagerState.currentPage == index,
                 onClick = {
                     scope.launch {
@@ -61,7 +68,10 @@ fun TabLayout(
                 text = {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.labelLarge,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1
                     )
                 }
             )
@@ -70,47 +80,77 @@ fun TabLayout(
 }
 
 @Composable
-fun SegmentedTabs(
-    modifier: Modifier = Modifier,
+fun SegmentedTabsLayout(
+    pagerState: PagerState,
     tabs: List<String>,
-    selectedIndex: Int,
-    onTabSelected: (Int) -> Unit
 ) {
-    Row(
-        modifier = modifier
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface),
-        horizontalArrangement = Arrangement.Center,
-    ) {
+//            .padding(horizontal = 12.dp, vertical = 8.dp)
+//            .clip(RoundedCornerShape(12.dp))
+        .background(MaterialTheme.colorScheme.surface)
+//        .padding(8.dp)
+    ){
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFFE7EEF3), RoundedCornerShape(50))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+//            .padding(horizontal = 12.dp, vertical = 8.dp)
+//            .clip(RoundedCornerShape(12.dp))
+//                .background(MaterialTheme.colorScheme.surface)
+                .padding(8.dp)
+            ,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-
             tabs.forEachIndexed { index, title ->
 
-                val isSelected = index == selectedIndex
+                val selected = pagerState.currentPage == index
+
+                val backgroundColor by animateColorAsState(
+                    targetValue = if (selected)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        Color.Transparent,
+                    label = "tabBackground"
+                )
+
+                val textColor by animateColorAsState(
+                    targetValue = if (selected)
+                        MaterialTheme.colorScheme.onPrimary
+                    else
+                        MaterialTheme.colorScheme.onPrimaryContainer,
+                    label = "tabText"
+                )
 
                 Box(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(
-                            if (isSelected) Color.White else Color.Transparent
-                        )
-                        .clickable { onTabSelected(index) }
-                        .padding(horizontal = 24.dp, vertical = 10.dp),
+                        .weight(1f)
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(backgroundColor)
+                        .clickable {
+                            scope.launch {
+                                pagerState.animateScrollToPage(index)
+                            }
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = title,
-                        color = if (isSelected) Color.Black else Color.DarkGray,
-                        fontWeight = FontWeight.Medium
+                        fontSize = 13.sp,
+                        fontWeight = if (selected)
+                            FontWeight.SemiBold
+                        else
+                            FontWeight.Medium,
+                        color = textColor,
+                        maxLines = 1
                     )
                 }
             }
         }
+
+        AppHorizontalDivider()
     }
 }

@@ -59,13 +59,14 @@ import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 
 @Composable
-fun NewStockTransferEntryBody(
-    sharedViewModel: SharedViewModel,
+fun StockTransferEntryBody(
+    mainSharedViewModel: SharedViewModel,
     snackbarHostState: SnackbarHostState,
     onAddButtonClick: (Long, Boolean, Long) -> Unit,
 ) {
     val context = LocalContext.current
     val viewModel = hiltViewModel<StockTransferEntriesViewModel>()
+    val sharedViewModel = hiltViewModel<SharedViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -194,6 +195,7 @@ fun NewStockTransferEntryBody(
                     ) {
                         viewModel.transferStock {
                             sharedViewModel.notifyDataChanged()
+                            mainSharedViewModel.notifyDataChanged()
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -204,6 +206,7 @@ fun NewStockTransferEntryBody(
                     ) {
                         viewModel.receiveStock {
                             sharedViewModel.notifyDataChanged()
+                            mainSharedViewModel.notifyDataChanged()
                         }
                     }
                 }

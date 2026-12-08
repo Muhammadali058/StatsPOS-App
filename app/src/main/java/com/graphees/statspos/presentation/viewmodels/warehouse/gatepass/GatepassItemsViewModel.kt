@@ -31,7 +31,9 @@ class GatepassItemsViewModel @Inject constructor(
         val totalGatepassItems: Int = 0,
 
         val search: String = "",
-        val gatepass: DropdownItem = HP.getNoneDropdownItem(),
+        val gatepassId: Long = 0L,
+
+        val hasLoadedOnce: Boolean = false,
 
         val isLoading: Boolean = false,
         val error: String? = null,
@@ -103,8 +105,8 @@ class GatepassItemsViewModel @Inject constructor(
         if(HP.appSettings.instantSearch == true)
             loadData()
     }
-    fun onGatepassSelected(value: DropdownItem) {
-        state.update { it.copy(gatepass = value) }
+    fun setHasLoadedOnce(value: Boolean) {
+        state.update { it.copy(hasLoadedOnce = value) }
     }
     // endregion
 
@@ -117,7 +119,7 @@ class GatepassItemsViewModel @Inject constructor(
             beforeRequest()
 
             val params = JsonObject().apply {
-                addProperty("gatepassId", state.value.gatepass.id)
+                addProperty("gatepassId", state.value.gatepassId)
                 addProperty("text", state.value.search)
             }
 
@@ -187,5 +189,12 @@ class GatepassItemsViewModel @Inject constructor(
     private fun resultSuccess() {
         state.update { it.copy(isLoading = false, error = null) }
     }
+
+    fun updateInitialState(gatepassId: Long) {
+        state.update { it.copy(
+            gatepassId = gatepassId,
+        ) }
+    }
+
     // endregion
 }

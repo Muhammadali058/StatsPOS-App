@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Entries
 import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
+import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -71,13 +73,14 @@ import com.graphees.statspos.utils.showToast
 import java.time.LocalDate
 
 @Composable
-fun ReceiptPostedEntriesBody(
+fun ReceiptEntriesScreen(
     sharedViewModel: SharedViewModel,
-    snackbarHostState: SnackbarHostState
+    onEntryButtonClick:() ->Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel = hiltViewModel<ReceiptEntriesViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -164,84 +167,97 @@ fun ReceiptPostedEntriesBody(
             openPdf(context, file)
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Column(
-            modifier = Modifier
+    Scaffold(
+        floatingActionButton = {
+            AppFloatingActionButton(
+                modifier = Modifier
+                    .navigationBarsPadding()
+            ){
+                onEntryButtonClick()
+            }
+        },
+    ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
+
+        Box(
+            Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxSize()
             ) {
-                SearchBox {
-                    SearchBox(
-                        value = state.search,
-                        fromDate = state.fromDate,
-                        toDate = state.toDate,
-                        selectedMOP = state.selectedMOP,
-                        onValueChange = viewModel::onSearchChange,
-                        onFromDateChange = { date ->
-                            viewModel.onFromDateChange(date)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                ) {
+                    SearchBox {
+                        SearchBox(
+                            value = state.search,
+                            fromDate = state.fromDate,
+                            toDate = state.toDate,
+                            selectedMOP = state.selectedMOP,
+                            onValueChange = viewModel::onSearchChange,
+                            onFromDateChange = { date ->
+                                viewModel.onFromDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                            onToDateChange = { date ->
+                                viewModel.onToDateChange(date)
+                                viewModel.loadEntries()
+                            },
+                            onSelectedMOPChange = { mop ->
+                                viewModel.onSelectedMOPChange(mop)
+                                viewModel.loadEntries()
+                            },
+                            onSearchClick = {
+                                viewModel.loadEntries()
+                                keyboardController?.hide()
+                            },
+                        )
+                    }
+                    BodyList(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(ConstantPaddings.BODY_HORIZONTAL),
+                        isRefreshing = state.isLoading,
+                        onRefresh = {
                             viewModel.loadEntries()
                         },
-                        onToDateChange = { date ->
-                            viewModel.onToDateChange(date)
-                            viewModel.loadEntries()
+                        items = state.list,
+                        onDeleteClick = { entry ->
+                            selectedId = entry.id!!
+
+                            if (HP.passwords.useDeleteAccount == true) {
+                                showPasswordDialog = true
+                            } else {
+                                showDeleteDialog = true
+                            }
                         },
-                        onSelectedMOPChange = { mop ->
-                            viewModel.onSelectedMOPChange(mop)
-                            viewModel.loadEntries()
-                        },
-                        onSearchClick = {
-                            viewModel.loadEntries()
-                            keyboardController?.hide()
+                        onPrintClick = { entry, share ->
+                            viewModel.getEntry(
+                                entryId = entry.id!!,
+                                onSuccess = { entryVoucher, ledger ->
+                                    showVoucher(entryVoucher, ledger, share, entry)
+                                }
+                            )
                         },
                     )
                 }
-                BodyList(
+
+                BottomHeading(
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL),
-                    isRefreshing = state.isLoading,
-                    onRefresh = {
-                        viewModel.loadEntries()
-                    },
-                    items = state.list,
-                    onDeleteClick = { entry ->
-                        selectedId = entry.id!!
-
-                        if (HP.passwords.useDeleteAccount == true) {
-                            showPasswordDialog = true
-                        } else {
-                            showDeleteDialog = true
-                        }
-                    },
-                    onPrintClick = { entry, share ->
-                        viewModel.getEntry(
-                            entryId = entry.id!!,
-                            onSuccess = { entryVoucher, ledger ->
-                                showVoucher(entryVoucher, ledger, share, entry)
-                            }
-                        )
-                    },
-                )
-            }
-
-            BottomHeading(
-                modifier = Modifier
-                    .navigationBarsPadding()
+                        .navigationBarsPadding()
 //                    .windowInsetsPadding(
 //                        WindowInsets.navigationBars
 //                            .union(WindowInsets.ime)
 //                    )
-                ,
-                text = "Total Entries: ",
-                value = state.totalEntries.toString()
-            )
+                    ,
+                    text = "Total Entries: ",
+                    value = state.totalEntries.toString()
+                )
+            }
         }
     }
 }

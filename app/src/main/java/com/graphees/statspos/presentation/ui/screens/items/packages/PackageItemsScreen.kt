@@ -71,6 +71,7 @@ private sealed class SubRoutes : NavKey {
     @Serializable
     data class AddUpdatePackageItem(val updateId: Long, val isUpdate: Boolean, val packageId: Long) : SubRoutes()
 
+    @Serializable
     data object SearchItem : SubRoutes()
 }
 

@@ -1,7 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.accounts.entries
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,15 +75,15 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import kotlin.math.abs
 
-private sealed class Routes : NavKey {
+private sealed class LedgerRoutes : NavKey {
     @Serializable
-    data object Home : Routes()
+    data object Home : LedgerRoutes()
 
     @Serializable
-    data class Entry(val entryType: EntryType) : Routes()
+    data class Entry(val entryType: EntryType) : LedgerRoutes()
 
     @Serializable
-    data class Voucher(val entryVoucher: EntryVoucher, val ledger:List<AccountReport>?) : Routes()
+    data class Voucher(val entryId: Long) : LedgerRoutes()
 }
 
 @Composable
@@ -95,7 +94,7 @@ fun LedgerScreen(
     val sharedViewModel = hiltViewModel<SharedViewModel>()
     val ledgerViewModel = hiltViewModel<LedgerViewModel>()
 
-    val backStack = rememberNavBackStack(Routes.Home)
+    val backStack = rememberNavBackStack(LedgerRoutes.Home)
     fun navigate(key: NavKey) {
         if (backStack.lastOrNull() != key) {
             backStack.add(key)
@@ -108,21 +107,21 @@ fun LedgerScreen(
             rememberViewModelStoreNavEntryDecorator()
         ),
         entryProvider = entryProvider {
-            entry<Routes.Home> {
+            entry<LedgerRoutes.Home> {
                 Home(
                     sharedViewModel = sharedViewModel,
                     viewModel = ledgerViewModel,
                     account = account,
                     onEntryClick = { entryType ->
-                        navigate(Routes.Entry(entryType))
+                        navigate(LedgerRoutes.Entry(entryType))
                     },
-                    onVoucherClick = { entryVoucher, ledger->
-                        navigate(Routes.Voucher(entryVoucher, ledger))
+                    onVoucherClick = { entryId ->
+                        navigate(LedgerRoutes.Voucher(entryId))
                     },
                     onBack = onBack,
                 )
             }
-            entry<Routes.Entry> { key->
+            entry<LedgerRoutes.Entry> { key->
                 EntryScreen(
                     sharedViewModel = sharedViewModel,
                     account = account,
@@ -132,12 +131,10 @@ fun LedgerScreen(
                     }
                 )
             }
-            entry<Routes.Voucher> { key->
+            entry<LedgerRoutes.Voucher> { key->
                 EntryVoucherScreen (
                     sharedViewModel = sharedViewModel,
-                    viewModel = ledgerViewModel,
-                    entry  = key.entryVoucher,
-                    ledger = key.ledger,
+                    entryId = key.entryId,
                     onBack = {
                         backStack.removeLastOrNull()
                     }
@@ -153,7 +150,7 @@ private fun Home(
     viewModel: LedgerViewModel,
     account: Accounts,
     onEntryClick: (EntryType) -> Unit,
-    onVoucherClick: (EntryVoucher, List<AccountReport>?) -> Unit,
+    onVoucherClick: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -409,12 +406,7 @@ private fun Home(
                                 .weight(1f),
                             items = state.accountReport,
                             onClick = { entryId->
-                                viewModel.getEntry(
-                                    entryId = entryId,
-                                    onSuccess = { entryVoucher, ledger ->
-                                        onVoucherClick(entryVoucher, ledger)
-                                    }
-                                )
+                                onVoucherClick(entryId)
                             }
                         )
                     }

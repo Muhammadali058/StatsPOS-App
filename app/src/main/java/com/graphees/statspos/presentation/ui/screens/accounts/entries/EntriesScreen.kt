@@ -1,0 +1,223 @@
+package com.graphees.statspos.presentation.ui.screens.accounts.entries
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
+import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.ExpenseEntriesScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.NewExpenseEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.journal.JournalEntriesScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.journal.NewJournalEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.payment.NewPaymentEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.payment.PaymentEntriesScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.receipt.NewReceiptEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.receipt.ReceiptEntriesScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.stock.NewStockEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.stock.StockEntriesScreen
+import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import kotlinx.serialization.Serializable
+
+private sealed class Routes : NavKey {
+    @Serializable
+    data object Home : Routes()
+
+    @Serializable
+    data object Receipt : Routes()
+
+    @Serializable
+    data object Payment : Routes()
+
+    @Serializable
+    data object Expense : Routes()
+
+    @Serializable
+    data object Journal : Routes()
+
+    @Serializable
+    data object Stock : Routes()
+}
+
+@Composable
+fun EntriesScreen(
+    sharedViewModel: SharedViewModel,
+    onBack: () -> Unit,
+) {
+    val backStack = rememberNavBackStack(Routes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<Routes.Home> {
+                Home(
+                    sharedViewModel = sharedViewModel,
+                    onReceiptEntryClick = {
+                        navigate(Routes.Receipt)
+                    },
+                    onPaymentEntryClick = {
+                        navigate(Routes.Payment)
+                    },
+                    onExpenseEntryClick = {
+                        navigate(Routes.Expense)
+                    },
+                    onJournalEntryClick = {
+                        navigate(Routes.Journal)
+                    },
+                    onStockEntryClick = {
+                        navigate(Routes.Stock)
+                    },
+                    onBack = {
+                        onBack()
+                    },
+                )
+            }
+            entry<Routes.Receipt> {
+                NewReceiptEntryScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.Payment> {
+                NewPaymentEntryScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.Expense> {
+                NewExpenseEntryScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.Journal> {
+                NewJournalEntryScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.Stock> {
+                NewStockEntryScreen (
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
+    sharedViewModel: SharedViewModel,
+    onReceiptEntryClick:() ->Unit,
+    onPaymentEntryClick:() ->Unit,
+    onExpenseEntryClick:() ->Unit,
+    onJournalEntryClick:() ->Unit,
+    onStockEntryClick:() ->Unit,
+    onBack: () -> Unit,
+) {
+    val tabs = listOf("Receipts", "Payments", "Expenses", "Journal", "Stock")
+
+    val pagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { tabs.size }
+    )
+
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            AppSnackbarHost(
+                snackbarHostState = snackbarHostState,
+            )
+        },
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Entries",
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            SegmentedTabsLayout(
+                pagerState = pagerState,
+                tabs = tabs,
+            )
+
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxSize(),
+            ) { page ->
+                when (page) {
+                    0 ->
+                        ReceiptEntriesScreen(
+                            sharedViewModel  = sharedViewModel,
+                            onEntryButtonClick = onReceiptEntryClick,
+                        )
+                    1 ->
+                        PaymentEntriesScreen (
+                            sharedViewModel  = sharedViewModel,
+                            onEntryButtonClick = onPaymentEntryClick,
+                        )
+                    2 ->
+                        ExpenseEntriesScreen (
+                            sharedViewModel  = sharedViewModel,
+                            onEntryButtonClick = onExpenseEntryClick,
+                        )
+                    3 ->
+                        JournalEntriesScreen (
+                            sharedViewModel  = sharedViewModel,
+                            onEntryButtonClick = onJournalEntryClick,
+                        )
+                    4 ->
+                        StockEntriesScreen (
+                            sharedViewModel = sharedViewModel,
+                            onEntryButtonClick = onStockEntryClick,
+                        )
+
+                }
+            }
+        }
+    }
+}

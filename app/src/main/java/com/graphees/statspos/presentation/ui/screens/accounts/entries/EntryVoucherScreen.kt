@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.accounts.EntryVoucher
@@ -100,9 +101,7 @@ import kotlin.math.abs
 @Composable
 fun EntryVoucherScreen(
     sharedViewModel: SharedViewModel,
-    viewModel: LedgerViewModel,
-    entry: EntryVoucher,
-    ledger: List<AccountReport>?,
+    entryId: Long,
     onBack: () -> Unit
 ) {
     fun goBackWithResult() {
@@ -115,12 +114,17 @@ fun EntryVoucherScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val viewModel = hiltViewModel<LedgerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showPasswordDialog by remember { mutableStateOf(false) }
+
+    var entry by remember { mutableStateOf<EntryVoucher?>(null) }
+    var ledger by remember {mutableStateOf<List<AccountReport>?>(null)}
+
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -130,6 +134,21 @@ fun EntryVoucherScreen(
                 showErrorDialog = true
             }
         )
+    }
+
+    // Edit data when update
+    LaunchedEffect(Unit) {
+        if (!state.hasLoadedOnce) {
+            viewModel.getEntry(
+                entryId = entryId,
+                onSuccess = { entryVoucher, ledger1 ->
+                    entry = entryVoucher
+                    ledger = ledger1
+                }
+            )
+
+            viewModel.setHasLoadedOnce(true)
+        }
     }
 
     if (showErrorDialog) {
@@ -149,11 +168,9 @@ fun EntryVoucherScreen(
             },
             onConfirm = {
                 showDeleteDialog = false
-                entry.id?.let {
-                    viewModel.deleteEntry(it) {
-                        context.showToast("Entry deleted successfully")
-                        goBackWithResult()
-                    }
+                viewModel.deleteEntry(entryId) {
+                    context.showToast("Entry deleted successfully")
+                    goBackWithResult()
                 }
             }
         )
@@ -167,11 +184,9 @@ fun EntryVoucherScreen(
             },
             onConfirm = {
                 showPasswordDialog = false
-                entry.id?.let {
-                    viewModel.deleteEntry(it) {
-                        context.showToast("Entry deleted successfully")
-                        goBackWithResult()
-                    }
+                viewModel.deleteEntry(entryId) {
+                    context.showToast("Entry deleted successfully")
+                    goBackWithResult()
                 }
             }
         )
@@ -214,403 +229,356 @@ fun EntryVoucherScreen(
                 .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                // region body
+            entry?.let {
                 Column(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .fillMaxSize()
                 ) {
+                    // region body
                     Column(
                         modifier = Modifier
+                            .weight(1f)
                             .fillMaxWidth()
-                            .drawWithContent {
-                                graphicsLayer.record {
-                                    this@drawWithContent.drawContent()
-                                }
-                                drawLayer(graphicsLayer)
-                            }
-                            .background(MaterialTheme.colorScheme.background)
-                            .padding(horizontal = 24.dp, vertical = 20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .verticalScroll(rememberScrollState()),
                     ) {
-                        // Store name
-                        Text(
-                            text = HP.printSettings.shopName.toString(),
-                            fontSize = 25.sp,
-                            lineHeight = 31.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            textAlign = TextAlign.Center
-                        )
-
-                        // region Receipt Voucher heading
-                        Spacer(Modifier.height(16.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50.dp))
-                                .background(MaterialTheme.colorScheme.primary)
-                                .padding(horizontal = 25.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "${entry.entryType!!.uppercase(getDefault())} VOUCHER",
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        // endregion
-
-                        // region Transaction details card
-                        Spacer(Modifier.height(20.dp))
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color.White
-                            ),
-                            elevation = CardDefaults.cardElevation(
-                                defaultElevation = 3.dp
-                            )
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(
-                                    horizontal = 16.dp,
-                                    vertical = 6.dp
-                                )
-                            ) {
-                                ReceiptDetailRow(
-                                    icon = {
-                                        Icon(
-                                            Icons.Outlined.PersonOutline,
-                                            contentDescription = "Customer",
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(27.dp)
-                                        )
-                                    },
-                                    label = if(entry.entryType.equals("Receipt", ignoreCase = true)) "Received From" else "Paid To ",
-                                    value = entry.accountName.toString()
-                                )
-
-                                ReceiptDivider()
-
-                                ReceiptDetailRow(
-                                    icon = {
-                                        Icon(
-                                            Icons.Outlined.Payments,
-                                            contentDescription = "Payment method",
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(27.dp)
-                                        )
-                                    },
-                                    label = "Mode of Payment",
-                                    value = entry.mop.toString()
-                                )
-
-                                ReceiptDivider()
-
-                                ReceiptDetailRow(
-                                    icon = {
-                                        Icon(
-                                            Icons.Outlined.CalendarMonth,
-                                            contentDescription = "Date and time",
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(27.dp)
-                                        )
-                                    },
-                                    label = "Date & Time",
-                                    value = entry.date.toString()
-                                )
-                            }
-                        }
-                        // endregion
-
-                        // region Balance summary card
-                        Spacer(Modifier.height(24.dp))
-                        Card(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .border(
-                                    width = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(22.dp)
-                                ),
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color.White
-                            ),
-                            elevation = CardDefaults.cardElevation(
-                                defaultElevation = 3.dp
-                            )
+                                .drawWithContent {
+                                    graphicsLayer.record {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                    drawLayer(graphicsLayer)
+                                }
+                                .background(MaterialTheme.colorScheme.background)
+                                .padding(horizontal = 24.dp, vertical = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Column(
-                                modifier = Modifier.padding(
-                                    horizontal = 16.dp,
-                                    vertical = 16.dp
-                                )
+                            // Store name
+                            Text(
+                                text = HP.printSettings.shopName.toString(),
+                                fontSize = 25.sp,
+                                lineHeight = 31.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                textAlign = TextAlign.Center
+                            )
+
+                            // region Receipt Voucher heading
+                            Spacer(Modifier.height(16.dp))
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .padding(horizontal = 25.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "Balance Summary",
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    text = "${entry!!.entryType!!.uppercase(getDefault())} VOUCHER",
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
+                            }
+                            // endregion
 
-                                Spacer(Modifier.height(12.dp))
-
-                                BalanceRow(
-                                    label = "Old Balance",
-                                    amount = "${HP.formatDecimal(abs(entry.oldBalance!!))} (${if(entry.oldBalance!! >= 0) "R" else "P"})"
+                            // region Transaction details card
+                            Spacer(Modifier.height(20.dp))
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(20.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
+                                elevation = CardDefaults.cardElevation(
+                                    defaultElevation = 3.dp
                                 )
-
-                                Spacer(Modifier.height(12.dp))
-
-                                BalanceRow(
-                                    label = if(entry.entryType.equals("Receipt", ignoreCase = true)) "Received" else "Paid",
-                                    amount = HP.formatDecimal(entry.amount),
-                                    labelColor = MaterialTheme.colorScheme.primary,
-                                    amountColor = MaterialTheme.colorScheme.primary,
-                                    bold = true
-                                )
-
-                                Spacer(Modifier.height(12.dp))
-                                ReceiptDivider()
-                                Spacer(Modifier.height(12.dp))
-
-                                // New balance highlight
+                            ) {
                                 Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(MaterialTheme.colorScheme.primary.copy(.1f))
-                                        .padding(vertical = 12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
+                                    modifier = Modifier.padding(
+                                        horizontal = 16.dp,
+                                        vertical = 6.dp
+                                    )
                                 ) {
-                                    Text(
-                                        text = "NEW BALANCE",
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Medium
+                                    ReceiptDetailRow(
+                                        icon = {
+                                            Icon(
+                                                Icons.Outlined.PersonOutline,
+                                                contentDescription = "Customer",
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.size(27.dp)
+                                            )
+                                        },
+                                        label = if (it.entryType.equals(
+                                                "Receipt",
+                                                ignoreCase = true
+                                            )
+                                        ) "Received From" else "Paid To ",
+                                        value = it.accountName.toString()
                                     )
 
-                                    Spacer(Modifier.height(3.dp))
+                                    ReceiptDivider()
 
-                                    Text(
-                                        text = "Rs.${HP.formatDecimal(abs(entry.newBalance!!), addComma = true)} (${if(entry.newBalance!! >= 0) "R" else "P"})",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontSize = 30.sp,
-                                        fontWeight = FontWeight.ExtraBold
+                                    ReceiptDetailRow(
+                                        icon = {
+                                            Icon(
+                                                Icons.Outlined.Payments,
+                                                contentDescription = "Payment method",
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.size(27.dp)
+                                            )
+                                        },
+                                        label = "Mode of Payment",
+                                        value = it.mop.toString()
+                                    )
+
+                                    ReceiptDivider()
+
+                                    ReceiptDetailRow(
+                                        icon = {
+                                            Icon(
+                                                Icons.Outlined.CalendarMonth,
+                                                contentDescription = "Date and time",
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.size(27.dp)
+                                            )
+                                        },
+                                        label = "Date & Time",
+                                        value = it.date.toString()
                                     )
                                 }
                             }
-                        }
-                        // endregion
+                            // endregion
 
-                        // region Narration heading
-                        Spacer(Modifier.height(20.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Description,
-                                contentDescription = "Narration",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(25.dp)
-                            )
-
-                            Spacer(Modifier.width(8.dp))
-                            Text(
+                            // region Balance summary card
+                            Spacer(Modifier.height(24.dp))
+                            Card(
                                 modifier = Modifier
-                                    .fillMaxWidth(),
-                                text = "Narration:",
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            text = entry.naration.toString(),
-                            fontSize = 16.sp,
-                            lineHeight = 23.sp,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        // endregion
-
-                        // region Ledger
-                        if(HP.settings.showLedgerInVoucher == true){
-                            ledger?.let {
-                                Spacer(Modifier.height(20.dp))
-                                Card(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(20.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = Color.White
+                                    .fillMaxWidth()
+                                    .border(
+                                        width = 2.dp,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = RoundedCornerShape(22.dp)
                                     ),
-                                    elevation = CardDefaults.cardElevation(
-                                        defaultElevation = 3.dp
+                                shape = RoundedCornerShape(22.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = Color.White
+                                ),
+                                elevation = CardDefaults.cardElevation(
+                                    defaultElevation = 3.dp
+                                )
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(
+                                        horizontal = 16.dp,
+                                        vertical = 16.dp
                                     )
                                 ) {
+                                    Text(
+                                        text = "Balance Summary",
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+
+                                    Spacer(Modifier.height(12.dp))
+
+                                    BalanceRow(
+                                        label = "Old Balance",
+                                        amount = "${HP.formatDecimal(abs(it.oldBalance!!))} (${if (it.oldBalance!! >= 0) "R" else "P"})"
+                                    )
+
+                                    Spacer(Modifier.height(12.dp))
+
+                                    BalanceRow(
+                                        label = if (it.entryType.equals(
+                                                "Receipt",
+                                                ignoreCase = true
+                                            )
+                                        ) "Received" else "Paid",
+                                        amount = HP.formatDecimal(it.amount),
+                                        labelColor = MaterialTheme.colorScheme.primary,
+                                        amountColor = MaterialTheme.colorScheme.primary,
+                                        bold = true
+                                    )
+
+                                    Spacer(Modifier.height(12.dp))
+                                    ReceiptDivider()
+                                    Spacer(Modifier.height(12.dp))
+
+                                    // New balance highlight
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(12.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .background(MaterialTheme.colorScheme.primary.copy(.1f))
+                                            .padding(vertical = 12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = "Last five entries",
-                                            fontSize = 20.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            text = "NEW BALANCE",
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Medium
                                         )
-                                        Spacer(Modifier.height(8.dp))
 
-                                        // region In/Out
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 8.dp),
-                                        ) {
-                                            Row(
-                                                modifier = Modifier
-                                                    .weight(1f),
-                                            ) {
+                                        Spacer(Modifier.height(3.dp))
 
-                                            }
-
-                                            Row(
-                                                modifier = Modifier
-                                                    .weight(1f),
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier
-                                                        .weight(1f),
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                ) {
-                                                    ListMainHeading("Out")
-                                                }
-                                                Column(
-                                                    modifier = Modifier
-                                                        .weight(1f),
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                ) {
-                                                    ListMainHeading("In")
-                                                }
-                                            }
-                                        }
-                                        // endregion
-
-                                        BodyList(
-                                            modifier = Modifier
-                                                .fillMaxWidth(),
-                                            items = ledger,
+                                        Text(
+                                            text = "Rs.${
+                                                HP.formatDecimal(
+                                                    abs(it.newBalance!!),
+                                                    addComma = true
+                                                )
+                                            } (${if (it.newBalance!! >= 0) "R" else "P"})",
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontSize = 30.sp,
+                                            fontWeight = FontWeight.ExtraBold
                                         )
                                     }
                                 }
                             }
-                        }
-                        // endregion
-                    }
-                }
-                // endregion
+                            // endregion
 
-                // region Share Buttons
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .padding(vertical = 12.dp),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    ListWhatsappIcon(
-                        buttonSize = 44.dp,
-                        size = 28.dp,
-                    ) {
-                        scope.launch {
-                            try {
-                                val imageBitmap =
-                                    graphicsLayer.toImageBitmap()
-
-                                val bitmap = imageBitmap.asAndroidBitmap()
-                                val file = withContext(Dispatchers.IO) {
-                                    saveVoucherImageFile(context, bitmap)
-                                }
-                                shareFileToWhatsApp(
-                                    context = context,
-                                    file = file,
-                                    contact = entry.contact.toString()
+                            // region Narration heading
+                            Spacer(Modifier.height(20.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Description,
+                                    contentDescription = "Narration",
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(25.dp)
                                 )
-                            } catch (e: Exception) {
-                                e.printStackTrace()
 
-                                Toast.makeText(
-                                    context,
-                                    "Unable to share voucher",
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    modifier = Modifier
+                                        .fillMaxWidth(),
+                                    text = "Narration:",
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+
                             }
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                                text = it.naration.toString(),
+                                fontSize = 16.sp,
+                                lineHeight = 23.sp,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            // endregion
+
+                            // region Ledger
+                            if (HP.settings.showLedgerInVoucher == true) {
+                                ledger?.let {
+                                    Spacer(Modifier.height(20.dp))
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(20.dp),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = Color.White
+                                        ),
+                                        elevation = CardDefaults.cardElevation(
+                                            defaultElevation = 3.dp
+                                        )
+                                    ) {
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(12.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Text(
+                                                text = "Last five entries",
+                                                fontSize = 20.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                            Spacer(Modifier.height(8.dp))
+
+                                            // region In/Out
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 8.dp),
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .weight(1f),
+                                                ) {
+
+                                                }
+
+                                                Row(
+                                                    modifier = Modifier
+                                                        .weight(1f),
+                                                ) {
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .weight(1f),
+                                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                                    ) {
+                                                        ListMainHeading("Out")
+                                                    }
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .weight(1f),
+                                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                                    ) {
+                                                        ListMainHeading("In")
+                                                    }
+                                                }
+                                            }
+                                            // endregion
+
+                                            BodyList(
+                                                modifier = Modifier
+                                                    .fillMaxWidth(),
+                                                items = ledger,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            // endregion
                         }
                     }
+                    // endregion
 
-                    Spacer(Modifier.width(12.dp))
-
-                    ListColorIcon(
-                        icon = R.drawable.ic_share,
-                        color = blue,
-                        buttonSize = 44.dp,
-                        size = 28.dp,
-                        onClick = {
+                    // region Share Buttons
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surface)
+                            .padding(ConstantPaddings.BODY_HORIZONTAL)
+                            .padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        ListWhatsappIcon(
+                            buttonSize = 44.dp,
+                            size = 28.dp,
+                        ) {
                             scope.launch {
                                 try {
-                                    // Capture complete voucher
                                     val imageBitmap =
                                         graphicsLayer.toImageBitmap()
 
                                     val bitmap = imageBitmap.asAndroidBitmap()
-
-                                    // Save image in cache
-                                    val uri = withContext(Dispatchers.IO) {
-                                        saveVoucherImageUri(
-                                            context = context,
-                                            bitmap = bitmap
-                                        )
+                                    val file = withContext(Dispatchers.IO) {
+                                        saveVoucherImageFile(context, bitmap)
                                     }
-
-                                    // Open Android share menu
-                                    val shareIntent = Intent(
-                                        Intent.ACTION_SEND
-                                    ).apply {
-                                        type = "image/png"
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-
-                                        clipData = ClipData.newUri(
-                                            context.contentResolver,
-                                            "Receipt Voucher",
-                                            uri
-                                        )
-
-                                        addFlags(
-                                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                                        )
-                                    }
-
-                                    context.startActivity(
-                                        Intent.createChooser(
-                                            shareIntent,
-                                            "Share Receipt Voucher"
-                                        )
+                                    shareFileToWhatsApp(
+                                        context = context,
+                                        file = file,
+                                        contact = it.contact.toString()
                                     )
-
                                 } catch (e: Exception) {
                                     e.printStackTrace()
 
@@ -622,9 +590,72 @@ fun EntryVoucherScreen(
                                 }
                             }
                         }
-                    )
+
+                        Spacer(Modifier.width(12.dp))
+
+                        ListColorIcon(
+                            icon = R.drawable.ic_share,
+                            color = blue,
+                            buttonSize = 44.dp,
+                            size = 28.dp,
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        // Capture complete voucher
+                                        val imageBitmap =
+                                            graphicsLayer.toImageBitmap()
+
+                                        val bitmap = imageBitmap.asAndroidBitmap()
+
+                                        // Save image in cache
+                                        val uri = withContext(Dispatchers.IO) {
+                                            saveVoucherImageUri(
+                                                context = context,
+                                                bitmap = bitmap
+                                            )
+                                        }
+
+                                        // Open Android share menu
+                                        val shareIntent = Intent(
+                                            Intent.ACTION_SEND
+                                        ).apply {
+                                            type = "image/png"
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+
+                                            clipData = ClipData.newUri(
+                                                context.contentResolver,
+                                                "Receipt Voucher",
+                                                uri
+                                            )
+
+                                            addFlags(
+                                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                            )
+                                        }
+
+                                        context.startActivity(
+                                            Intent.createChooser(
+                                                shareIntent,
+                                                "Share Receipt Voucher"
+                                            )
+                                        )
+
+                                    } catch (e: Exception) {
+                                        e.printStackTrace()
+
+                                        Toast.makeText(
+                                            context,
+                                            "Unable to share voucher",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    // endregion
                 }
-                // endregion
+
             }
 
             if (state.isLoading) {
@@ -638,14 +669,16 @@ fun EntryVoucherScreen(
 @Composable
 private fun BodyList(
     modifier: Modifier = Modifier,
-    items: List<AccountReport>,
+    items: List<AccountReport>?,
 ) {
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.background)
     ) {
-        items.reversed().take(5).forEach { item ->
-            ListCard(item = item)
+        items?.let {
+            items.reversed().take(5).forEach { item ->
+                ListCard(item = item)
+            }
         }
     }
 }

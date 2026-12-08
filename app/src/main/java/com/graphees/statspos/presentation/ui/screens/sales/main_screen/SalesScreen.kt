@@ -5,15 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.graphees.statspos.domain.models.sales.SalesBills
 import com.graphees.statspos.presentation.ui.components.AccessDeniedBox
-import com.graphees.statspos.presentation.ui.components.TabLayout
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.utils.HP
 
@@ -36,7 +31,7 @@ fun SalesScreen(
             modifier = Modifier
                 .fillMaxSize()
         ) {
-            TabLayout(
+            SegmentedTabsLayout(
                 pagerState = pagerState,
                 tabs = tabs,
             )

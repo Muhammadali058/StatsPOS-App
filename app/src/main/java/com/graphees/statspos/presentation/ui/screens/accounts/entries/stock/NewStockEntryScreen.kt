@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,18 +36,27 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.DateTextbox
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.MOPSection
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.SearchItemBox
 import com.graphees.statspos.presentation.ui.components.SubComboBox
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.entries.stock.NewStockEntryViewModel
@@ -54,18 +64,70 @@ import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
+private sealed class Routes : NavKey {
+    @Serializable
+    data object Home : Routes()
+
+    @Serializable
+    data object SearchItem : Routes()
+}
+
 @Composable
-fun NewStockEntryBody(
-    mainSharedViewModel: SharedViewModel,
+fun NewStockEntryScreen(
     sharedViewModel: SharedViewModel,
+    onBack: () -> Unit,
+) {
+    val backStack = rememberNavBackStack(Routes.Home)
+    fun navigate(key: NavKey) {
+        if (backStack.lastOrNull() != key) {
+            backStack.add(key)
+        }
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
+        entryProvider = entryProvider {
+            entry<Routes.Home> {
+                Home(
+                    mainSharedViewModel = sharedViewModel,
+                    onSearchItemClick = {
+                        navigate(Routes.SearchItem)
+                    },
+                    onBack = {
+                        onBack()
+                    },
+                )
+            }
+            entry<Routes.SearchItem> {
+                SearchItemsScreen(
+                    sharedViewModel = sharedViewModel,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun Home(
+    mainSharedViewModel: SharedViewModel,
     onSearchItemClick: () -> Unit,
-    snackbarHostState: SnackbarHostState
+    onBack: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
     val viewModel = hiltViewModel<NewStockEntryViewModel>()
+    val sharedViewModel = hiltViewModel<SharedViewModel>()
+    val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -117,96 +179,114 @@ fun NewStockEntryBody(
         )
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-    ) {
-        Column(
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
+            AppSnackbarHost(
+                snackbarHostState = snackbarHostState,
+            )
+        },
+        topBar = {
+            TopAppBar(
+                onNavigationClick = {
+                    onBack()
+                },
+                title = "Stock Lose Entry",
+            )
+        }
+    ) { innerPadding ->
+        Box(
             Modifier
                 .fillMaxSize()
-                .padding(top = 8.dp)
-                .padding(bottom = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(innerPadding)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 Modifier
-                    .weight(1f)
-                    .verticalScroll(scrollState),
+                    .fillMaxSize()
+                    .padding(top = 8.dp)
+                    .padding(bottom = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                SearchItemBox(
-                    modifier = Modifier
-                        .padding(ConstantPaddings.BODY_HORIZONTAL),
-                    value = state.itemname,
-                    onValueChange = viewModel::onItemnameChange,
-                    onItemSelected = {
-                        viewModel.getItem(it)
-                        keyboardController?.hide()
-                    },
-                    onSearchClick = {
-                        viewModel.getItem(it)
-                        keyboardController?.hide()
-                    },
-                    onEndIconClick = {
-                        viewModel.onItemnameChange("")
-                    },
-                    onBarcodeClick = {
-                        showBarcodeScanner = true
-                    },
-                    onSearchItemClick = onSearchItemClick
-                )
-                Body(
-                    expense = state.expense,
-                    subExpense = state.subExpense,
-                    qty = state.qty,
-                    crtn = state.crtn,
-                    amount = state.amount,
-                    date = state.date,
-                    naration = state.naration,
-                    onExpenseSelected = viewModel::onExpenseSelected,
-                    onSubExpenseSelected = viewModel::onSubExpenseSelected,
-                    onAmountChanged = viewModel::onAmountChange,
-                    onQtyChanged = viewModel::onQtyChange,
-                    onCrtnChanged = viewModel::onCrtnChange,
-                    onDateChanged = viewModel::onDateChange,
-                    onNarationChanged = viewModel::onNarationChange,
-                )
-                MOPSection(
-                    mop = state.mop,
-                    bank = state.bank,
-                    onMOPChange = viewModel::onMOPChange,
-                    onBankSelected = viewModel::onBankSelected,
-                )
-            }
-
-            // Post Button
-            Box(
-                modifier = Modifier
-                    .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    .windowInsetsPadding(
-                        WindowInsets.navigationBars
-                            .union(WindowInsets.ime)
-                    )
-            ) {
-                if (state.isSaving) {
-                    AppCircularProgressIndicator()
-                } else {
-                    AppSaveButton(
-                        text = "Post"
-                    ) {
-                        viewModel.passEntry {
-                            context.showToast("Enter posted successfully")
-                            sharedViewModel.notifyDataChanged()
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(scrollState),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    SearchItemBox(
+                        modifier = Modifier
+                            .padding(ConstantPaddings.BODY_HORIZONTAL),
+                        value = state.itemname,
+                        onValueChange = viewModel::onItemnameChange,
+                        onItemSelected = {
+                            viewModel.getItem(it)
                             keyboardController?.hide()
+                        },
+                        onSearchClick = {
+                            viewModel.getItem(it)
+                            keyboardController?.hide()
+                        },
+                        onEndIconClick = {
+                            viewModel.onItemnameChange("")
+                        },
+                        onBarcodeClick = {
+                            showBarcodeScanner = true
+                        },
+                        onSearchItemClick = onSearchItemClick
+                    )
+                    Body(
+                        expense = state.expense,
+                        subExpense = state.subExpense,
+                        qty = state.qty,
+                        crtn = state.crtn,
+                        amount = state.amount,
+                        date = state.date,
+                        naration = state.naration,
+                        onExpenseSelected = viewModel::onExpenseSelected,
+                        onSubExpenseSelected = viewModel::onSubExpenseSelected,
+                        onAmountChanged = viewModel::onAmountChange,
+                        onQtyChanged = viewModel::onQtyChange,
+                        onCrtnChanged = viewModel::onCrtnChange,
+                        onDateChanged = viewModel::onDateChange,
+                        onNarationChanged = viewModel::onNarationChange,
+                    )
+                    MOPSection(
+                        mop = state.mop,
+                        bank = state.bank,
+                        onMOPChange = viewModel::onMOPChange,
+                        onBankSelected = viewModel::onBankSelected,
+                    )
+                }
+
+                // Post Button
+                Box(
+                    modifier = Modifier
+                        .padding(ConstantPaddings.BODY_HORIZONTAL)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars
+                                .union(WindowInsets.ime)
+                        )
+                ) {
+                    if (state.isSaving) {
+                        AppCircularProgressIndicator()
+                    } else {
+                        AppSaveButton(
+                            text = "Post"
+                        ) {
+                            viewModel.passEntry {
+                                context.showToast("Enter posted successfully")
+                                sharedViewModel.notifyDataChanged()
+                                keyboardController?.hide()
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (state.isLoading) {
-            ProgressBarLayout()
+            if (state.isLoading) {
+                ProgressBarLayout()
+            }
         }
     }
 }

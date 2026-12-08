@@ -29,17 +29,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
+import com.graphees.statspos.presentation.ui.screens.accounts.AccountsScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.account_categories.AccountCategoriesScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.banks.BanksScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.customers.CustomersScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.ExpenseEntryScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.journal.JournalEntryScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.payment.PaymentEntryScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.receipt.ReceiptEntryScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.stock.StockEntryScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.entries.EntriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.expenses.ExpensesScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.suppliers.SuppliersScreen
-import com.graphees.statspos.presentation.ui.screens.accounts.vendors.VendorsScreen
 import com.graphees.statspos.presentation.ui.screens.items.AddUpdateItemScreen
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.screens.items.categories.CategoriesScreen
@@ -64,9 +57,7 @@ import com.graphees.statspos.presentation.ui.screens.utilities.settings.Settings
 import com.graphees.statspos.presentation.ui.screens.utilities.settings.home.SalesSettingsScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UpdateUserScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UsersScreen
-import com.graphees.statspos.presentation.ui.screens.warehouse.gatepass.GatepassScreen
-import com.graphees.statspos.presentation.ui.screens.warehouse.stock_transfer.StockTransferScreen
-import com.graphees.statspos.presentation.ui.screens.warehouse.warehouse.WarehousesScreen
+import com.graphees.statspos.presentation.ui.screens.warehouse.WarehouseScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.main.MainViewModel
 import com.graphees.statspos.utils.UiEvent
@@ -348,32 +339,8 @@ fun MainScreen(
             }
             // endregion
             // region Accounts
-            entry<TopRoutes.Customers> {
-                CustomersScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.Vendors> {
-                VendorsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.Suppliers> {
-                SuppliersScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.Banks> {
-                BanksScreen(
+            entry<TopRoutes.Accounts> {
+                AccountsScreen (
                     sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()
@@ -398,65 +365,50 @@ fun MainScreen(
             }
             // endregion
             // region Entries
-            entry<TopRoutes.ReceiptEntry> {
-                ReceiptEntryScreen(
+            entry<TopRoutes.Entries> {
+                EntriesScreen (
+                    sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()
                     }
                 )
             }
-            entry<TopRoutes.PaymentEntry> {
-                PaymentEntryScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.ExpenseEntry> {
-                ExpenseEntryScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.JournalEntry> {
-                JournalEntryScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.StockEntry> {
-                StockEntryScreen(
-                    mainSharedViewModel = sharedViewModel,
-                    onSearchItemClick = {
-                        navigate(TopRoutes.SearchItem)
-                    },
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
+//            entry<TopRoutes.PaymentEntry> {
+//                PaymentEntryScreen(
+//                    onBack = {
+//                        backStack.removeLastOrNull()
+//                    }
+//                )
+//            }
+//            entry<TopRoutes.ExpenseEntry> {
+//                ExpenseEntryScreen(
+//                    onBack = {
+//                        backStack.removeLastOrNull()
+//                    }
+//                )
+//            }
+//            entry<TopRoutes.JournalEntry> {
+//                JournalEntryScreen(
+//                    onBack = {
+//                        backStack.removeLastOrNull()
+//                    }
+//                )
+//            }
+//            entry<TopRoutes.StockEntry> {
+//                StockEntryScreen(
+//                    mainSharedViewModel = sharedViewModel,
+//                    onSearchItemClick = {
+//                        navigate(TopRoutes.SearchItem)
+//                    },
+//                    onBack = {
+//                        backStack.removeLastOrNull()
+//                    }
+//                )
+//            }
             // endregion
             // region Warehouse
-            entry<TopRoutes.Warehouses> {
-                WarehousesScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.TransferStock> {
-                StockTransferScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.Gatepass> {
-                GatepassScreen(
+            entry<TopRoutes.Warehouse> {
+                WarehouseScreen(
                     sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()

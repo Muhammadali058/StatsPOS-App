@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -89,17 +91,11 @@ fun SegmentedTabsLayout(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-//            .padding(horizontal = 12.dp, vertical = 8.dp)
-//            .clip(RoundedCornerShape(12.dp))
         .background(MaterialTheme.colorScheme.surface)
-//        .padding(8.dp)
     ){
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-//            .padding(horizontal = 12.dp, vertical = 8.dp)
-//            .clip(RoundedCornerShape(12.dp))
-//                .background(MaterialTheme.colorScheme.surface)
                 .padding(8.dp)
             ,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -138,6 +134,77 @@ fun SegmentedTabsLayout(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
+                        text = title,
+                        fontSize = 13.sp,
+                        fontWeight = if (selected)
+                            FontWeight.SemiBold
+                        else
+                            FontWeight.Medium,
+                        color = textColor,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+
+        AppHorizontalDivider()
+    }
+}
+
+
+@Composable
+fun SegmentedTabsLayoutScrollable(
+    pagerState: PagerState,
+    tabs: List<String>,
+) {
+    val scope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+    ){
+        LazyRow (
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+//            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+        ) {
+            itemsIndexed(tabs) { index, title ->
+                val selected = pagerState.currentPage == index
+
+                val backgroundColor by animateColorAsState(
+                    targetValue = if (selected)
+                        MaterialTheme.colorScheme.primary
+                    else
+                        Color.Transparent,
+                    label = "tabBackground"
+                )
+
+                val textColor by animateColorAsState(
+                    targetValue = if (selected)
+                        MaterialTheme.colorScheme.onPrimary
+                    else
+                        MaterialTheme.colorScheme.onPrimaryContainer,
+                    label = "tabText"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(backgroundColor)
+                        .clickable {
+                            scope.launch {
+                                pagerState.animateScrollToPage(index)
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        modifier = Modifier
+                            .padding(horizontal = 10.dp),
                         text = title,
                         fontSize = 13.sp,
                         fontWeight = if (selected)

@@ -39,6 +39,7 @@ import com.graphees.statspos.domain.models.accounts.Entries
 import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
+import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -76,6 +77,7 @@ import java.time.LocalDate
 fun PaymentEntriesScreen(
     sharedViewModel: SharedViewModel,
     onEntryButtonClick:() ->Unit,
+    onVoucherClick:(Long) ->Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -228,6 +230,9 @@ fun PaymentEntriesScreen(
                             viewModel.loadEntries()
                         },
                         items = state.list,
+                        onItemClick = { entry ->
+                            onVoucherClick(entry.id!!)
+                        },
                         onDeleteClick = { entry ->
                             selectedId = entry.id!!
 
@@ -332,6 +337,7 @@ private fun BodyList(
     isRefreshing: Boolean,
     onRefresh: () -> Unit,
     items: List<Entries>,
+    onItemClick: (Entries) -> Unit,
     onDeleteClick: (Entries) -> Unit,
     onPrintClick: (Entries, Boolean) -> Unit,
 ) {
@@ -346,6 +352,7 @@ private fun BodyList(
         items(items) { item ->
             ListCard(
                 item = item,
+                onItemClick = onItemClick,
                 onDeleteClick = onDeleteClick,
                 onPrintClick = onPrintClick,
             )
@@ -357,6 +364,7 @@ private fun BodyList(
 private fun ListCard(
     modifier: Modifier = Modifier,
     item: Entries,
+    onItemClick: (Entries) -> Unit,
     onDeleteClick: (Entries) -> Unit,
     onPrintClick: (Entries, Boolean) -> Unit,
 ) {
@@ -368,7 +376,7 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-
+            onItemClick(item)
         }
     ) {
         Row(
@@ -407,13 +415,17 @@ private fun ListCard(
             }
 
             Row {
-                PrintIconButton {
-                    onPrintClick(item, false)
+                ArrowIconButton {
+                    onItemClick(item)
                 }
-                Spacer(Modifier.width(8.dp))
-                WhatsappIcon {
-                    onPrintClick(item, true)
-                }
+
+//                PrintIconButton {
+//                    onPrintClick(item, false)
+//                }
+//                Spacer(Modifier.width(8.dp))
+//                WhatsappIcon {
+//                    onPrintClick(item, true)
+//                }
             }
         }
 

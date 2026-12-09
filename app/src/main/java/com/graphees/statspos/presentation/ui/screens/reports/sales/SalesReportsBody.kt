@@ -1,16 +1,14 @@
-package com.graphees.statspos.presentation.ui.screens.reports.profit
+package com.graphees.statspos.presentation.ui.screens.reports.sales
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -34,15 +32,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.reports.TotalReport
-import com.graphees.statspos.domain.models.reports.profit.ProfitBillWiseReport
-import com.graphees.statspos.domain.models.reports.profit.ProfitItemsReport
+import com.graphees.statspos.domain.models.reports.sales.SalesBillWiseReport
+import com.graphees.statspos.domain.models.reports.sales.SalesItemsReport
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.BottomSheet
@@ -54,82 +46,29 @@ import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.ReportCard
 import com.graphees.statspos.presentation.ui.components.ShowReportIcon
 import com.graphees.statspos.presentation.ui.components.SubDropdown
-import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.TrendChart
-import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsDateBox
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsItemnameBox
-import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
+import com.graphees.statspos.presentation.ui.screens.reports.TodaySales
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.reports.ProfitReportsViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.SalesReportsViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-
-private sealed class Routes : NavKey {
-    @Serializable
-    data object Home : Routes()
-
-    @Serializable
-    data object SearchItem : Routes()
-}
-
-@Composable
-fun ProfitReportsScreen(
-    sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
-) {
-    val backStack = rememberNavBackStack(Routes.Home)
-    fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) {
-            backStack.add(key)
-        }
-    }
-    NavDisplay(
-        backStack = backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<Routes.Home> {
-                Home(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        onBack()
-                    },
-                    onSearchItemClick = {
-                        navigate(Routes.SearchItem)
-                    },
-                )
-            }
-            entry<Routes.SearchItem> { key ->
-                SearchItemsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-        }
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Home(
+fun SalesReportsBody(
     sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
     onSearchItemClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<ProfitReportsViewModel>()
+    val viewModel = hiltViewModel<SalesReportsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -188,14 +127,14 @@ private fun Home(
     }
 
     fun showBillWiseReport(
-        profitBillWiseReport: List<ProfitBillWiseReport>,
+        salesBillWiseReport: List<SalesBillWiseReport>,
         totalReport: TotalReport
     ) {
-        val file = profitBillWiseReport(
+        val file = salesBillWiseReport(
             context = context,
             fromDate = HP.getFormatedDate(state.fromDate),
             toDate = HP.getFormatedDate(state.toDate),
-            billWiseReport = profitBillWiseReport,
+            billWiseReport = salesBillWiseReport,
             totalReport = totalReport,
         )
 
@@ -203,25 +142,25 @@ private fun Home(
     }
 
     fun showItemsReport(
-        profitItemsReport: List<ProfitItemsReport>,
+        salesItemsReport: List<SalesItemsReport>,
         totalReport: TotalReport
     ) {
         if (state.sum) {
-            val file = profitItemsSumReport(
+            val file = salesItemsSumReport(
                 context = context,
                 fromDate = HP.getFormatedDate(state.fromDate),
                 toDate = HP.getFormatedDate(state.toDate),
-                itemsReport = profitItemsReport,
+                itemsReport = salesItemsReport,
                 totalReport = totalReport,
             )
 
             openPdf(context, file)
         } else {
-            val file = profitItemsReport(
+            val file = salesItemsReport(
                 context = context,
                 fromDate = HP.getFormatedDate(state.fromDate),
                 toDate = HP.getFormatedDate(state.toDate),
-                itemsReport = profitItemsReport,
+                itemsReport = salesItemsReport,
                 totalReport = totalReport,
             )
 
@@ -230,21 +169,13 @@ private fun Home(
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
             AppSnackbarHost(
                 snackbarHostState = snackbarHostState,
             )
         },
-        topBar = {
-            TopAppBar(
-                onNavigationClick = {
-                    onBack()
-                },
-                title = "Profit Reports",
-            )
-        }
     ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
 
         // Bottom Sheet
         if (showBottomSheet) {
@@ -332,7 +263,6 @@ private fun Home(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
@@ -357,15 +287,16 @@ private fun Home(
                         .imePadding(),
                 ) {
                     Spacer(Modifier.height(12.dp))
-                    TodayProfit(
-                        grossProfit = state.mainReport.grossProfit,
-                        expenses = state.mainReport.expenses,
-                        margin = state.mainReport.margin,
-                        netProfit = state.mainReport.netProfit,
+                    TodaySales(
+                        cashSales = state.mainReport.cashSales,
+                        creditSales = state.mainReport.creditSales,
+                        salesReturns = state.mainReport.salesReturns,
+                        totalSales = state.mainReport.totalSales,
+                        totalSalesBills = state.mainReport.totalSalesBills,
                     )
                     Spacer(Modifier.height(12.dp))
                     TrendChart(
-                        chartFor = "Profit",
+                        chartFor = "Sales",
                         chartReport = state.chartReport,
                         chartDuration = state.chartDuration,
                         onChartDurationChange = viewModel::onChartDurationChange
@@ -470,8 +401,8 @@ private fun Home(
                                     },
                                     onEndIconClick = {
 //                                        viewModel.onItemnameChange("")
-                                        viewModel.onItemClick { profitItemsReport, totalReport ->
-                                            showItemsReport(profitItemsReport, totalReport)
+                                        viewModel.onItemClick { salesItemsReport, totalReport ->
+                                            showItemsReport(salesItemsReport, totalReport)
                                         }
                                     },
                                     onBarcodeClick = {
@@ -479,8 +410,8 @@ private fun Home(
                                     },
                                     onSearchItemClick = onSearchItemClick,
                                     onItemClick = {
-                                        viewModel.onItemClick { profitItemsReport, totalReport ->
-                                            showItemsReport(profitItemsReport, totalReport)
+                                        viewModel.onItemClick { salesItemsReport, totalReport ->
+                                            showItemsReport(salesItemsReport, totalReport)
                                         }
                                     },
                                     sum = state.sum,

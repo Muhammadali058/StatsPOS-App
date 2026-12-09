@@ -1,6 +1,5 @@
 package com.graphees.statspos.presentation.ui.screens.reports
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,15 +24,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -42,201 +34,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.NavKey
 import com.graphees.statspos.R
-import com.graphees.statspos.presentation.ui.components.AccessDeniedBox
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSwitch
 import com.graphees.statspos.presentation.ui.components.AppText
 import com.graphees.statspos.presentation.ui.components.AutoCompleteItemsTextbox
 import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.FilterIcon
 import com.graphees.statspos.presentation.ui.components.PlaceHolder
-import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.ReportButton
 import com.graphees.statspos.presentation.ui.components.ReportCard
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.components.ShowReportIcon
 import com.graphees.statspos.presentation.ui.components.TopItem
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
-import com.graphees.statspos.presentation.ui.screens.main.main.HomeGrid
-import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
-import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
 import com.graphees.statspos.utils.HP
-import com.graphees.statspos.utils.UiEvent
-import com.graphees.statspos.utils.checkEvent
 import java.time.LocalDate
-
-private val reports = listOf(
-    TopItem(
-        "Sales",
-        TopRoutes.SalesReports,
-        R.drawable.sales_report,
-        HP.userRights.salesReport == true
-    ),
-    TopItem(
-        "Purchase",
-        TopRoutes.PurchaseReports,
-        R.drawable.purchase_report,
-        HP.userRights.purchaseReport == true
-    ),
-    TopItem(
-        "Profit",
-        TopRoutes.ProfitReports,
-        R.drawable.profit_report,
-        HP.userRights.profitReport == true
-    ),
-    TopItem(
-        "Stock",
-        TopRoutes.StockReports,
-        R.drawable.stock_report,
-        HP.userRights.stockReport == true
-    ),
-    TopItem(
-        "Accounts",
-        TopRoutes.AccountsReports,
-        R.drawable.accounts_report,
-        HP.userRights.accountsReport == true
-    ),
-    TopItem(
-        "Items",
-        TopRoutes.ItemsReports,
-        R.drawable.items_report,
-        HP.userRights.itemsReport == true
-    ),
-)
-
-@Composable
-fun ReportsScreen(
-    sharedViewModel: SharedViewModel,
-    onTopRouteClick: (NavKey) -> Unit,
-) {
-    val viewModel = hiltViewModel<ReportsViewModel>()
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val event by viewModel.event.collectAsState(UiEvent.Idle)
-    val snackbarHostState = remember { SnackbarHostState() }
-    var showErrorDialog by remember { mutableStateOf(false) }
-    val sharedViewModelState by sharedViewModel.state.collectAsStateWithLifecycle()
-
-    LaunchedEffect(event) {
-        checkEvent(
-            event = event,
-            snackbarHostState = snackbarHostState,
-            viewModelIdleEvent = viewModel::onEvent,
-            onError = {
-                showErrorDialog = true
-            }
-        )
-    }
-
-    // When branch changed
-    LaunchedEffect(sharedViewModelState.refreshReportsScreen) {
-        if (sharedViewModelState.refreshReportsScreen) {
-            viewModel.loadMainReport()
-            sharedViewModel.consumeRefreshReportsScreen()
-        }
-    }
-
-    if (showErrorDialog) {
-        ErrorDialog(
-            error = state.error,
-            onDismiss = {
-                showErrorDialog = false
-            },
-        )
-    }
-
-    if (HP.userRights.reports == true) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(ConstantPaddings.BODY_HORIZONTAL),
-        ) {
-            Spacer(Modifier.height(8.dp))
-            HomeGrid (reports, onTopRouteClick)
-            Spacer(Modifier.height(8.dp))
-
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-            ) {
-                PullToRefreshList(
-                    modifier = Modifier,
-                    isRefreshing = state.isLoading,
-                    onRefresh = {
-                        viewModel.loadMainReport()
-                    },
-                ) {
-                    item {
-                        if (HP.userRights.salesReport == true) {
-                            TodaySales(
-                                cashSales = state.mainReport.cashSales,
-                                creditSales = state.mainReport.creditSales,
-                                salesReturns = state.mainReport.salesReturns,
-                                totalSales = state.mainReport.totalSales,
-                                totalSalesBills = state.mainReport.totalSalesBills,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                        if (HP.userRights.purchaseReport == true) {
-                            TodayPurchase(
-                                cashPurchase = state.mainReport.cashPurchase,
-                                creditPurchase = state.mainReport.creditPurchase,
-                                purchaseReturns = state.mainReport.purchaseReturns,
-                                totalPurchase = state.mainReport.totalPurchase,
-                                totalPurchaseBills = state.mainReport.totalPurchaseBills,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                        if (HP.userRights.profitReport == true) {
-                            TodayProfit(
-                                grossProfit = state.mainReport.grossProfit,
-                                expenses = state.mainReport.expenses,
-                                margin = state.mainReport.margin,
-                                netProfit = state.mainReport.netProfit,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                        if (HP.userRights.stockReport == true) {
-                            TodayStock(
-                                stockAtCost = state.mainReport.stockAtCost,
-                                stockAtRetail = state.mainReport.stockAtRetail,
-                                stockAtWholesale = state.mainReport.stockAtWholesale,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                        if (HP.userRights.accountsReport == true) {
-                            TodayAccounts(
-                                receipts = state.mainReport.receipts,
-                                payments = state.mainReport.payments,
-                                debtors = state.mainReport.debtors,
-                                creditors = state.mainReport.creditors,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                        if (HP.userRights.accountsReport == true) {
-                            TodayCashAccount(
-                                openingBalance = state.mainReport.openingBalance,
-                                cashIn = state.mainReport.cashIn,
-                                cashOut = state.mainReport.cashOut,
-                                closingBalance = state.mainReport.closingBalance,
-                            )
-                            Spacer(Modifier.height(12.dp))
-                        }
-                    }
-                }
-            }
-        }
-    } else {
-        AccessDeniedBox()
-    }
-}
 
 @Composable
 fun ReportButtons(

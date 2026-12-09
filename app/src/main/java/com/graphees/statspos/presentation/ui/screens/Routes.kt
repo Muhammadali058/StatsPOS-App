@@ -122,22 +122,10 @@ sealed class TopRoutes : NavKey {
     // endregion
     // region Reports
     @Serializable
-    data object SalesReports : TopRoutes()
+    data object ManageShift : TopRoutes()
 
     @Serializable
-    data object PurchaseReports : TopRoutes()
-
-    @Serializable
-    data object ProfitReports : TopRoutes()
-
-    @Serializable
-    data object StockReports : TopRoutes()
-
-    @Serializable
-    data object AccountsReports : TopRoutes()
-
-    @Serializable
-    data object ItemsReports : TopRoutes()
+    data object ManageCash : TopRoutes()
 
     @Serializable
     data object AuditReports : TopRoutes()

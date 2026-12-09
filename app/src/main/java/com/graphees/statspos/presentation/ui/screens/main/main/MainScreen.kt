@@ -44,17 +44,13 @@ import com.graphees.statspos.presentation.ui.screens.main.main.premium.Subscript
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.ViewPurchaseBillItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_orders.PurchaseOrdersScreen
-import com.graphees.statspos.presentation.ui.screens.reports.accounts.AccountsReportsScreen
-import com.graphees.statspos.presentation.ui.screens.reports.items.ItemsReportsScreen
-import com.graphees.statspos.presentation.ui.screens.reports.profit.ProfitReportsScreen
-import com.graphees.statspos.presentation.ui.screens.reports.purchase.PurchaseReportsScreen
-import com.graphees.statspos.presentation.ui.screens.reports.sales.SalesReportsScreen
-import com.graphees.statspos.presentation.ui.screens.reports.stock.StockReportsScreen
+import com.graphees.statspos.presentation.ui.screens.reports.accounts.manage_cash.ManageCashScreen
 import com.graphees.statspos.presentation.ui.screens.sales.sales_bill.SalesItemsScreen
 import com.graphees.statspos.presentation.ui.screens.sales.sales_bill.ViewSalesBillItemsScreen
 import com.graphees.statspos.presentation.ui.screens.shopping_app.ShoppingAppScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.settings.SettingsScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.settings.home.SalesSettingsScreen
+import com.graphees.statspos.presentation.ui.screens.utilities.shift.ManageShiftsScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UpdateUserScreen
 import com.graphees.statspos.presentation.ui.screens.utilities.users.UsersScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.WarehouseScreen
@@ -417,52 +413,20 @@ fun MainScreen(
             }
             // endregion
             // region Reports
-            entry<TopRoutes.SalesReports> {
-                SalesReportsScreen(
+            entry<TopRoutes.ManageShift> { key ->
+                ManageShiftsScreen(
                     sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()
-                    }
+                    },
                 )
             }
-            entry<TopRoutes.PurchaseReports> {
-                PurchaseReportsScreen(
+            entry<TopRoutes.ManageCash> { key ->
+                ManageCashScreen (
                     sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.ProfitReports> {
-                ProfitReportsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.StockReports> {
-                StockReportsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.AccountsReports> {
-                AccountsReportsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-            entry<TopRoutes.ItemsReports> {
-                ItemsReportsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
+                    },
                 )
             }
             // endregion

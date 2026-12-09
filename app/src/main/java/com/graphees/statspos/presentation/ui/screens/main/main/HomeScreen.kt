@@ -93,7 +93,7 @@ import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
-import com.graphees.statspos.presentation.ui.screens.reports.ReportsScreen
+import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
@@ -294,6 +294,34 @@ fun HomeScreen(
                                 }
                             }
 
+                            if(navigationState.selectedRoute == BottomRoutes.Items){
+                                IconButton(
+                                    onClick = {
+                                        onTopRouteClick(TopRoutes.Packages)
+                                    }
+                                ) {
+                                    AppIcon(
+                                        icon = R.drawable.packages,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        size = 22.dp
+                                    )
+                                }
+                            }
+
+                            if(navigationState.selectedRoute == BottomRoutes.Purchase){
+                                IconButton(
+                                    onClick = {
+                                        onTopRouteClick(TopRoutes.PurchaseOrders)
+                                    }
+                                ) {
+                                    AppIcon(
+                                        icon = R.drawable.purchase_orders,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        size = 20.dp
+                                    )
+                                }
+                            }
+
                             IconButton(
                                 onClick = {
                                     menuExpanded = true
@@ -478,11 +506,17 @@ fun HomeScreen(
                                     )
                                 }
                                 entry<BottomRoutes.Reports> {
-                                    ReportsScreen(
+                                    ReportsBody(
                                         sharedViewModel = sharedViewModel,
-                                        onTopRouteClick = { key ->
-                                            onTopRouteClick(key)
-                                        }
+                                        onSearchItemClick = {
+                                            onTopRouteClick(TopRoutes.SearchItem)
+                                        },
+                                        onManageShiftClick = {
+                                            onTopRouteClick(TopRoutes.ManageShift)
+                                        },
+                                        onManageCashClick = {
+                                            onTopRouteClick(TopRoutes.ManageCash)
+                                        },
                                     )
                                 }
                             }
@@ -744,24 +778,24 @@ private fun HomeBody(
                         R.drawable.categories,
                         HP.userRights.categories == true
                     ),
-                    TopItem(
-                        "Packages",
-                        TopRoutes.Packages,
-                        R.drawable.packages,
-                        HP.userRights.items == true
-                    ),
-                    TopItem(
-                        "Purchase\nOrders",
-                        TopRoutes.PurchaseOrders,
-                        R.drawable.purchase_orders,
-                        HP.userRights.purchase == true
-                    ),
+//                    TopItem(
+//                        "Packages",
+//                        TopRoutes.Packages,
+//                        R.drawable.packages,
+//                        HP.userRights.items == true
+//                    ),
                     TopItem(
                         "Users",
                         TopRoutes.Users,
                         R.drawable.users,
                         HP.userRights.users == true
                     ),
+//                    TopItem(
+//                        "Purchase\nOrders",
+//                        TopRoutes.PurchaseOrders,
+//                        R.drawable.purchase_orders,
+//                        HP.userRights.purchase == true
+//                    ),
                     TopItem(
                         "Settings",
                         TopRoutes.Settings,
@@ -796,6 +830,12 @@ private fun HomeBody(
                         R.drawable.customers,
                         HP.userRights.accounts == true
                     ),
+                    TopItem(
+                        "Entries",
+                        TopRoutes.Entries,
+                        R.drawable.transactions,
+                        access = HP.userRights.entry == true
+                    ),
 //                    TopItem(
 //                        "Vendors",
 //                        TopRoutes.Vendors,
@@ -820,12 +860,12 @@ private fun HomeBody(
                         R.drawable.expenses,
                         HP.userRights.expenses == true
                     ),
-                    TopItem(
-                        "Account\nCategories",
-                        TopRoutes.AccountCategories,
-                        R.drawable.account_categories,
-                        (HP.userRights.customers == true || HP.userRights.vendors == true)
-                    ),
+//                    TopItem(
+//                        "Account\nCategories",
+//                        TopRoutes.AccountCategories,
+//                        R.drawable.account_categories,
+//                        (HP.userRights.customers == true || HP.userRights.vendors == true)
+//                    ),
                 ),
                 onClick = onTopRouteClick
             )
@@ -842,12 +882,6 @@ private fun HomeBody(
         item {
             HomeGrid(
                 items = listOf(
-                    TopItem(
-                        "Entries",
-                        TopRoutes.Entries,
-                        R.drawable.transactions,
-                        access = HP.userRights.entry == true
-                    ),
                     TopItem(
                         "Warehouse",
                         TopRoutes.Warehouse,

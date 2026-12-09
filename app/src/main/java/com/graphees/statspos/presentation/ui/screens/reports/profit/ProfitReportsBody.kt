@@ -1,16 +1,14 @@
-package com.graphees.statspos.presentation.ui.screens.reports.purchase
+package com.graphees.statspos.presentation.ui.screens.reports.profit
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -34,15 +32,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.reports.TotalReport
-import com.graphees.statspos.domain.models.reports.purchase.PurchaseBillWiseReport
-import com.graphees.statspos.domain.models.reports.purchase.PurchaseItemsReport
+import com.graphees.statspos.domain.models.reports.profit.ProfitBillWiseReport
+import com.graphees.statspos.domain.models.reports.profit.ProfitItemsReport
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.BottomSheet
@@ -54,82 +46,29 @@ import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.ReportCard
 import com.graphees.statspos.presentation.ui.components.ShowReportIcon
 import com.graphees.statspos.presentation.ui.components.SubDropdown
-import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.TrendChart
-import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsDateBox
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsItemnameBox
-import com.graphees.statspos.presentation.ui.screens.reports.TodayPurchase
+import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.reports.PurchaseReportsViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.ProfitReportsViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-
-private sealed class Routes : NavKey {
-    @Serializable
-    data object Home : Routes()
-
-    @Serializable
-    data object SearchItem : Routes()
-}
-
-@Composable
-fun PurchaseReportsScreen(
-    sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
-) {
-    val backStack = rememberNavBackStack(Routes.Home)
-    fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) {
-            backStack.add(key)
-        }
-    }
-    NavDisplay(
-        backStack = backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = entryProvider {
-            entry<Routes.Home> {
-                Home(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        onBack()
-                    },
-                    onSearchItemClick = {
-                        navigate(Routes.SearchItem)
-                    },
-                )
-            }
-            entry<Routes.SearchItem> { key ->
-                SearchItemsScreen(
-                    sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    }
-                )
-            }
-        }
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Home(
+fun ProfitReportsBody(
     sharedViewModel: SharedViewModel,
-    onBack: () -> Unit,
     onSearchItemClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<PurchaseReportsViewModel>()
+    val viewModel = hiltViewModel<ProfitReportsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -188,14 +127,14 @@ private fun Home(
     }
 
     fun showBillWiseReport(
-        purchaseBillWiseReport: List<PurchaseBillWiseReport>,
+        profitBillWiseReport: List<ProfitBillWiseReport>,
         totalReport: TotalReport
     ) {
-        val file = purchaseBillWiseReport(
+        val file = profitBillWiseReport(
             context = context,
             fromDate = HP.getFormatedDate(state.fromDate),
             toDate = HP.getFormatedDate(state.toDate),
-            billWiseReport = purchaseBillWiseReport,
+            billWiseReport = profitBillWiseReport,
             totalReport = totalReport,
         )
 
@@ -203,25 +142,25 @@ private fun Home(
     }
 
     fun showItemsReport(
-        purchaseItemsReport: List<PurchaseItemsReport>,
+        profitItemsReport: List<ProfitItemsReport>,
         totalReport: TotalReport
     ) {
         if (state.sum) {
-            val file = purchaseItemsSumReport(
+            val file = profitItemsSumReport(
                 context = context,
                 fromDate = HP.getFormatedDate(state.fromDate),
                 toDate = HP.getFormatedDate(state.toDate),
-                itemsReport = purchaseItemsReport,
+                itemsReport = profitItemsReport,
                 totalReport = totalReport,
             )
 
             openPdf(context, file)
         } else {
-            val file = purchaseItemsReport(
+            val file = profitItemsReport(
                 context = context,
                 fromDate = HP.getFormatedDate(state.fromDate),
                 toDate = HP.getFormatedDate(state.toDate),
-                itemsReport = purchaseItemsReport,
+                itemsReport = profitItemsReport,
                 totalReport = totalReport,
             )
 
@@ -230,21 +169,13 @@ private fun Home(
     }
 
     Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
         snackbarHost = {
             AppSnackbarHost(
                 snackbarHostState = snackbarHostState,
             )
         },
-        topBar = {
-            TopAppBar(
-                onNavigationClick = {
-                    onBack()
-                },
-                title = "Purchase Reports",
-            )
-        }
     ) { innerPadding ->
+        Box(Modifier.padding(innerPadding))
 
         // Bottom Sheet
         if (showBottomSheet) {
@@ -259,13 +190,13 @@ private fun Home(
                 ComboBox(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    items = HP.purchaseType,
-                    selectedItem = state.purchaseType,
+                    items = HP.salesType,
+                    selectedItem = state.salesType,
                     onItemSelected = { item ->
-                        viewModel.onPurchaseTypeChange(item)
+                        viewModel.onSalesTypeChange(item)
                     },
                     label = {
-                        Text(text = "Purchase Type")
+                        Text(text = "Sales Type")
                     },
                     addNone = true,
                     noneText = "Both",
@@ -274,13 +205,13 @@ private fun Home(
                 ComboBox(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    items = HP.purchaseOn,
-                    selectedItem = state.purchaseOn,
+                    items = HP.salesOn,
+                    selectedItem = state.salesOn,
                     onItemSelected = { item ->
-                        viewModel.onPurchaseOnChange(item)
+                        viewModel.onSalesOnChange(item)
                     },
                     label = {
-                        Text(text = "Purchase On")
+                        Text(text = "Sales On")
                     },
                     addNone = true,
                     noneText = "Both",
@@ -296,6 +227,21 @@ private fun Home(
                     },
                     label = {
                         Text(text = "M.O.P")
+                    },
+                    addNone = true,
+                    noneText = "Both",
+                    outlined = true,
+                )
+                ComboBox(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    items = HP.salesRetailType,
+                    selectedItem = state.salesRetailType,
+                    onItemSelected = { item ->
+                        viewModel.onSalesRetailTypeChange(item)
+                    },
+                    label = {
+                        Text(text = "Type")
                     },
                     addNone = true,
                     noneText = "Both",
@@ -317,7 +263,6 @@ private fun Home(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
@@ -342,16 +287,15 @@ private fun Home(
                         .imePadding(),
                 ) {
                     Spacer(Modifier.height(12.dp))
-                    TodayPurchase(
-                        cashPurchase = state.mainReport.cashPurchase,
-                        creditPurchase = state.mainReport.creditPurchase,
-                        purchaseReturns = state.mainReport.purchaseReturns,
-                        totalPurchase = state.mainReport.totalPurchase,
-                        totalPurchaseBills = state.mainReport.totalPurchaseBills,
+                    TodayProfit(
+                        grossProfit = state.mainReport.grossProfit,
+                        expenses = state.mainReport.expenses,
+                        margin = state.mainReport.margin,
+                        netProfit = state.mainReport.netProfit,
                     )
                     Spacer(Modifier.height(12.dp))
                     TrendChart(
-                        chartFor = "Purchase",
+                        chartFor = "Profit",
                         chartReport = state.chartReport,
                         chartDuration = state.chartDuration,
                         onChartDurationChange = viewModel::onChartDurationChange
@@ -389,57 +333,57 @@ private fun Home(
                                     subCategoryName = state.subCategoryName,
                                     categoryId = state.categoryId,
                                     vendorName = state.vendorName,
+                                    customerName = state.customerName,
                                     accountCategoryName = state.accountCategoryName,
-                                    warehouseName = state.warehouseName,
                                     supplierName = state.supplierName,
                                     username = state.username,
                                     onCategoryNameChange = viewModel::onCategoryNameChange,
                                     onSubCategoryNameChange = viewModel::onSubCategoryNameChange,
                                     onVendorNameChange = viewModel::onVendorNameChange,
+                                    onCustomerNameChange = viewModel::onCustomerNameChange,
                                     onAccountCategoryNameChange = viewModel::onAccountCategoryNameChange,
-                                    onWarehouseNameChange = viewModel::onWarehouseNameChange,
                                     onSupplierNameChange = viewModel::onSupplierNameChange,
                                     onUsernameChange = viewModel::onUsernameChange,
                                     onCategoryIdChange = viewModel::onCategoryIdChange,
                                     onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
                                     onVendorIdChange = viewModel::onVendorIdChange,
+                                    onCustomerIdChange = viewModel::onCustomerIdChange,
                                     onAccountCategoryIdChange = viewModel::onAccountCategoryIdChange,
-                                    onWarehouseIdChange = viewModel::onWarehouseIdChange,
                                     onSupplierIdChange = viewModel::onSupplierIdChange,
                                     onUserIdChange = viewModel::onUserIdChange,
                                     onCategoryClick = {
-                                        viewModel.onCategoryClick { purchaseItemsReport, totalReport ->
-                                            showItemsReport(purchaseItemsReport, totalReport)
+                                        viewModel.onCategoryClick { salesItemsReport, totalReport ->
+                                            showItemsReport(salesItemsReport, totalReport)
                                         }
                                     },
                                     onSubCategoryClick = {
-                                        viewModel.onSubCategoryClick { purchaseItemsReport, totalReport ->
-                                            showItemsReport(purchaseItemsReport, totalReport)
+                                        viewModel.onSubCategoryClick { salesItemsReport, totalReport ->
+                                            showItemsReport(salesItemsReport, totalReport)
                                         }
                                     },
                                     onVendorClick = {
-                                        viewModel.onVendorClick { purchaseItemsReport, totalReport ->
-                                            showItemsReport(purchaseItemsReport, totalReport)
+                                        viewModel.onVendorClick { salesItemsReport, totalReport ->
+                                            showItemsReport(salesItemsReport, totalReport)
+                                        }
+                                    },
+                                    onCustomerClick = {
+                                        viewModel.onCustomerClick { salesBillWiseReport, totalReport ->
+                                            showBillWiseReport(salesBillWiseReport, totalReport)
                                         }
                                     },
                                     onAccountCategoryClick = {
-                                        viewModel.onAccountCategoryClick { purchaseBillWiseReport, totalReport ->
-                                            showBillWiseReport(purchaseBillWiseReport, totalReport)
-                                        }
-                                    },
-                                    onWarehouseClick = {
-                                        viewModel.onWarehouseClick { purchaseBillWiseReport, totalReport ->
-                                            showBillWiseReport(purchaseBillWiseReport, totalReport)
+                                        viewModel.onAccountCategoryClick { salesBillWiseReport, totalReport ->
+                                            showBillWiseReport(salesBillWiseReport, totalReport)
                                         }
                                     },
                                     onSupplierClick = {
-                                        viewModel.onSupplierClick { purchaseBillWiseReport, totalReport ->
-                                            showBillWiseReport(purchaseBillWiseReport, totalReport)
+                                        viewModel.onSupplierClick { salesBillWiseReport, totalReport ->
+                                            showBillWiseReport(salesBillWiseReport, totalReport)
                                         }
                                     },
                                     onUserClick = {
-                                        viewModel.onUserClick { purchaseBillWiseReport, totalReport ->
-                                            showBillWiseReport(purchaseBillWiseReport, totalReport)
+                                        viewModel.onUserClick { salesBillWiseReport, totalReport ->
+                                            showBillWiseReport(salesBillWiseReport, totalReport)
                                         }
                                     },
                                 )
@@ -456,8 +400,8 @@ private fun Home(
                                     },
                                     onEndIconClick = {
 //                                        viewModel.onItemnameChange("")
-                                        viewModel.onItemClick { purchaseItemsReport, totalReport ->
-                                            showItemsReport(purchaseItemsReport, totalReport)
+                                        viewModel.onItemClick { profitItemsReport, totalReport ->
+                                            showItemsReport(profitItemsReport, totalReport)
                                         }
                                     },
                                     onBarcodeClick = {
@@ -465,8 +409,8 @@ private fun Home(
                                     },
                                     onSearchItemClick = onSearchItemClick,
                                     onItemClick = {
-                                        viewModel.onItemClick { purchaseItemsReport, totalReport ->
-                                            showItemsReport(purchaseItemsReport, totalReport)
+                                        viewModel.onItemClick { profitItemsReport, totalReport ->
+                                            showItemsReport(profitItemsReport, totalReport)
                                         }
                                     },
                                     sum = state.sum,
@@ -493,29 +437,29 @@ private fun Dropdowns(
     subCategoryName: String,
     categoryId: Long,
     vendorName: String,
+    customerName: String,
     accountCategoryName: String,
-    warehouseName: String,
     supplierName: String,
     username: String,
     onCategoryNameChange: (String) -> Unit,
     onSubCategoryNameChange: (String) -> Unit,
     onVendorNameChange: (String) -> Unit,
+    onCustomerNameChange: (String) -> Unit,
     onAccountCategoryNameChange: (String) -> Unit,
-    onWarehouseNameChange: (String) -> Unit,
     onSupplierNameChange: (String) -> Unit,
     onUsernameChange: (String) -> Unit,
     onCategoryIdChange: (Long) -> Unit,
     onSubCategoryIdChange: (Long) -> Unit,
     onVendorIdChange: (Long) -> Unit,
+    onCustomerIdChange: (Long) -> Unit,
     onAccountCategoryIdChange: (Long) -> Unit,
-    onWarehouseIdChange: (Long) -> Unit,
     onSupplierIdChange: (Long) -> Unit,
     onUserIdChange: (Long) -> Unit,
     onCategoryClick: () -> Unit,
     onSubCategoryClick: () -> Unit,
     onVendorClick: () -> Unit,
+    onCustomerClick: () -> Unit,
     onAccountCategoryClick: () -> Unit,
-    onWarehouseClick: () -> Unit,
     onSupplierClick: () -> Unit,
     onUserClick: () -> Unit,
 ) {
@@ -585,6 +529,26 @@ private fun Dropdowns(
             changeIdOnEmpty = true,
         )
         Dropdown(
+            value = customerName,
+            onValueChange = onCustomerNameChange,
+            items = HP.customers,
+            onItemSelected = { dropdownItem ->
+                onCustomerIdChange(dropdownItem.id)
+            },
+            label = {
+                Text(text = "Customer")
+            },
+            placeholder = {
+                PlaceHolder(text = "Customer")
+            },
+            trailingIcon = {
+                ShowReportIcon {
+                    onCustomerClick()
+                }
+            },
+            changeIdOnEmpty = true,
+        )
+        Dropdown(
             value = accountCategoryName,
             onValueChange = onAccountCategoryNameChange,
             items = HP.accountCategories,
@@ -592,34 +556,14 @@ private fun Dropdowns(
                 onAccountCategoryIdChange(dropdownItem.id)
             },
             label = {
-                Text(text = "Vendor Category")
+                Text(text = "Customer Category")
             },
             placeholder = {
-                PlaceHolder(text = "Vendor Category")
+                PlaceHolder(text = "Customer Category")
             },
             trailingIcon = {
                 ShowReportIcon {
                     onAccountCategoryClick()
-                }
-            },
-            changeIdOnEmpty = true,
-        )
-        Dropdown(
-            value = warehouseName,
-            onValueChange = onWarehouseNameChange,
-            items = HP.warehouses,
-            onItemSelected = { dropdownItem ->
-                onWarehouseIdChange(dropdownItem.id)
-            },
-            label = {
-                Text(text = "Warehouse")
-            },
-            placeholder = {
-                PlaceHolder(text = "Warehouse")
-            },
-            trailingIcon = {
-                ShowReportIcon {
-                    onWarehouseClick()
                 }
             },
             changeIdOnEmpty = true,

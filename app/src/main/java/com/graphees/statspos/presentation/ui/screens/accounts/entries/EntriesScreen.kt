@@ -51,6 +51,9 @@ private sealed class Routes : NavKey {
 
     @Serializable
     data object Stock : Routes()
+
+    @Serializable
+    data class Voucher(val entryId: Long) : Routes()
 }
 
 @Composable
@@ -89,6 +92,9 @@ fun EntriesScreen(
                     },
                     onStockEntryClick = {
                         navigate(Routes.Stock)
+                    },
+                    onVoucherClick = { entryId ->
+                        navigate(Routes.Voucher(entryId))
                     },
                     onBack = {
                         onBack()
@@ -135,6 +141,15 @@ fun EntriesScreen(
                     }
                 )
             }
+            entry<Routes.Voucher> { key->
+                EntryVoucherScreen (
+                    sharedViewModel = sharedViewModel,
+                    entryId = key.entryId,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
         }
     )
 }
@@ -147,6 +162,7 @@ private fun Home(
     onExpenseEntryClick:() ->Unit,
     onJournalEntryClick:() ->Unit,
     onStockEntryClick:() ->Unit,
+    onVoucherClick:(Long) ->Unit,
     onBack: () -> Unit,
 ) {
     val tabs = listOf("Receipts", "Payments", "Expenses", "Journal", "Stock")
@@ -194,11 +210,13 @@ private fun Home(
                         ReceiptEntriesScreen(
                             sharedViewModel  = sharedViewModel,
                             onEntryButtonClick = onReceiptEntryClick,
+                            onVoucherClick = onVoucherClick,
                         )
                     1 ->
                         PaymentEntriesScreen (
                             sharedViewModel  = sharedViewModel,
                             onEntryButtonClick = onPaymentEntryClick,
+                            onVoucherClick = onVoucherClick,
                         )
                     2 ->
                         ExpenseEntriesScreen (

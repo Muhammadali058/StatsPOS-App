@@ -57,6 +57,7 @@ import com.graphees.statspos.presentation.ui.components.FilterIcon
 import com.graphees.statspos.presentation.ui.components.ListCard
 import com.graphees.statspos.presentation.ui.components.ListHeading
 import com.graphees.statspos.presentation.ui.components.ListLabel
+import com.graphees.statspos.presentation.ui.components.PrintIconButton
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
 import com.graphees.statspos.presentation.ui.components.SearchTextbox
@@ -79,7 +80,7 @@ private sealed class Routes : NavKey {
     @Serializable
     data class AddUpdatePurchaseOrder(val updateId: Long, val isUpdate: Boolean) : Routes()
 
-    data class OrderItems(val purchaseOrderId:Long) : Routes()
+    data class OrderItems(val purchaseOrderId: Long) : Routes()
 }
 
 @Composable
@@ -123,7 +124,7 @@ fun PurchaseOrdersScreen(
                 )
             }
             entry<Routes.OrderItems> { key ->
-                PurchaseOrderItemsScreen (
+                PurchaseOrderItemsScreen(
                     sharedViewModel = sharedViewModel,
                     purchaseOrderId = key.purchaseOrderId,
                     onBack = {
@@ -424,8 +425,8 @@ private fun ListCard(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.width(8.dp))
-                    EditIconButton {
-                        onEditClick(item)
+                    PrintIconButton {
+                        onPrintClick(item)
                     }
                 }
                 // endregion
@@ -440,6 +441,7 @@ private fun ListCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
                 ) {
                     Column(
                         modifier = Modifier
@@ -461,18 +463,17 @@ private fun ListCard(
                             ListLabel(item.remarks.toString(), color = secondaryColor)
                         }
                     }
-                    Spacer(Modifier.width(8.dp))
-                    AppIconButton(
-                        icon = Icons.Default.Print,
-                        onClick = {
-                            onPrintClick(item)
+
+                    Row {
+                        if (HP.userRights.deleteAnything == true) {
+                            Spacer(Modifier.width(8.dp))
+                            DeleteIconButton {
+                                onDeleteClick(item)
+                            }
                         }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    if (HP.userRights.deleteAnything == true) {
                         Spacer(Modifier.width(8.dp))
-                        DeleteIconButton {
-                            onDeleteClick(item)
+                        EditIconButton {
+                            onEditClick(item)
                         }
                     }
                 }

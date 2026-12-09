@@ -191,7 +191,7 @@ private fun Home(
                 onNavigationClick = {
                     onBack()
                 },
-                title = "Stock Lose Entry",
+                title = "Stock Loss Entry",
             )
         }
     ) { innerPadding ->

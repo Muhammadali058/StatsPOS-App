@@ -206,7 +206,7 @@ fun App() {
                             backStack.add(Screens.CloseApp)
                         }
                     },
-                    onBrachChange = {
+                    onBranchChange = {
                         backStack.add(Screens.CloseApp)
                         backStack.removeFirstOrNull()
                     },

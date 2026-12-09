@@ -85,6 +85,7 @@ fun TabLayout(
 fun SegmentedTabsLayout(
     pagerState: PagerState,
     tabs: List<String>,
+    showDivider: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
 
@@ -147,20 +148,24 @@ fun SegmentedTabsLayout(
             }
         }
 
-        AppHorizontalDivider()
+        if(showDivider) {
+            AppHorizontalDivider()
+        }
     }
 }
 
 
 @Composable
 fun SegmentedTabsLayoutScrollable(
+    modifier: Modifier = Modifier,
     pagerState: PagerState,
     tabs: List<String>,
+    showDivider: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
     ){
@@ -218,6 +223,8 @@ fun SegmentedTabsLayoutScrollable(
             }
         }
 
-        AppHorizontalDivider()
+        if(showDivider) {
+            AppHorizontalDivider()
+        }
     }
 }

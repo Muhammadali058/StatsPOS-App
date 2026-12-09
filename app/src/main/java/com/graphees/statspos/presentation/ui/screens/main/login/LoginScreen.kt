@@ -72,7 +72,7 @@ fun LoginScreen(
     password: String?,
     onLogin: () -> Unit,
     onReset: () -> Unit,
-    onBrachChange: () -> Unit,
+    onBranchChange: () -> Unit,
     onHelpClick: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -183,7 +183,7 @@ fun LoginScreen(
                     if (!DB.isOnlineMode) {
                         localDataViewModel.setBaseUrl(branch.baseUrl.toString())
                         context.showToast("Branch changed restart app")
-                        onBrachChange()
+                        onBranchChange()
                     }
                 }
             )

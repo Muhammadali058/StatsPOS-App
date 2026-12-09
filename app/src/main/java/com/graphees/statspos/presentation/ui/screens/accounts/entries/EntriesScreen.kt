@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.ExpenseEntriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.NewExpenseEntryScreen
@@ -195,7 +196,7 @@ private fun Home(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            SegmentedTabsLayout(
+            SegmentedTabsLayoutScrollable(
                 pagerState = pagerState,
                 tabs = tabs,
             )

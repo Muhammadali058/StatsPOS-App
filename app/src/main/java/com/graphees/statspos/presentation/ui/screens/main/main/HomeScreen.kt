@@ -26,8 +26,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Menu
@@ -57,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -74,6 +79,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
+import com.graphees.statspos.domain.models.reports.MainReport
 import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -85,6 +91,8 @@ import com.graphees.statspos.presentation.ui.components.DropdownItem
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ImageView
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.PullToRefreshLayout
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
 import com.graphees.statspos.presentation.ui.components.SubscriptionExpiredBottomSheet
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.TopItem
@@ -94,6 +102,18 @@ import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.TodayAccounts
+import com.graphees.statspos.presentation.ui.screens.reports.TodayCashAccount
+import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
+import com.graphees.statspos.presentation.ui.screens.reports.TodayPurchase
+import com.graphees.statspos.presentation.ui.screens.reports.TodaySales
+import com.graphees.statspos.presentation.ui.screens.reports.TodayStock
+import com.graphees.statspos.presentation.ui.screens.reports.accounts.AccountsReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.items.ItemsReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.profit.ProfitReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.purchase.PurchaseReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.sales.SalesReportsBody
+import com.graphees.statspos.presentation.ui.screens.reports.stock.StockReportsBody
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
@@ -103,6 +123,7 @@ import com.graphees.statspos.presentation.ui.utils.toEntries
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
 import com.graphees.statspos.presentation.viewmodels.main.MainViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
 import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.ThemeMode
@@ -155,7 +176,7 @@ fun HomeScreen(
             },
         )
     }
-    
+
     // Check App Subscription
     LaunchedEffect(Unit) {
         if (!state.hasLoadedOnce) {
@@ -254,33 +275,35 @@ fun HomeScreen(
                     },
                     actions = {
                         Row {
-                            if (HP.appSubscription.isActive == true) {
-                                IconButton(
-                                    onClick = {
-                                        onTopRouteClick(TopRoutes.Subscriptions)
+                            if (navigationState.selectedRoute == BottomRoutes.Home) {
+                                if (HP.appSubscription.isActive == true) {
+                                    IconButton(
+                                        onClick = {
+                                            onTopRouteClick(TopRoutes.Subscriptions)
+                                        }
+                                    ) {
+                                        AppIcon(
+                                            icon = R.drawable.subscription,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            size = 20.dp
+                                        )
                                     }
-                                ) {
-                                    AppIcon(
-                                        icon = R.drawable.subscription,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        size = 20.dp
-                                    )
-                                }
-                            } else {
-                                IconButton(
-                                    onClick = {
-                                        showUpgradeToPremiumSheet = true
+                                } else {
+                                    IconButton(
+                                        onClick = {
+                                            showUpgradeToPremiumSheet = true
+                                        }
+                                    ) {
+                                        AppIcon(
+                                            icon = R.drawable.upgrade_to_premium,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            size = 22.dp
+                                        )
                                     }
-                                ) {
-                                    AppIcon(
-                                        icon = R.drawable.upgrade_to_premium,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        size = 22.dp
-                                    )
                                 }
                             }
 
-                            if(navigationState.selectedRoute == BottomRoutes.Sales && HP.userRights.settings == true){
+                            if (navigationState.selectedRoute == BottomRoutes.Sales && HP.userRights.settings == true) {
                                 IconButton(
                                     onClick = {
                                         onTopRouteClick(TopRoutes.SalesSettings)
@@ -294,7 +317,19 @@ fun HomeScreen(
                                 }
                             }
 
-                            if(navigationState.selectedRoute == BottomRoutes.Items){
+                            if (navigationState.selectedRoute == BottomRoutes.Items) {
+                                IconButton(
+                                    onClick = {
+                                        onTopRouteClick(TopRoutes.Categories)
+                                    }
+                                ) {
+                                    AppIcon(
+                                        icon = R.drawable.categories,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        size = 22.dp
+                                    )
+                                }
+
                                 IconButton(
                                     onClick = {
                                         onTopRouteClick(TopRoutes.Packages)
@@ -308,7 +343,7 @@ fun HomeScreen(
                                 }
                             }
 
-                            if(navigationState.selectedRoute == BottomRoutes.Purchase){
+                            if (navigationState.selectedRoute == BottomRoutes.Purchase) {
                                 IconButton(
                                     onClick = {
                                         onTopRouteClick(TopRoutes.PurchaseOrders)
@@ -748,210 +783,134 @@ fun NavigationDrawer(
 @Preview(showBackground = true)
 @Composable
 private fun HomeBody(
-    modifier: Modifier = Modifier,
     onTopRouteClick: (TopRoutes) -> Unit = {}
 ) {
-    LazyColumn(
-        modifier = modifier
+    val viewModel = hiltViewModel<ReportsViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val event by viewModel.event.collectAsState(UiEvent.Idle)
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showErrorDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(event) {
+        checkEvent(
+            event = event,
+            snackbarHostState = snackbarHostState,
+            viewModelIdleEvent = viewModel::onEvent,
+            onError = {
+                showErrorDialog = true
+            }
+        )
+    }
+
+    if (showErrorDialog) {
+        ErrorDialog(
+            error = state.error,
+            onDismiss = {
+                showErrorDialog = false
+            },
+        )
+    }
+
+    Box(
+        Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(ConstantPaddings.BODY_HORIZONTAL),
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        item {
-            Spacer(Modifier.height(8.dp))
-        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+//                    .verticalScroll(rememberScrollState())
+                    .padding(ConstantPaddings.BODY_HORIZONTAL),
+            ) {
+                Spacer(Modifier.height(8.dp))
+                HomeGrid(
+                    items = listOf(
+                        TopItem(
+                            "Accounts",
+                            TopRoutes.Accounts,
+                            R.drawable.customers,
+                            HP.userRights.accounts == true
+                        ),
+                        TopItem(
+                            "Entries",
+                            TopRoutes.Entries,
+                            R.drawable.transactions,
+                            access = HP.userRights.entry == true
+                        ),
+                        TopItem(
+                            "Expenses",
+                            TopRoutes.Expenses,
+                            R.drawable.expenses,
+                            HP.userRights.expenses == true
+                        ),
+                        TopItem(
+                            "Users",
+                            TopRoutes.Users,
+                            R.drawable.users,
+                            HP.userRights.users == true
+                        ),
+                        TopItem(
+                            "Settings",
+                            TopRoutes.Settings,
+                            R.drawable.settings,
+                            HP.userRights.settings == true
+                        ),
+                        TopItem(
+                            "Warehouse",
+                            TopRoutes.Warehouse,
+                            R.drawable.warehouses,
+                            HP.userRights.warehouse == true
+                        ),
+                        TopItem(
+                            "Shopping\nApp",
+                            TopRoutes.ShoppingApp,
+                            R.drawable.sales_orders,
+                            (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
+                        ),
+                    ),
+                    onClick = onTopRouteClick
+                )
+                Spacer(Modifier.height(8.dp))
+            }
 
-        item {
-            HomeTitle(
-                "Inventory & Operations",
-                subTitle = "Manage orders, users and settings",
-                icon = R.drawable.inventory,
-                access = true
+            Reports(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                mainReport = state.mainReport,
+                isRefreshing = state.isLoading,
+                onRefresh = {
+                    viewModel.loadMainReport()
+                },
             )
-        }
-        item {
-            HomeGrid(
-                items = listOf(
-                    TopItem(
-                        "Categories",
-                        TopRoutes.Categories,
-                        R.drawable.categories,
-                        HP.userRights.categories == true
-                    ),
-//                    TopItem(
-//                        "Packages",
-//                        TopRoutes.Packages,
-//                        R.drawable.packages,
-//                        HP.userRights.items == true
-//                    ),
-                    TopItem(
-                        "Users",
-                        TopRoutes.Users,
-                        R.drawable.users,
-                        HP.userRights.users == true
-                    ),
-//                    TopItem(
-//                        "Purchase\nOrders",
-//                        TopRoutes.PurchaseOrders,
-//                        R.drawable.purchase_orders,
-//                        HP.userRights.purchase == true
-//                    ),
-                    TopItem(
-                        "Settings",
-                        TopRoutes.Settings,
-                        R.drawable.settings,
-                        HP.userRights.settings == true
-                    ),
-                    TopItem(
-                        "Shopping\nApp",
-                        TopRoutes.ShoppingApp,
-                        R.drawable.sales_orders,
-                        (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
-                    ),
-                ),
-                onClick = onTopRouteClick
-            )
-        }
-
-        item {
-            HomeTitle(
-                "Accounts & Entries",
-                subTitle = "Manage your financial accounts",
-                icon = R.drawable.accounts,
-                access = HP.userRights.accounts == true
-            )
-        }
-        item {
-            HomeGrid(
-                items = listOf(
-                    TopItem(
-                        "Accounts",
-                        TopRoutes.Accounts,
-                        R.drawable.customers,
-                        HP.userRights.accounts == true
-                    ),
-                    TopItem(
-                        "Entries",
-                        TopRoutes.Entries,
-                        R.drawable.transactions,
-                        access = HP.userRights.entry == true
-                    ),
-//                    TopItem(
-//                        "Vendors",
-//                        TopRoutes.Vendors,
-//                        R.drawable.vendors,
-//                        HP.userRights.vendors == true
-//                    ),
-//                    TopItem(
-//                        "Suppliers",
-//                        TopRoutes.Suppliers,
-//                        R.drawable.suppliers,
-//                        HP.userRights.suppliers == true
-//                    ),
-//                    TopItem(
-//                        "Banks",
-//                        TopRoutes.Banks,
-//                        R.drawable.banks,
-//                        HP.userRights.banks == true
-//                    ),
-                    TopItem(
-                        "Expenses",
-                        TopRoutes.Expenses,
-                        R.drawable.expenses,
-                        HP.userRights.expenses == true
-                    ),
-//                    TopItem(
-//                        "Account\nCategories",
-//                        TopRoutes.AccountCategories,
-//                        R.drawable.account_categories,
-//                        (HP.userRights.customers == true || HP.userRights.vendors == true)
-//                    ),
-                ),
-                onClick = onTopRouteClick
-            )
-        }
-
-//        item {
-//            HomeTitle(
-//                "Transactions",
-//                subTitle = "Record and manage your business transactions",
-//                icon = R.drawable.transactions,
-//                access = HP.userRights.entry == true
-//            )
-//        }
-        item {
-            HomeGrid(
-                items = listOf(
-                    TopItem(
-                        "Warehouse",
-                        TopRoutes.Warehouse,
-                        R.drawable.warehouses,
-                        HP.userRights.warehouse == true
-                    ),
-                ),
-                onClick = onTopRouteClick
-            )
-        }
-
-//        item {
-//            HomeTitle(
-//                "Warehouse",
-//                subTitle = "Manage stock in different warehouses",
-//                icon = R.drawable.warehouse,
-//                access = HP.userRights.warehouse == true
-//            )
-//        }
-//        item {
-//            HomeGrid(
-//                items = listOf(
-//                    TopItem(
-//                        "Warehouse",
-//                        TopRoutes.Warehouse,
-//                        R.drawable.warehouses,
-//                        HP.userRights.warehouse == true
-//                    ),
-//                    TopItem(
-//                        "Transfer\nStock",
-//                        TopRoutes.TransferStock,
-//                        R.drawable.transfer_stock,
-//                        HP.userRights.warehouse == true
-//                    ),
-//                    TopItem(
-//                        "Gatepass",
-//                        TopRoutes.Gatepass,
-//                        R.drawable.gatepass,
-//                        HP.userRights.warehouse == true
-//                    ),
-//                ),
-//                onClick = onTopRouteClick
-//            )
-//        }
-
-        item {
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
 fun HomeTitle(
+    modifier: Modifier = Modifier,
     title: String,
     subTitle: String = "",
     @DrawableRes icon: Int? = null,
     access: Boolean = true,
+    iconColor:Color = MaterialTheme.colorScheme.primary,
 ) {
     if (access) {
         Row(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+//                .padding(vertical = 8.dp)
+            ,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(DEFAULT_RADIUS))
-                    .background(MaterialTheme.colorScheme.primary.copy(.1f)),
+                    .background(iconColor.copy(.1f)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (icon != null) {
@@ -960,7 +919,7 @@ fun HomeTitle(
                             .padding(10.dp),
                         icon = icon,
                         size = 20.dp,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = iconColor,
                     )
                 }
             }
@@ -1160,4 +1119,125 @@ fun BranchesList(
         textContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     )
 
+}
+
+
+@Composable
+private fun Reports(
+    modifier: Modifier,
+    mainReport: MainReport,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+) {
+    if (HP.userRights.reports == true) {
+        val tabs = buildList {
+            if (HP.userRights.salesReport == true) add("Sales")
+            if (HP.userRights.purchaseReport == true) add("Purchase")
+            if (HP.userRights.profitReport == true) add("Profit")
+            if (HP.userRights.stockReport == true) add("Stock")
+            if (HP.userRights.accountsReport == true) add("Accounts")
+            if (HP.userRights.accountsReport == true) add("Cash")
+        }
+
+        val pagerState = rememberPagerState(
+            initialPage = 0,
+            pageCount = { tabs.size }
+        )
+
+        PullToRefreshLayout(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
+        ) {
+            LazyColumn(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface),
+//                verticalArrangement = Arrangement.Top,
+            ) {
+                item {
+                    HomeTitle(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp)
+                            .padding(top = 12.dp, bottom = 4.dp),
+                        title = "Daily Summary",
+                        icon = R.drawable.reports,
+                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                item {
+                    SegmentedTabsLayoutScrollable(
+                        pagerState = pagerState,
+                        tabs = tabs,
+                        showDivider = false,
+                    )
+
+                    val tabModifier = Modifier
+                        .padding(ConstantPaddings.BODY_HORIZONTAL)
+                        .padding(top = 4.dp, bottom = 12.dp)
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                    ) { page ->
+                        when (tabs[page]) {
+                            "Sales" ->
+                                TodaySales(
+                                    modifier = tabModifier,
+                                    cashSales = mainReport.cashSales,
+                                    creditSales = mainReport.creditSales,
+                                    salesReturns = mainReport.salesReturns,
+                                    totalSales = mainReport.totalSales,
+                                    totalSalesBills = mainReport.totalSalesBills,
+                                )
+
+                            "Purchase" ->
+                                TodayPurchase(
+                                    modifier = tabModifier,
+                                    cashPurchase = mainReport.cashPurchase,
+                                    creditPurchase = mainReport.creditPurchase,
+                                    purchaseReturns = mainReport.purchaseReturns,
+                                    totalPurchase = mainReport.totalPurchase,
+                                    totalPurchaseBills = mainReport.totalPurchaseBills,
+                                )
+
+                            "Profit" ->
+                                TodayProfit(
+                                    modifier = tabModifier,
+                                    grossProfit = mainReport.grossProfit,
+                                    expenses = mainReport.expenses,
+                                    margin = mainReport.margin,
+                                    netProfit = mainReport.netProfit,
+                                )
+
+                            "Stock" ->
+                                TodayStock(
+                                    modifier = tabModifier,
+                                    stockAtCost = mainReport.stockAtCost,
+                                    stockAtRetail = mainReport.stockAtRetail,
+                                    stockAtWholesale = mainReport.stockAtWholesale,
+                                )
+
+                            "Accounts" ->
+                                TodayAccounts(
+                                    modifier = tabModifier,
+                                    receipts = mainReport.receipts,
+                                    payments = mainReport.payments,
+                                    debtors = mainReport.debtors,
+                                    creditors = mainReport.creditors,
+                                )
+
+                            "Cash" ->
+                                TodayCashAccount(
+                                    modifier = tabModifier,
+                                    openingBalance = mainReport.openingBalance,
+                                    cashIn = mainReport.cashIn,
+                                    cashOut = mainReport.cashOut,
+                                    closingBalance = mainReport.closingBalance,
+                                )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

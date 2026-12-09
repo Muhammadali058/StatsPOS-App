@@ -114,7 +114,7 @@ fun ManageCashEntryBody(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(ConstantPaddings.BODY_HORIZONTAL)
                 .padding(vertical = 8.dp)
         ) {

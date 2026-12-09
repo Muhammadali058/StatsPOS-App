@@ -365,7 +365,7 @@ fun TodayProfit(
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
-                text = "Net Profit",
+                text = if(netProfit >=0 ) "Net Profit" else "Net Loss",
                 value = "Rs.${HP.formatDecimal(netProfit, numberOfDecimals = 0)}",
             )
         }
@@ -417,7 +417,7 @@ fun TodayStock(
 }
 
 @Composable
-private fun TodayAccounts(
+fun TodayAccounts(
     modifier: Modifier = Modifier,
     receipts: Double = 0.0,
     payments: Double = 0.0,
@@ -468,7 +468,7 @@ private fun TodayAccounts(
 }
 
 @Composable
-private fun TodayCashAccount(
+fun TodayCashAccount(
     modifier: Modifier = Modifier,
     openingBalance: Double = 0.0,
     cashIn: Double = 0.0,

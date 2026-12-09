@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
 import com.graphees.statspos.presentation.ui.components.TabLayout
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -107,7 +108,7 @@ private fun Home(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            TabLayout(
+            SegmentedTabsLayout(
                 pagerState = pagerState,
                 tabs = tabs,
             )

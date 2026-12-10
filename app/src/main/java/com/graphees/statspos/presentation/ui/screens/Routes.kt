@@ -128,6 +128,9 @@ sealed class TopRoutes : NavKey {
     data object ManageCash : TopRoutes()
 
     @Serializable
+    data object CashAccount : TopRoutes()
+
+    @Serializable
     data object AuditReports : TopRoutes()
     // endregion
 

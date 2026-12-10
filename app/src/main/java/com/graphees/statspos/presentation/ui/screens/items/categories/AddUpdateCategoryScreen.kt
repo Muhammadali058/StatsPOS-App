@@ -261,23 +261,3 @@ private fun Body(
         }
     }
 }
-
-@Preview(showBackground = true)
-@Composable
-private fun Prev() {
-    Column(
-        Modifier
-            .fillMaxSize(),
-    ) {
-        Body(
-            categoryName = "",
-            remarks = "",
-            onCategoryNameChange = {},
-            onRemarksChange = {},
-            isUploadingImage = false,
-            imageUrl = "",
-            onImageUrlChange = {},
-            onClear = {},
-        )
-    }
-}

@@ -401,42 +401,66 @@ private fun Home(
 
                             IconButton(
                                 onClick = {
-                                    menuExpanded = true
+                                    onLinkedItemsClick(HP.getIntValue(state.crtnSize))
                                 }
                             ) {
                                 AppIcon(
-                                    icon = Icons.Default.MoreVert,
+                                    icon = R.drawable.linked,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    size = 20.dp,
                                 )
                             }
 
-                            AppDropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false },
-                                modifier = Modifier
-                                    .width(200.dp),
+                            IconButton(
+                                onClick = {
+                                    onSubBarcodesClick()
+                                }
                             ) {
-                                DropdownItem(
-                                    text = "Linked Items",
-                                    icon = {
-                                        AppIcon(R.drawable.linked, size = 20.dp)
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onLinkedItemsClick(HP.getIntValue(state.crtnSize))
-                                    }
-                                )
-                                DropdownItem(
-                                    text = "Sub Barcodes",
-                                    icon = {
-                                        AppIcon(R.drawable.sub, size = 20.dp)
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onSubBarcodesClick()
-                                    }
+                                AppIcon(
+                                    icon = R.drawable.sub,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    size = 20.dp,
                                 )
                             }
+
+//                            IconButton(
+//                                onClick = {
+//                                    menuExpanded = true
+//                                }
+//                            ) {
+//                                AppIcon(
+//                                    icon = Icons.Default.MoreVert,
+//                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+//                                )
+//                            }
+//
+//                            AppDropdownMenu(
+//                                expanded = menuExpanded,
+//                                onDismissRequest = { menuExpanded = false },
+//                                modifier = Modifier
+//                                    .width(200.dp),
+//                            ) {
+//                                DropdownItem(
+//                                    text = "Linked Items",
+//                                    icon = {
+//                                        AppIcon(R.drawable.linked, size = 20.dp)
+//                                    },
+//                                    onClick = {
+//                                        menuExpanded = false
+//                                        onLinkedItemsClick(HP.getIntValue(state.crtnSize))
+//                                    }
+//                                )
+//                                DropdownItem(
+//                                    text = "Sub Barcodes",
+//                                    icon = {
+//                                        AppIcon(R.drawable.sub, size = 20.dp)
+//                                    },
+//                                    onClick = {
+//                                        menuExpanded = false
+//                                        onSubBarcodesClick()
+//                                    }
+//                                )
+//                            }
                         }
                     }
                 }
@@ -1274,64 +1298,5 @@ private fun ImageExpandable(
                 )
             }
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPrev() {
-    val scrollState = rememberScrollState()
-
-    Column(
-        Modifier
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Basic(
-                barcode = "",
-                refCode = "",
-                itemname = "",
-                urduname = "",
-                cost = "",
-                retail = "",
-                wholesale = "",
-                rate3 = "",
-                rate4 = "",
-                crtnRate = "",
-                crtnSize = "",
-                marketPrice = "",
-
-                onBarcodeChange = { },
-                onRefCodeChange = { },
-                onItemnameChange = { },
-                onUrdunameChange = { },
-                onCostChange = { },
-                onRetailChange = { },
-                onWholesaleChange = { },
-                onRate3Change = { },
-                onRate4Change = { },
-                onCrtnRateChange = { },
-                onCrtnSizeChange = { },
-                onMarketPriceChange = { },
-                onGenerateBarcode = {},
-                onGenerateUrduname = {},
-            )
-        }
-
-        Box(
-            modifier = Modifier
-//                .background(Color.Red)
-                .padding(16.dp),
-        ) {
-            AppSaveButton {}
-        }
-
     }
 }

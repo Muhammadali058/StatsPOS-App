@@ -316,6 +316,21 @@ fun FilterIcon(
 }
 
 @Composable
+fun AddIcon(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    AppIconButtonBox(
+        modifier = modifier,
+        icon = R.drawable.plus,
+        size = 22.dp,
+        onClick = {
+            onClick()
+        }
+    )
+}
+
+@Composable
 fun ListColorIcon(
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int,

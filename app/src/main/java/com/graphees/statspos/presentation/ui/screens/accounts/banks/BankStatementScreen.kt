@@ -289,7 +289,7 @@ private fun Home(
                                     state.totalReport.newBalance?.let {
                                         Text(
                                             modifier = Modifier,
-                                            text = "Rs.${HP.formatDecimal(abs(it), 1)}",
+                                            text = "Rs.${HP.formatDecimal(abs(it), 1, addComma = true)}",
                                             color = if (it >= 0) green else red,
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold,

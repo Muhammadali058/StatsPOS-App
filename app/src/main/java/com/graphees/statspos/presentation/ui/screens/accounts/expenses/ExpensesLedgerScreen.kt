@@ -267,7 +267,7 @@ private fun Home(
                                     state.totalReport.grandTotal?.let {
                                         Text(
                                             modifier = Modifier,
-                                            text = "Rs.${HP.formatDecimal(abs(it), 1)}",
+                                            text = "Rs.${HP.formatDecimal(abs(it), 1, addComma = true)}",
                                             color = red,
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight.Bold,

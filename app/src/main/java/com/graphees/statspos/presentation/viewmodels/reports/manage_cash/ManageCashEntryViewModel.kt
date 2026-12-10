@@ -120,6 +120,7 @@ class ManageCashEntryViewModel @Inject constructor(
     // region onChangeMethods
     fun onAccountChange(value: DropdownItem) {
         state.update { it.copy(account = value) }
+        changeNaration()
     }
 
     fun onDateChange(value: LocalDate) {
@@ -136,6 +137,7 @@ class ManageCashEntryViewModel @Inject constructor(
 
     fun onEntryTypeChange(value: DropdownItem) {
         state.update { it.copy(entryType = value) }
+        changeNaration()
     }
 
     fun onFromDateChange(value: LocalDate) {
@@ -296,6 +298,18 @@ class ManageCashEntryViewModel @Inject constructor(
 
     private fun resultSuccess() {
         state.update { it.copy(isLoading = false, error = null) }
+    }
+
+    private fun changeNaration() {
+        val naration = if (state.value.account.id != 0L)
+            if (state.value.entryType.id == 1L)
+                "Cash in by " + state.value.account.name
+            else
+                "Cash out by " + state.value.account.name
+        else
+            ""
+
+        state.update { it.copy(naration = naration) }
     }
 
     private fun getParams(): JsonObject {

@@ -53,7 +53,6 @@ class AddUpdateVendorViewModel @Inject constructor(
 
         val isUpdate: Boolean = false,
         val updateId: Long = 0L,
-        val openingBalanceTBEnabled: Boolean = true,
 
         val hasLoadedOnce: Boolean = false,
 
@@ -369,9 +368,6 @@ class AddUpdateVendorViewModel @Inject constructor(
                 isCredit = customer.isCredit!!,
 
                 imageUrl = customer.imageUrl!!,
-
-                // Extras
-                openingBalanceTBEnabled = false,
             )
         }
     }
@@ -400,8 +396,6 @@ class AddUpdateVendorViewModel @Inject constructor(
                 // Extras
                 isUpdate = false,
                 updateId = 0L,
-
-                openingBalanceTBEnabled = true,
             )
         }
     }

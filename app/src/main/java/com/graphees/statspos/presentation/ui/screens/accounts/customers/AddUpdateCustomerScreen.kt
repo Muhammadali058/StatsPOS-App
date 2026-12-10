@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -232,11 +231,14 @@ fun AddUpdateCustomerScreen(
                         contact = state.contact,
                         city = state.city,
                         address = state.address,
+                        openingBalance = state.openingBalance,
+                        showOpeningBalance = !isUpdate,
 
                         onAccountNameChange = viewModel::onAccountNameChange,
                         onContactChange = viewModel::onContactChange,
                         onCityChange = viewModel::onCityChange,
                         onAddressChange = viewModel::onAddressChange,
+                        onOpeningBalanceChange = viewModel::onOpeningBalanceChange,
                     )
 
                     Tax(
@@ -253,28 +255,25 @@ fun AddUpdateCustomerScreen(
                         supplierName = state.supplierName,
                         disc = state.disc,
                         isDiscRsPer = state.isDiscRsPer,
-                        isRetail = state.isRetail,
-                        isCredit = state.isCredit,
                         onCategoryNameChange = viewModel::onCategoryNameChange,
                         onSupplierNameChange = viewModel::onSupplierNameChange,
                         onCategoryIdChange = viewModel::onCategoryIdChange,
                         onSupplierIdChange = viewModel::onSupplierIdChange,
                         onDiscChange = viewModel::onDiscChange,
                         onIsDiscRsPerChange = viewModel::onIsDiscRsPerChange,
-                        onIsRetailChange = viewModel::onIsRetailChange,
-                        onIsCreditChange = viewModel::onIsCreditChange,
                     )
 
                     Others(
                         email = state.email,
                         remarks = state.remarks,
                         dueDays = state.dueDays,
-                        openingBalance = state.openingBalance,
-                        openingBalanceTBEnabled = state.openingBalanceTBEnabled,
+                        isRetail = state.isRetail,
+                        isCredit = state.isCredit,
                         onEmailChange = viewModel::onEmailChange,
                         onRemarksChange = viewModel::onRemarksChange,
                         onDueDaysChange = viewModel::onDueDaysChange,
-                        onOpeningBalanceChange = viewModel::onOpeningBalanceChange,
+                        onIsRetailChange = viewModel::onIsRetailChange,
+                        onIsCreditChange = viewModel::onIsCreditChange,
                     )
 
                     ImageExpandable(
@@ -322,11 +321,14 @@ private fun Basic(
     contact: String,
     city: String,
     address: String,
+    openingBalance: String,
+    showOpeningBalance: Boolean,
 
     onAccountNameChange: (String) -> Unit,
     onContactChange: (String) -> Unit,
     onCityChange: (String) -> Unit,
     onAddressChange: (String) -> Unit,
+    onOpeningBalanceChange: (String) -> Unit,
 ) {
     Column (
         modifier = Modifier
@@ -372,6 +374,20 @@ private fun Basic(
             },
             singleLine = false,
         )
+        if(showOpeningBalance) {
+            TextboxOutlined(
+                value = openingBalance,
+                onValueChange = onOpeningBalanceChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = {
+                    Text("Opening Balance")
+                },
+//                enabled = showOpeningBalance,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal
+                )
+            )
+        }
     }
 }
 
@@ -388,6 +404,7 @@ private fun Tax(
     ExpandableSection(
         title = "NTN & STN",
         icon = R.drawable.cnic,
+        initiallyExpanded = false,
     ) {
         TextboxOutlined(
             value = ntn,
@@ -424,20 +441,17 @@ private fun CategoryAndDiscount(
     supplierName: String,
     disc: String,
     isDiscRsPer: Boolean,
-    isRetail: Boolean,
-    isCredit: Boolean,
     onCategoryNameChange: (String) -> Unit,
     onSupplierNameChange: (String) -> Unit,
     onCategoryIdChange: (Long) -> Unit,
     onSupplierIdChange: (Long) -> Unit,
     onDiscChange: (String) -> Unit,
     onIsDiscRsPerChange: (Boolean) -> Unit,
-    onIsRetailChange: (Boolean) -> Unit,
-    onIsCreditChange: (Boolean) -> Unit,
 ) {
     ExpandableSection(
         title = "Category & Discount",
         icon = R.drawable.categories1,
+        initiallyExpanded = false,
     ) {
         Dropdown(
             value = categoryName,
@@ -472,21 +486,6 @@ private fun CategoryAndDiscount(
                 .fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
-        Row {
-            AppSwitch(
-                modifier = Modifier.weight(1f),
-                checked = isRetail,
-                onCheckedChange = onIsRetailChange,
-                label = "Is Retail"
-            )
-            AppSwitch(
-                modifier = Modifier.weight(1f),
-                checked = isCredit,
-                onCheckedChange = onIsCreditChange,
-                label = "Is Credit"
-            )
-        }
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -495,17 +494,19 @@ private fun Others(
     email: String,
     remarks: String,
     dueDays: String,
-    openingBalance: String,
-    openingBalanceTBEnabled: Boolean,
+    isRetail: Boolean,
+    isCredit: Boolean,
 
     onEmailChange: (String) -> Unit,
     onRemarksChange: (String) -> Unit,
     onDueDaysChange: (String) -> Unit,
-    onOpeningBalanceChange: (String) -> Unit,
+    onIsRetailChange: (Boolean) -> Unit,
+    onIsCreditChange: (Boolean) -> Unit,
 ) {
     ExpandableSection(
         title = "Others",
         icon = R.drawable.others,
+        initiallyExpanded = false,
     ) {
         TextboxOutlined(
             value = email,
@@ -541,18 +542,22 @@ private fun Others(
                 keyboardType = KeyboardType.Number
             )
         )
-        TextboxOutlined(
-            value = openingBalance,
-            onValueChange = onOpeningBalanceChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text("Opening Balance")
-            },
-            enabled = openingBalanceTBEnabled,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal
+        Spacer(Modifier.height(8.dp))
+        Row {
+            AppSwitch(
+                modifier = Modifier.weight(1f),
+                checked = isRetail,
+                onCheckedChange = onIsRetailChange,
+                label = "Retail Customer"
             )
-        )
+            AppSwitch(
+                modifier = Modifier.weight(1f),
+                checked = isCredit,
+                onCheckedChange = onIsCreditChange,
+                label = "Credit Customer"
+            )
+        }
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -583,90 +588,5 @@ private fun ImageExpandable(
                 )
             }
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPrev() {
-    val scrollState = rememberScrollState()
-
-    Column(
-        Modifier
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Basic(
-                accountName = "",
-                contact = "",
-                city = "",
-                address = "",
-
-                onAccountNameChange = { },
-                onContactChange = { },
-                onCityChange = { },
-                onAddressChange = { },
-            )
-
-            Tax(
-                ntn = "",
-                stn = "",
-                cnic = "",
-                onNtnChange = { },
-                onStnChange = { },
-                onCnicChange = { },
-            )
-
-            CategoryAndDiscount(
-                categoryName = "",
-                supplierName = "",
-                disc = "",
-                isDiscRsPer = false,
-                isRetail = false,
-                isCredit = false,
-                onCategoryNameChange = { },
-                onSupplierNameChange = { },
-                onCategoryIdChange = { },
-                onSupplierIdChange = { },
-                onDiscChange = { },
-                onIsDiscRsPerChange = { },
-                onIsRetailChange = { },
-                onIsCreditChange = { },
-            )
-
-            Others(
-                email = "",
-                remarks = "",
-                dueDays = "",
-                openingBalance = "",
-                openingBalanceTBEnabled = true,
-                onEmailChange = { },
-                onRemarksChange = { },
-                onDueDaysChange = { },
-                onOpeningBalanceChange = { },
-            )
-
-            ImageExpandable(
-                isUploadingImage = false,
-                imageUrl = "",
-                onImageUrlChange = { },
-                onClear = {},
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .padding(16.dp),
-        ) {
-            AppSaveButton {}
-        }
-
     }
 }

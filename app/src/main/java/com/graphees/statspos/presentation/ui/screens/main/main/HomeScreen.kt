@@ -865,6 +865,12 @@ private fun HomeBody(
                             HP.userRights.warehouse == true
                         ),
                         TopItem(
+                            "Cash\nAccount",
+                            TopRoutes.CashAccount,
+                            R.drawable.receipt_entry,
+                            HP.userRights.accountsReport == true
+                        ),
+                        TopItem(
                             "Shopping\nApp",
                             TopRoutes.ShoppingApp,
                             R.drawable.sales_orders,

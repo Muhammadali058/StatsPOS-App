@@ -30,6 +30,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.accounts.AccountsScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.CashAccountScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.account_categories.AccountCategoriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.EntriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.expenses.ExpensesScreen
@@ -369,38 +370,13 @@ fun MainScreen(
                     }
                 )
             }
-//            entry<TopRoutes.PaymentEntry> {
-//                PaymentEntryScreen(
-//                    onBack = {
-//                        backStack.removeLastOrNull()
-//                    }
-//                )
-//            }
-//            entry<TopRoutes.ExpenseEntry> {
-//                ExpenseEntryScreen(
-//                    onBack = {
-//                        backStack.removeLastOrNull()
-//                    }
-//                )
-//            }
-//            entry<TopRoutes.JournalEntry> {
-//                JournalEntryScreen(
-//                    onBack = {
-//                        backStack.removeLastOrNull()
-//                    }
-//                )
-//            }
-//            entry<TopRoutes.StockEntry> {
-//                StockEntryScreen(
-//                    mainSharedViewModel = sharedViewModel,
-//                    onSearchItemClick = {
-//                        navigate(TopRoutes.SearchItem)
-//                    },
-//                    onBack = {
-//                        backStack.removeLastOrNull()
-//                    }
-//                )
-//            }
+            entry<TopRoutes.CashAccount> {
+                CashAccountScreen (
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
             // endregion
             // region Warehouse
             entry<TopRoutes.Warehouse> {

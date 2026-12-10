@@ -74,7 +74,6 @@ import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import kotlinx.serialization.Serializable
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SuppliersScreen(
     sharedViewModel: SharedViewModel,

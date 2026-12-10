@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.screens.reports.accounts.manage_cash
+package com.graphees.statspos.presentation.ui.screens.accounts.fixed_accounts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

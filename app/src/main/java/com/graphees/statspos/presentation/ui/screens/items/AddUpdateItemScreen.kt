@@ -21,8 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,7 +42,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,7 +53,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -68,7 +64,6 @@ import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DateTextbox
 import com.graphees.statspos.presentation.ui.components.DiscountTextbox
 import com.graphees.statspos.presentation.ui.components.Dropdown
-import com.graphees.statspos.presentation.ui.components.DropdownItem
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ExpandableSection
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
@@ -501,7 +496,6 @@ private fun Home(
                         rate4 = state.rate4,
                         crtnRate = state.crtnRate,
                         crtnSize = state.crtnSize,
-                        marketPrice = state.marketPrice,
 
                         onBarcodeChange = viewModel::onBarcodeChange,
                         onRefCodeChange = viewModel::onRefCodeChange,
@@ -514,7 +508,6 @@ private fun Home(
                         onRate4Change = viewModel::onRate4Change,
                         onCrtnRateChange = viewModel::onCrtnRateChange,
                         onCrtnSizeChange = viewModel::onCrtnSizeChange,
-                        onMarketPriceChange = viewModel::onMarketPriceChange,
                         onGenerateBarcode = {
                             viewModel.getBarcode { barcode ->
                                 viewModel.onBarcodeChange(barcode)
@@ -567,6 +560,7 @@ private fun Home(
                     DiscountExpiry(
                         expirable = state.expirable,
                         expiry = state.expiry,
+                        expiryWarningDays = state.expiryWarningDays,
                         disc = state.disc,
                         isDiscRsPer = state.isDiscRsPer,
                         packing = state.packing,
@@ -578,9 +572,11 @@ private fun Home(
                         onIsDiscRsPerChange = viewModel::onIsDiscRsPerChange,
                         onPackingChange = viewModel::onPackingChange,
                         onLocationChange = viewModel::onLocationChange,
+                        onExpiryWarningDaysChange = viewModel::onExpiryWarningDaysChange,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Switches(
+                    Others(
+                        marketPrice = state.marketPrice,
                         changeable = state.changeable,
                         repeatable = state.repeatable,
                         lockPcs = state.lockPcs,
@@ -589,6 +585,7 @@ private fun Home(
                         searchable = state.searchable,
                         saleUnderStock = state.saleUnderStock,
 
+                        onMarketPriceChange = viewModel::onMarketPriceChange,
                         onChangeableChange = viewModel::onChangeableChange,
                         onRepeatableChange = viewModel::onRepeatableChange,
                         onLockPcsChange = viewModel::onLockPcsChange,
@@ -652,7 +649,6 @@ private fun Basic(
     rate4: String,
     crtnRate: String,
     crtnSize: String,
-    marketPrice: String,
 
     onBarcodeChange: (String) -> Unit,
     onRefCodeChange: (String) -> Unit,
@@ -665,7 +661,6 @@ private fun Basic(
     onRate4Change: (String) -> Unit,
     onCrtnRateChange: (String) -> Unit,
     onCrtnSizeChange: (String) -> Unit,
-    onMarketPriceChange: (String) -> Unit,
     onGenerateBarcode: () -> Unit,
     onGenerateUrduname: () -> Unit,
 ) {
@@ -765,40 +760,62 @@ private fun Basic(
                     Text("Cost")
                 },
             )
-            Spacer(Modifier.width(8.dp))
-            CalculatorTB(
-                value = marketPrice,
-                onValueChange = onMarketPriceChange,
-                modifier = Modifier.weight(1f),
-                label = {
-                    Text("Market Price")
-                }
-            )
         }
 
         // Retail & Wholesale
         Row {
-            CalculatorTB(
-                value = retail,
-                onValueChange = onRetailChange,
-                modifier = Modifier.weight(1f),
-                label = {
-                    Text(
-                        text = if (HP.settings.fourRateSystem == true) "Rate 1" else "Retail"
+            if (HP.settings.fourRateSystem == true) {
+                CalculatorTB(
+                    value = retail,
+                    onValueChange = onRetailChange,
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(
+                            text = if (HP.settings.fourRateSystem == true) "Rate 1" else "Retail"
+                        )
+                    }
+                )
+                Spacer(Modifier.width(8.dp))
+                CalculatorTB(
+                    value = wholesale,
+                    onValueChange = onWholesaleChange,
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(
+                            text = if (HP.settings.fourRateSystem == true) "Rate 2" else "Wholesale"
+                        )
+                    }
+                )
+            }
+            else{
+                if (HP.settings.businessType == 3 || HP.settings.businessType == 1) {
+                    CalculatorTB(
+                        value = retail,
+                        onValueChange = onRetailChange,
+                        modifier = Modifier.weight(1f),
+                        label = {
+                            Text(
+                                text = "Retail"
+                            )
+                        }
                     )
                 }
-            )
-            Spacer(Modifier.width(8.dp))
-            CalculatorTB(
-                value = wholesale,
-                onValueChange = onWholesaleChange,
-                modifier = Modifier.weight(1f),
-                label = {
-                    Text(
-                        text = if (HP.settings.fourRateSystem == true) "Rate 2" else "Wholesale"
+                if (HP.settings.businessType == 3) {
+                    Spacer(Modifier.width(8.dp))
+                }
+                if (HP.settings.businessType == 3 || HP.settings.businessType == 2) {
+                    CalculatorTB(
+                        value = wholesale,
+                        onValueChange = onWholesaleChange,
+                        modifier = Modifier.weight(1f),
+                        label = {
+                            Text(
+                                text = "Wholesale"
+                            )
+                        }
                     )
                 }
-            )
+            }
         }
 
         // Rate3 & Rate4
@@ -871,6 +888,7 @@ private fun CategoryAndVendor(
     ExpandableSection(
         title = "Category & Vendor",
         icon = R.drawable.categories1,
+        initiallyExpanded = false,
     ) {
         Dropdown(
             value = categoryName,
@@ -947,6 +965,7 @@ private fun Stock(
     ExpandableSection(
         title = "Stock & Inventory",
         icon = R.drawable.inventory1,
+        initiallyExpanded = false,
     ) {
         // Stock Warning Min & Max
         AppText(
@@ -1091,6 +1110,7 @@ private fun Stock(
 private fun DiscountExpiry(
     expirable: Boolean,
     expiry: LocalDate,
+    expiryWarningDays: String,
     disc: String,
     isDiscRsPer: Boolean,
     packing: String,
@@ -1102,10 +1122,12 @@ private fun DiscountExpiry(
     onIsDiscRsPerChange: (Boolean) -> Unit,
     onPackingChange: (String) -> Unit,
     onLocationChange: (String) -> Unit,
+    onExpiryWarningDaysChange: (String) -> Unit,
 ) {
     ExpandableSection(
         title = "Discount, Expiry, Location",
         icon = R.drawable.discount,
+        initiallyExpanded = false,
     ) {
         Column(
             modifier = Modifier
@@ -1162,6 +1184,20 @@ private fun DiscountExpiry(
                 onDateChange = onExpiryChange,
                 label = "Expiry"
             )
+            if(expirable) {
+                TextboxOutlined(
+                    value = expiryWarningDays,
+                    onValueChange = onExpiryWarningDaysChange,
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    label = {
+                        Text("Expiry Warning Days")
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal
+                    ),
+                )
+            }
             DiscountTextbox(
                 value = disc,
                 onValueChange = onDiscChange,
@@ -1193,7 +1229,8 @@ private fun DiscountExpiry(
 }
 
 @Composable
-private fun Switches(
+private fun Others(
+    marketPrice: String,
     changeable: Boolean,
     repeatable: Boolean,
     lockPcs: Boolean,
@@ -1202,6 +1239,7 @@ private fun Switches(
     searchable: Boolean,
     saleUnderStock: Boolean,
 
+    onMarketPriceChange: (String) -> Unit,
     onChangeableChange: (Boolean) -> Unit,
     onRepeatableChange: (Boolean) -> Unit,
     onLockPcsChange: (Boolean) -> Unit,
@@ -1213,7 +1251,17 @@ private fun Switches(
     ExpandableSection (
         title = "Lock & Others",
         icon = R.drawable.others,
+        initiallyExpanded = false,
     ) {
+        CalculatorTB(
+            value = marketPrice,
+            onValueChange = onMarketPriceChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Market Price")
+            }
+        )
+        Spacer(Modifier.height(8.dp))
         Row {
             AppSwitch(
                 modifier = Modifier.weight(1f),

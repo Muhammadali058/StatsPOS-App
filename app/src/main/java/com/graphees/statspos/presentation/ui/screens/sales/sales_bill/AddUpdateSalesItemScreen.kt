@@ -412,21 +412,38 @@ private fun Body(
             },
         )
         Spacer(Modifier.width(8.dp))
-        TextboxCB(
-            value = rate,
-            onValueChange = onRateChange,
-            modifier = Modifier
-                .weight(1f),
-            label = {
-                Text("Rate")
-            },
-            items = rates,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Decimal
-            ),
-            enabled = rateEnabled,
-            readOnly = HP.userRights.changeRates == false,
-        )
+        if(HP.settings.businessType == 3) {
+            TextboxCB(
+                value = rate,
+                onValueChange = onRateChange,
+                modifier = Modifier
+                    .weight(1f),
+                label = {
+                    Text("Rate")
+                },
+                items = rates,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal
+                ),
+                enabled = rateEnabled,
+                readOnly = HP.userRights.changeRates == false,
+            )
+        }else{
+            TextboxOutlined(
+                value = rate,
+                onValueChange = onRateChange,
+                modifier = Modifier
+                    .weight(1f),
+                label = {
+                    Text("Rate")
+                },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Decimal
+                ),
+                enabled = rateEnabled,
+                readOnly = HP.userRights.changeRates == false,
+            )
+        }
     }
     if (HP.settings.saleCartons == true) {
         Row {

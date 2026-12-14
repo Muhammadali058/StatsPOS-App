@@ -48,6 +48,7 @@ class AddUpdateItemViewModel @Inject constructor(
         val disc: String = "",
         val expirable: Boolean = false,
         val expiry: LocalDate = LocalDate.now(),
+        val expiryWarningDays: String = "",
 
         val stockWarningMin: String = "",
         val stockWarningMax: String = "",
@@ -264,6 +265,10 @@ class AddUpdateItemViewModel @Inject constructor(
 
     fun onExpiryChange(value: LocalDate) {
         state.update { it.copy(expiry = value) }
+    }
+
+    fun onExpiryWarningDaysChange(value: String) {
+        state.update { it.copy(expiryWarningDays = value) }
     }
 
     fun onDiscChange(value: String) {
@@ -537,6 +542,7 @@ class AddUpdateItemViewModel @Inject constructor(
 
             expirable = state.value.expirable,
             expiry = HP.getZonedDate(state.value.expiry),
+            expiryWarningDays = HP.getIntValue(state.value.expiryWarningDays),
             disc = HP.getDoubleValue(state.value.disc),
             isDiscRsPer = state.value.isDiscRsPer,
             packing = state.value.packing,
@@ -600,6 +606,7 @@ class AddUpdateItemViewModel @Inject constructor(
 
                 expirable = item.expirable!!,
                 expiry = HP.toLocalDate(item.expiry.toString()),
+                expiryWarningDays = item.expiryWarningDays.toString(),
                 disc = item.disc.toString(),
                 isDiscRsPer = item.isDiscRsPer!!,
                 packing = item.packing.toString(),
@@ -657,6 +664,7 @@ class AddUpdateItemViewModel @Inject constructor(
 
                 expirable = false,
                 expiry = LocalDate.now(),
+                expiryWarningDays = "",
                 disc = "",
                 isDiscRsPer = false,
                 packing = "",

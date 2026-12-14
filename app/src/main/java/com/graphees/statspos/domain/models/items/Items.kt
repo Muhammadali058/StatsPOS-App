@@ -21,6 +21,7 @@ data class Items(
     var disc: Double? = null,
     var expirable: Boolean? = null,
     var expiry: String? = null,
+    var expiryWarningDays: Int? = null,
 
     val stockWarningMin:Int? = null,
     val stockWarningMax:Int? = null,

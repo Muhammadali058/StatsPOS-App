@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -181,9 +180,9 @@ private fun Home(
                 ) {
                     Basic(
                         defaultRate = state.defaultRate,
-                        printLanguage = state.printLanguage,
+                        businessType = state.businessType,
                         onDefaultRateSelected = viewModel::onDefaultRateChange,
-                        onPrintLanguageSelected = viewModel::onPrintLanguageChange,
+                        onBusinessTypeSelected = viewModel::onBusinessTypeChange,
                     )
                     Spacer(Modifier.height(8.dp))
                     Settings(
@@ -248,9 +247,9 @@ private fun Home(
 @Composable
 private fun Basic(
     defaultRate: DropdownItem?,
-    printLanguage: DropdownItem?,
+    businessType: DropdownItem,
     onDefaultRateSelected: (DropdownItem) -> Unit,
-    onPrintLanguageSelected: (DropdownItem) -> Unit,
+    onBusinessTypeSelected: (DropdownItem) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -260,27 +259,29 @@ private fun Basic(
         ComboBox(
             modifier = Modifier
                 .fillMaxWidth(),
-            items = HP.defaultRate,
-            selectedItem = defaultRate,
-            onItemSelected = onDefaultRateSelected,
+            items = HP.businessTypes,
+            selectedItem = businessType,
+            onItemSelected = onBusinessTypeSelected,
             label = {
-                Text("Default Rate")
+                Text("Business Type")
             },
             showEndIcon = false,
             outlined = true,
         )
-//        ComboBox(
-//            modifier = Modifier
-//                .fillMaxWidth(),
-//            items = HP.printLanguages,
-//            selectedItem = printLanguage,
-//            onItemSelected = onPrintLanguageSelected,
-//            label = {
-//                Text("Print Language")
-//            },
-//            showEndIcon = false,
-//            outlined = true,
-//        )
+        if(businessType.id == 3L) {
+            ComboBox(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                items = HP.defaultRate,
+                selectedItem = defaultRate,
+                onItemSelected = onDefaultRateSelected,
+                label = {
+                    Text("Default Rate")
+                },
+                showEndIcon = false,
+                outlined = true,
+            )
+        }
     }
 }
 

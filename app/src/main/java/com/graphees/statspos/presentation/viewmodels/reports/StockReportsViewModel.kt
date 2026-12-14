@@ -50,7 +50,7 @@ class StockReportsViewModel @Inject constructor(
         val stockShowing: DropdownItem = HP.stockShowing[0],
         val stockAt: DropdownItem = HP.stockAt[0],
         val stockExpiry: DropdownItem = HP.stockExpiry[0],
-        val stockType: DropdownItem = HP.stockType[2],
+        val stockType: DropdownItem = HP.stockType[0],
 
         val costHeading: String = "Cost",
 
@@ -398,6 +398,7 @@ class StockReportsViewModel @Inject constructor(
             1L -> "all"
             2L -> "expirable"
             3L -> "expired"
+            4L -> "withInDays"
             else -> "all"
         }
     }

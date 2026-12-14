@@ -28,6 +28,7 @@ class SalesSettingsViewModel @Inject constructor(
     data class ScreenState(
         val id: Long = 0L,
         val defaultRate: DropdownItem = HP.defaultRate[0],
+        val businessType: DropdownItem = HP.businessTypes[0],
         val printLanguage: DropdownItem = HP.printLanguages[0],
 
         val saleUnderStock: Boolean = false,
@@ -115,6 +116,16 @@ class SalesSettingsViewModel @Inject constructor(
 
     fun onPrintLanguageChange(value: DropdownItem) {
         state.update { it.copy(printLanguage = value) }
+    }
+
+    fun onBusinessTypeChange(value: DropdownItem) {
+        state.update { it.copy(businessType = value) }
+
+        if(value.id == 1L) {
+            state.update { it.copy(defaultRate = HP.defaultRate[0]) }
+        }else if(value.id == 2L) {
+            state.update { it.copy(defaultRate = HP.defaultRate[1]) }
+        }
     }
 
     fun onSaleUnderStockChange(value: Boolean) {
@@ -236,6 +247,7 @@ class SalesSettingsViewModel @Inject constructor(
         return Settings(
             isDefaultRateRetail = state.value.defaultRate.id == 0L,
             printLanguage = state.value.printLanguage.id.toInt(),
+            businessType = state.value.businessType.id.toInt(),
 
             saleUnderStock = state.value.saleUnderStock,
             costWarning = state.value.costWarning,
@@ -258,6 +270,7 @@ class SalesSettingsViewModel @Inject constructor(
             it.copy(
                 defaultRate = HP.defaultRate[if (setting.isDefaultRateRetail!!) 0 else 1],
                 printLanguage = HP.printLanguages[setting.printLanguage!! - 1],
+                businessType = HP.businessTypes[setting.businessType!! - 1],
 
                 saleUnderStock = setting.saleUnderStock!!,
                 costWarning = setting.costWarning!!,

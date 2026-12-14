@@ -94,6 +94,11 @@ object HP {
         DropdownItem(0L, "Retail"),
         DropdownItem(1L, "Wholesale"),
     )
+    val businessTypes = listOf(
+        DropdownItem(1L, "Retail"),
+        DropdownItem(2L, "Wholesale"),
+        DropdownItem(3L, "Retail + Wholesale"),
+    )
     val defaultDiscount = listOf(
         DropdownItem(0L, "Rs."),
         DropdownItem(1L, "Percent"),
@@ -154,6 +159,7 @@ object HP {
         DropdownItem(1L, "All"),
         DropdownItem(2L, "Expirable"),
         DropdownItem(3L, "Expired"),
+        DropdownItem(4L, "About to Expire"),
     )
     val stockType = listOf(
         DropdownItem(1L, "All"),

@@ -356,14 +356,16 @@ private fun Others(
         padding = PaddingValues(),
     ) {
         if (HP.settings.fourRateSystem == false) {
-            Spacer(Modifier.height(8.dp))
-            AppSwitch(
-                modifier = Modifier,
-                checked = isRetail,
-                onCheckedChange = onIsRetailChange,
-                label = "Is Retail"
-            )
-            Spacer(Modifier.height(16.dp))
+            if(HP.settings.businessType == 3) {
+                Spacer(Modifier.height(8.dp))
+                AppSwitch(
+                    modifier = Modifier,
+                    checked = isRetail,
+                    onCheckedChange = onIsRetailChange,
+                    label = "Is Retail"
+                )
+                Spacer(Modifier.height(16.dp))
+            }
         }
         ComboBox(
             modifier = Modifier

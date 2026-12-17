@@ -11,7 +11,7 @@ object DB {
 
     const val MAIN_HOST = "http://192.168.1.6:8000"
 //    const val MAIN_HOST = "https://api.statspos.com"
-        var socketUrl = "http://192.168.1.6:5100"
+        var socketUrl = "http://192.168.1.6:8100"
 //    var socketUrl = "http://ws.statspos.com"
 
 
@@ -25,8 +25,12 @@ object DB {
 
     fun setWebSocketUrl(baseUrl: String) {
         try {
-            val urls = baseUrl.split(":")
-            socketUrl = "${urls[0]}:${urls[1]}:5100"
+            if(baseUrl.contains("statspos.com", ignoreCase = true)){
+                socketUrl = baseUrl.replace("c-", "w-")
+            }else {
+                val urls = baseUrl.split(":")
+                socketUrl = "${urls[0]}:${urls[1]}:5100"
+            }
         }catch (e: Exception){}
     }
 

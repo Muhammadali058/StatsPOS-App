@@ -143,7 +143,7 @@ fun ViewSalesBillItemsScreen(
                     showBill(bill, ledger)
                 }
             } else {
-                if (HP.appSettings.onlinePrints == true) {
+                if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
                     SocketManager.printSalesBill(
                         invoiceId = id!!,
                         isPendingBill = !isPostedBill,

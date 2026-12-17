@@ -280,6 +280,8 @@ fun AddUpdateUserScreen(
                         onSearchItemsChange = viewModel::onSearchItemsChange,
                         fbrInvoice = state.fbrInvoice,
                         onFbrInvoiceChange = viewModel::onFbrInvoiceChange,
+                        onlinePrints = state.onlinePrints,
+                        onOnlinePrintsChange = viewModel::onOnlinePrintsChange,
                     )
 
                     ImageExpandable(
@@ -487,6 +489,8 @@ private fun UserRights(
     onSearchItemsChange: (Boolean) -> Unit,
     fbrInvoice: Boolean,
     onFbrInvoiceChange: (Boolean) -> Unit,
+    onlinePrints: Boolean,
+    onOnlinePrintsChange: (Boolean) -> Unit,
 ) {
     ExpandableSection(
         title = "User Rights",
@@ -790,6 +794,15 @@ private fun UserRights(
                 onCheckedChange = onSearchItemsChange,
                 label = "Search Items"
             )
+            AppSwitch(
+                modifier = Modifier.weight(1f),
+                checked = onlinePrints,
+                onCheckedChange = onOnlinePrintsChange,
+                label = "Online Prints"
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row {
             if (HP.branch.fbrIntegrated == true) {
                 AppSwitch(
                     modifier = Modifier.weight(1f),
@@ -848,136 +861,5 @@ private fun Title(
             text = title,
             style = MaterialTheme.typography.titleMedium,
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPrev() {
-    val scrollState = rememberScrollState()
-
-    Column(
-        Modifier
-            .fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Basic(
-                "",
-                "",
-                "",
-                DropdownItem(0L, "None"),
-                DropdownItem(0L, "None"),
-                false,
-                {},
-                {},
-                {},
-                {},
-                {},
-                {},
-            )
-
-            ImageExpandable(
-                isUploadingImage = false,
-                imageUrl = "",
-                onImageUrlChange = { },
-                onClear = { },
-            )
-
-            UserRights(
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-                false,
-                { },
-            )
-
-        }
-
-        Box(
-            modifier = Modifier
-                .padding(16.dp),
-        ) {
-            AppSaveButton {}
-        }
-
     }
 }

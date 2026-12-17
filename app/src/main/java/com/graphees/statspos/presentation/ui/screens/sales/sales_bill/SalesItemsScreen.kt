@@ -359,7 +359,7 @@ private fun Home(
     }
 
     fun printBill(id: Long) {
-        if (HP.appSettings.onlinePrints == true && salesState.print) {
+        if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true && salesState.print) {
             SocketManager.printSalesBill(
                 invoiceId = id,
                 isPendingBill = false,
@@ -503,7 +503,7 @@ private fun Home(
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(ConstantPaddings.BODY_HORIZONTAL)
                     ) {
-                        if(HP.appSettings.onlinePrints == true) {
+                        if(HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
                             AppSwitch(
                                 modifier = Modifier
                                     .fillMaxWidth(),

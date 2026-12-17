@@ -90,6 +90,7 @@ class AddUpdateUserViewModel @Inject constructor(
         val seeCost: Boolean = true,
         val searchItems: Boolean = true,
         val fbrInvoice: Boolean = true,
+        val onlinePrints: Boolean = true,
 
         // Extras
         val isUpdate: Boolean = false,
@@ -372,6 +373,10 @@ class AddUpdateUserViewModel @Inject constructor(
         state.update { it.copy(fbrInvoice = value) }
     }
 
+    fun onOnlinePrintsChange(value: Boolean) {
+        state.update { it.copy(onlinePrints = value) }
+    }
+
     fun setHasLoadedOnce(value: Boolean) {
         state.update { it.copy(hasLoadedOnce = value) }
     }
@@ -592,6 +597,7 @@ class AddUpdateUserViewModel @Inject constructor(
             seeCost = state.value.seeCost,
             searchItems = state.value.searchItems,
             fbrInvoice = state.value.fbrInvoice,
+            onlinePrints = state.value.onlinePrints,
         )
     }
 
@@ -659,6 +665,7 @@ class AddUpdateUserViewModel @Inject constructor(
                 seeCost = userRights.seeCost!!,
                 searchItems = userRights.searchItems!!,
                 fbrInvoice = userRights.fbrInvoice!!,
+                onlinePrints = userRights.onlinePrints!!,
             )
         }
     }
@@ -797,6 +804,7 @@ class AddUpdateUserViewModel @Inject constructor(
                 seeCost = value,
                 searchItems = value,
                 fbrInvoice = value,
+                onlinePrints = value,
             )
         }
     }

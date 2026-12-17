@@ -96,4 +96,7 @@ data class Items(
     var lastCrtnRate: Double? = null,
     var customerIsDiscRsPer: Boolean? = null,
     var customerDisc: Double? = null,
+
+    var days: Int? = null,
+    var isExpired: Boolean? = null,
 )

@@ -48,6 +48,7 @@ data class UserRights(
     var seeCost: Boolean? = null,
     var searchItems: Boolean? = null,
     var fbrInvoice: Boolean? = null,
+    var onlinePrints: Boolean? = null,
 
     // Others
     var dateWiseEntry: Boolean? = null,

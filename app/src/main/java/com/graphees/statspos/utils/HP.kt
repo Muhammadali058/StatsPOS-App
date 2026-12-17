@@ -242,8 +242,10 @@ object HP {
             accounts = Gson().getListOf<DropdownItem>(jsonObject.get("accounts").asJsonArray)
             userTypes = Gson().getListOf<DropdownItem>(jsonObject.get("userTypes").asJsonArray)
             shifts = Gson().getListOf<DropdownItem>(jsonObject.get("shifts").asJsonArray)
+
             branch = Gson().get<Branches>(jsonObject.get("branch").asJsonObject)
-//            client = Gson().get<Clients>(jsonObject.get("client").asJsonObject)
+            client = Gson().get<Clients>(jsonObject.get("client").asJsonObject)
+            appSubscription = Gson().get<AppSubscription>(jsonObject.get("appSubscription").asJsonObject)
             graphees = Gson().get<Graphees>(jsonObject.get("graphees").asJsonObject)
 
         } catch (e: Exception) {

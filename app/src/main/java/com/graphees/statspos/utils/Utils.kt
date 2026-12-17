@@ -9,12 +9,12 @@ import android.widget.Toast
 import androidx.compose.material3.SnackbarHostState
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.createBitmap
-import com.graphees.statspos.R
-import com.graphees.statspos.presentation.ui.utils.REPORT_BODY_FONT_SIZE
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import com.graphees.statspos.R
+import com.graphees.statspos.presentation.ui.utils.REPORT_BODY_FONT_SIZE
 import com.itextpdf.io.image.ImageDataFactory
 import com.itextpdf.layout.element.Cell
 import com.itextpdf.layout.element.Image
@@ -22,6 +22,9 @@ import com.itextpdf.layout.element.Paragraph
 import com.itextpdf.layout.properties.HorizontalAlignment
 import com.itextpdf.layout.properties.TextAlignment
 import com.itextpdf.layout.properties.VerticalAlignment
+import io.socket.client.IO
+import io.socket.client.Socket
+import io.socket.engineio.client.transports.WebSocket
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -29,9 +32,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.net.URL
-import io.socket.client.IO
-import io.socket.client.Socket
-import io.socket.engineio.client.transports.WebSocket
 
 enum class ThemeMode {
     LIGHT,
@@ -191,6 +191,7 @@ object SocketManager {
     fun printSalesBill(invoiceId: Long, isPendingBill:Boolean, billType: Int= 1) {
         try {
             socket.emit("printCommand", JsonObject().apply {
+                addProperty("clientId", HP.client.id)
                 addProperty("userId", HP.user.id)
                 addProperty("printType", "salesBill")
                 addProperty("id", invoiceId)
@@ -205,6 +206,7 @@ object SocketManager {
     fun printPurchaseBill(invoiceId: Long, isPendingBill:Boolean, billType: Int= 1) {
         try {
             socket.emit("printCommand", JsonObject().apply {
+                addProperty("clientId", HP.client.id)
                 addProperty("userId", HP.user.id)
                 addProperty("printType", "purchaseBill")
                 addProperty("id", invoiceId)
@@ -218,7 +220,7 @@ object SocketManager {
 
     fun join() {
         try {
-            socket.emit("join", HP.user.id)
+            socket.emit("join", HP.client.id, HP.user.id)
         }catch (e: Exception){
 
         }

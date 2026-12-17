@@ -143,7 +143,7 @@ fun PurchasePendingBillsBody(
 
     fun printBill() {
         bill?.run {
-            if (HP.appSettings.onlinePrints == true) {
+            if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
                 SocketManager.printPurchaseBill(
                     invoiceId = id!!,
                     isPendingBill = true,

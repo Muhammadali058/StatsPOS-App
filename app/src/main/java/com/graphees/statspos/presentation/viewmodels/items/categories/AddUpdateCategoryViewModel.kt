@@ -2,6 +2,7 @@ package com.graphees.statspos.presentation.viewmodels.items.categories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.items.Categories
 import com.graphees.statspos.domain.repository.items.CategoriesRepository
@@ -12,7 +13,6 @@ import com.graphees.statspos.utils.SnackbarType
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.get
 import com.graphees.statspos.utils.getListOf
-import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +33,8 @@ class AddUpdateCategoryViewModel @Inject constructor(
         val categoryName: String = "",
         val remarks: String = "",
         val imageUrl: String = "",
+        val show: Boolean = true,
+        val number: Int = 1,
 
         // Extra
         val isUpdate: Boolean = false,
@@ -106,8 +108,17 @@ class AddUpdateCategoryViewModel @Inject constructor(
     fun onCategoryNameChange(value: String) {
         state.update { it.copy(categoryName = value) }
     }
+
     fun onRemarksChange(value: String) {
         state.update { it.copy(remarks = value) }
+    }
+
+    fun onNumberChange(value: Int) {
+        state.update { it.copy(number = value) }
+    }
+
+    fun onShowChange(value: Boolean) {
+        state.update { it.copy(show = value) }
     }
 
     fun setHasLoadedOnce(value: Boolean) {
@@ -257,6 +268,8 @@ class AddUpdateCategoryViewModel @Inject constructor(
             categoryName = state.value.categoryName,
             remarks = state.value.remarks,
             imageUrl = state.value.imageUrl,
+            number = state.value.number,
+            show = state.value.show,
         )
     }
 
@@ -266,6 +279,8 @@ class AddUpdateCategoryViewModel @Inject constructor(
                 categoryName =  category.categoryName.toString(),
                 remarks =  category.remarks.toString(),
                 imageUrl = category.imageUrl!!,
+                number = category.number!!,
+                show = category.show!!,
             )
         }
     }
@@ -276,6 +291,8 @@ class AddUpdateCategoryViewModel @Inject constructor(
                 categoryName = "",
                 remarks = "",
                 imageUrl = "",
+                number = 1,
+                show = true,
 
                 isUpdate = false,
                 updateId = 0L,

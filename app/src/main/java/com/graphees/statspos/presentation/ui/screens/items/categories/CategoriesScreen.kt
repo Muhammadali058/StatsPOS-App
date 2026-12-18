@@ -368,11 +368,27 @@ private fun ListCard(
                         .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
+                    Column (
+                        modifier = Modifier
+                            .weight(1f),
                     ) {
-                        ListHeading("Remarks: ", color = primaryColor)
-                        ListLabel(item.remarks.toString(), color = secondaryColor)
+                        if (HP.client.hasShoppingApp == true) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth(),
+                            ) {
+                                ListHeading("Number: ", color = primaryColor)
+                                ListLabel(item.number.toString(), color = secondaryColor)
+                            }
+                            Spacer(Modifier.height(4.dp))
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                        ) {
+                            ListHeading("Remarks: ", color = primaryColor)
+                            ListLabel(item.remarks.toString(), color = secondaryColor)
+                        }
                     }
                     if (HP.userRights.deleteAnything == true) {
                         Spacer(Modifier.width(8.dp))

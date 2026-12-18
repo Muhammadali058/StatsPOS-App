@@ -12,6 +12,9 @@ interface MainApi {
     @POST("main/loadDashboardReport")
     suspend fun loadDashboardReport(@Body body: JsonObject): Response<JsonObject>
 
+    @POST("main/loadHomeReport")
+    suspend fun loadHomeReport(@Body body: JsonObject): Response<JsonObject>
+
     @POST("main/loadData")
     suspend fun loadData(@Body body: JsonObject): Response<JsonObject>
 

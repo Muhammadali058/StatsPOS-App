@@ -6,6 +6,9 @@ data class Categories(
     var remarks: String? = null,
     var imageUrl: String? = null,
 
+    val number:Int? = null,
+    val show: Boolean? = null,
+
     val clientId:Int? = null,
     val branchId:Int? = null,
     val branchGroupId:Int? = null,

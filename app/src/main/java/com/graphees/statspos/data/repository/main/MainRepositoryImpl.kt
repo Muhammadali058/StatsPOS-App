@@ -24,6 +24,16 @@ class MainRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun loadHomeReport(body: JsonObject): Resource<JsonObject> {
+        body.addProperty("branchGroupId", HP.branchGroupId)
+
+        return safeApiCall {
+            api.loadHomeReport(
+                DB.addParams(body)
+            )
+        }
+    }
+
     override suspend fun loadData(): Resource<JsonObject> {
         val body = JsonObject().apply {
             addProperty("branchGroupId", HP.branchGroupId)

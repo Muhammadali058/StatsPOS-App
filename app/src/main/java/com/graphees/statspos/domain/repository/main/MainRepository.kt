@@ -6,6 +6,7 @@ import okhttp3.MultipartBody
 
 interface MainRepository {
     suspend fun loadDashboardReport(body: JsonObject): Resource<JsonObject>
+    suspend fun loadHomeReport(body: JsonObject): Resource<JsonObject>
 
     suspend fun loadData(): Resource<JsonObject>
 

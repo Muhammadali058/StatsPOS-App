@@ -11,6 +11,9 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.get
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.graphees.statspos.domain.models.items.Items
+import com.graphees.statspos.domain.models.reports.sales.SalesItemsReport
+import com.graphees.statspos.utils.getListOf
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +31,11 @@ class ReportsViewModel @Inject constructor(
     // region ScreenState
     data class ScreenState(
         val mainReport: MainReport = MainReport(),
+
+        val itemsToExpire:List<Items> = emptyList(),
+        val lowStockItems:List<Items> = emptyList(),
+        val mostSellingItems:List<SalesItemsReport> = emptyList(),
+        val lessSellingItems:List<SalesItemsReport> = emptyList(),
 
         val isLoading: Boolean = false,
         val error: String? = null,
@@ -93,7 +101,8 @@ class ReportsViewModel @Inject constructor(
     // endregion
 
     init {
-        loadMainReport()
+        loadDashboardReport()
+        loadHomeReport()
     }
 
     // region onChangeMethods
@@ -101,10 +110,10 @@ class ReportsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    fun loadMainReport() {
+    fun loadDashboardReport() {
         viewModelScope.launch {
-            if (state.value.isLoading)
-                return@launch
+//            if (state.value.isLoading)
+//                return@launch
 
             beforeRequest()
 
@@ -122,6 +131,42 @@ class ReportsViewModel @Inject constructor(
                     state.update {
                         it.copy(
                             mainReport = mainReport,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun loadHomeReport() {
+        viewModelScope.launch {
+//            if (state.value.isLoading)
+//                return@launch
+
+            beforeRequest()
+
+            val params = JsonObject().apply {
+                addProperty("fromDate", HP.getZonedDate(LocalDate.now()))
+                addProperty("toDate", HP.getZonedDate(LocalDate.now()))
+            }
+
+            when (val result = api.loadHomeReport(params)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+
+                    val itemsToExpire = Gson().getListOf<Items>(result.data.get("itemsToExpire").asJsonObject.get("rows").asJsonArray)
+                    val lowStockItems = Gson().getListOf<Items>(result.data.get("lowStockItems").asJsonObject.get("rows").asJsonArray)
+                    val mostSellingItems = Gson().getListOf<SalesItemsReport>(result.data.get("mostSellingItems").asJsonObject.get("rows").asJsonArray)
+                    val lessSellingItems = Gson().getListOf<SalesItemsReport>(result.data.get("lessSellingItems").asJsonObject.get("rows").asJsonArray)
+
+                    state.update {
+                        it.copy(
+                            itemsToExpire = itemsToExpire,
+                            lowStockItems = lowStockItems,
+                            mostSellingItems = mostSellingItems,
+                            lessSellingItems = lessSellingItems,
                         )
                     }
                 }

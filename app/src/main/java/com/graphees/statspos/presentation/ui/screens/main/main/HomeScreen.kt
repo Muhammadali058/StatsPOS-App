@@ -28,10 +28,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Menu
@@ -100,6 +98,10 @@ import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSh
 import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
+import com.graphees.statspos.presentation.ui.screens.main.main.home.ItemsToExpireCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.LessSellingItemsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.LowStockItemsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.MostSellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
 import com.graphees.statspos.presentation.ui.screens.reports.TodayAccounts
@@ -108,12 +110,6 @@ import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
 import com.graphees.statspos.presentation.ui.screens.reports.TodayPurchase
 import com.graphees.statspos.presentation.ui.screens.reports.TodaySales
 import com.graphees.statspos.presentation.ui.screens.reports.TodayStock
-import com.graphees.statspos.presentation.ui.screens.reports.accounts.AccountsReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.items.ItemsReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.profit.ProfitReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.purchase.PurchaseReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.sales.SalesReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.stock.StockReportsBody
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
@@ -818,79 +814,124 @@ private fun HomeBody(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+//                .padding(ConstantPaddings.BODY_HORIZONTAL),
         ) {
-            Column(
+            Spacer(Modifier.height(8.dp))
+            HomeGrid (
                 modifier = Modifier
-                    .weight(1f)
-//                    .verticalScroll(rememberScrollState())
                     .padding(ConstantPaddings.BODY_HORIZONTAL),
-            ) {
-                Spacer(Modifier.height(8.dp))
-                HomeGrid(
-                    items = listOf(
-                        TopItem(
-                            "Accounts",
-                            TopRoutes.Accounts,
-                            R.drawable.customers,
-                            HP.userRights.accounts == true
-                        ),
-                        TopItem(
-                            "Entries",
-                            TopRoutes.Entries,
-                            R.drawable.transactions,
-                            access = HP.userRights.entry == true
-                        ),
-                        TopItem(
-                            "Expenses",
-                            TopRoutes.Expenses,
-                            R.drawable.expenses,
-                            HP.userRights.expenses == true
-                        ),
-                        TopItem(
-                            "Users",
-                            TopRoutes.Users,
-                            R.drawable.users,
-                            HP.userRights.users == true
-                        ),
-                        TopItem(
-                            "Settings",
-                            TopRoutes.Settings,
-                            R.drawable.settings,
-                            HP.userRights.settings == true
-                        ),
-                        TopItem(
-                            "Warehouse",
-                            TopRoutes.Warehouse,
-                            R.drawable.warehouses,
-                            HP.userRights.warehouse == true
-                        ),
-                        TopItem(
-                            "Cash\nAccount",
-                            TopRoutes.CashAccount,
-                            R.drawable.receipt_entry,
-                            HP.userRights.accountsReport == true
-                        ),
-                        TopItem(
-                            "Shopping\nApp",
-                            TopRoutes.ShoppingApp,
-                            R.drawable.sales_orders,
-                            (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
-                        ),
+                items = listOf(
+                    TopItem(
+                        "Accounts",
+                        TopRoutes.Accounts,
+                        R.drawable.accounts,
+                        HP.userRights.accounts == true
                     ),
-                    onClick = onTopRouteClick
-                )
-                Spacer(Modifier.height(8.dp))
-            }
+                    TopItem(
+                        "Entries",
+                        TopRoutes.Entries,
+                        R.drawable.transactions,
+                        access = HP.userRights.entry == true
+                    ),
+                    TopItem(
+                        "Expenses",
+                        TopRoutes.Expenses,
+                        R.drawable.expenses,
+                        HP.userRights.expenses == true
+                    ),
+                    TopItem(
+                        "Cash",
+                        TopRoutes.CashAccount,
+                        R.drawable.receipt_entry,
+                        HP.userRights.accountsReport == true
+                    ),
+                    TopItem(
+                        "Users",
+                        TopRoutes.Users,
+                        R.drawable.users,
+                        HP.userRights.users == true
+                    ),
+                    TopItem(
+                        "Settings",
+                        TopRoutes.Settings,
+                        R.drawable.settings,
+                        HP.userRights.settings == true
+                    ),
+                    TopItem(
+                        "Warehouse",
+                        TopRoutes.Warehouse,
+                        R.drawable.warehouses,
+                        HP.userRights.warehouse == true
+                    ),
+                    TopItem(
+                        "App",
+                        TopRoutes.ShoppingApp,
+                        R.drawable.sales_orders,
+                        (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
+                    ),
+                ),
+                onClick = onTopRouteClick
+            )
+            Spacer(Modifier.height(8.dp))
 
-            Reports(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                mainReport = state.mainReport,
+            PullToRefreshLayout(
                 isRefreshing = state.isLoading,
                 onRefresh = {
-                    viewModel.loadMainReport()
+                    viewModel.loadHomeReport()
+                    viewModel.loadDashboardReport()
                 },
-            )
+            ) {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(MaterialTheme.colorScheme.background),
+                ) {
+                    item {
+                        Reports(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface),
+                            mainReport = state.mainReport,
+                            isRefreshing = state.isLoading,
+                            onRefresh = {
+                                viewModel.loadDashboardReport()
+                            },
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(ConstantPaddings.BODY_HORIZONTAL)
+                        ) {
+                            MostSellingItemsCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                items = state.mostSellingItems,
+                            )
+                            LessSellingItemsCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                items = state.lessSellingItems,
+                            )
+                            ItemsToExpireCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                items = state.itemsToExpire,
+                            )
+                            LowStockItemsCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 12.dp),
+                                items = state.lowStockItems,
+                            )
+                        }
+
+                    }
+                }
+            }
         }
     }
 }
@@ -902,14 +943,13 @@ fun HomeTitle(
     subTitle: String = "",
     @DrawableRes icon: Int? = null,
     access: Boolean = true,
-    iconColor:Color = MaterialTheme.colorScheme.primary,
+    iconColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     if (access) {
         Row(
             modifier = modifier
-                .fillMaxWidth()
+                .fillMaxWidth(),
 //                .padding(vertical = 8.dp)
-            ,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
@@ -960,13 +1000,14 @@ fun HomeTitle(
 }
 
 @Composable
-fun HomeGrid(
+fun HomeGrid1(
     items: List<TopItem>,
+    modifier: Modifier = Modifier,
     onClick: (TopRoutes) -> Unit
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(max = 400.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -1127,7 +1168,15 @@ fun BranchesList(
 
 }
 
-
+//            Reports(
+//                modifier = Modifier
+//                    .fillMaxWidth(),
+//                mainReport = state.mainReport,
+//                isRefreshing = state.isLoading,
+//                onRefresh = {
+//                    viewModel.loadMainReport()
+//                },
+//            )
 @Composable
 private fun Reports(
     modifier: Modifier,
@@ -1150,97 +1199,261 @@ private fun Reports(
             pageCount = { tabs.size }
         )
 
-        PullToRefreshLayout(
-            isRefreshing = isRefreshing,
-            onRefresh = onRefresh,
+        Column(
+            modifier = modifier
+                .fillMaxWidth(),
         ) {
-            LazyColumn(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface),
-//                verticalArrangement = Arrangement.Top,
-            ) {
-                item {
-                    HomeTitle(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp)
-                            .padding(top = 12.dp, bottom = 4.dp),
-                        title = "Daily Summary",
-                        icon = R.drawable.reports,
-                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
+            HomeTitle(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp)
+                    .padding(top = 12.dp, bottom = 4.dp),
+                title = "Daily Summary",
+                icon = R.drawable.reports,
+                iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            SegmentedTabsLayoutScrollable(
+                pagerState = pagerState,
+                tabs = tabs,
+                showDivider = false,
+            )
+
+            val tabModifier = Modifier
+                .padding(ConstantPaddings.BODY_HORIZONTAL)
+                .padding(top = 4.dp, bottom = 12.dp)
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth(),
+            ) { page ->
+                when (tabs[page]) {
+                    "Sales" ->
+                        TodaySales(
+                            modifier = tabModifier,
+                            cashSales = mainReport.cashSales,
+                            creditSales = mainReport.creditSales,
+                            salesReturns = mainReport.salesReturns,
+                            totalSales = mainReport.totalSales,
+                            totalSalesBills = mainReport.totalSalesBills,
+                        )
+
+                    "Purchase" ->
+                        TodayPurchase(
+                            modifier = tabModifier,
+                            cashPurchase = mainReport.cashPurchase,
+                            creditPurchase = mainReport.creditPurchase,
+                            purchaseReturns = mainReport.purchaseReturns,
+                            totalPurchase = mainReport.totalPurchase,
+                            totalPurchaseBills = mainReport.totalPurchaseBills,
+                        )
+
+                    "Profit" ->
+                        TodayProfit(
+                            modifier = tabModifier,
+                            grossProfit = mainReport.grossProfit,
+                            expenses = mainReport.expenses,
+                            margin = mainReport.margin,
+                            netProfit = mainReport.netProfit,
+                        )
+
+                    "Stock" ->
+                        TodayStock(
+                            modifier = tabModifier,
+                            stockAtCost = mainReport.stockAtCost,
+                            stockAtRetail = mainReport.stockAtRetail,
+                            stockAtWholesale = mainReport.stockAtWholesale,
+                        )
+
+                    "Accounts" ->
+                        TodayAccounts(
+                            modifier = tabModifier,
+                            receipts = mainReport.receipts,
+                            payments = mainReport.payments,
+                            debtors = mainReport.debtors,
+                            creditors = mainReport.creditors,
+                        )
+
+                    "Cash" ->
+                        TodayCashAccount(
+                            modifier = tabModifier,
+                            openingBalance = mainReport.openingBalance,
+                            cashIn = mainReport.cashIn,
+                            cashOut = mainReport.cashOut,
+                            closingBalance = mainReport.closingBalance,
+                        )
                 }
-                item {
-                    SegmentedTabsLayoutScrollable(
-                        pagerState = pagerState,
-                        tabs = tabs,
-                        showDivider = false,
-                    )
+            }
+        }
 
-                    val tabModifier = Modifier
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .padding(top = 4.dp, bottom = 12.dp)
-                    HorizontalPager(
-                        state = pagerState,
+//        PullToRefreshLayout(
+//            isRefreshing = isRefreshing,
+//            onRefresh = onRefresh,
+//        ) {
+//            LazyColumn(
+//                modifier = modifier
+//                    .fillMaxWidth()
+//                    .background(MaterialTheme.colorScheme.surface),
+////                verticalArrangement = Arrangement.Top,
+//            ) {
+//                item {
+//                    HomeTitle(
+//                        modifier = Modifier
+//                            .padding(horizontal = 12.dp)
+//                            .padding(top = 12.dp, bottom = 4.dp),
+//                        title = "Daily Summary",
+//                        icon = R.drawable.reports,
+//                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+//                    )
+//                }
+//                item {
+//                    SegmentedTabsLayoutScrollable(
+//                        pagerState = pagerState,
+//                        tabs = tabs,
+//                        showDivider = false,
+//                    )
+//
+//                    val tabModifier = Modifier
+//                        .padding(ConstantPaddings.BODY_HORIZONTAL)
+//                        .padding(top = 4.dp, bottom = 12.dp)
+//                    HorizontalPager(
+//                        state = pagerState,
+//                        modifier = Modifier
+//                            .fillMaxWidth(),
+//                    ) { page ->
+//                        when (tabs[page]) {
+//                            "Sales" ->
+//                                TodaySales(
+//                                    modifier = tabModifier,
+//                                    cashSales = mainReport.cashSales,
+//                                    creditSales = mainReport.creditSales,
+//                                    salesReturns = mainReport.salesReturns,
+//                                    totalSales = mainReport.totalSales,
+//                                    totalSalesBills = mainReport.totalSalesBills,
+//                                )
+//
+//                            "Purchase" ->
+//                                TodayPurchase(
+//                                    modifier = tabModifier,
+//                                    cashPurchase = mainReport.cashPurchase,
+//                                    creditPurchase = mainReport.creditPurchase,
+//                                    purchaseReturns = mainReport.purchaseReturns,
+//                                    totalPurchase = mainReport.totalPurchase,
+//                                    totalPurchaseBills = mainReport.totalPurchaseBills,
+//                                )
+//
+//                            "Profit" ->
+//                                TodayProfit(
+//                                    modifier = tabModifier,
+//                                    grossProfit = mainReport.grossProfit,
+//                                    expenses = mainReport.expenses,
+//                                    margin = mainReport.margin,
+//                                    netProfit = mainReport.netProfit,
+//                                )
+//
+//                            "Stock" ->
+//                                TodayStock(
+//                                    modifier = tabModifier,
+//                                    stockAtCost = mainReport.stockAtCost,
+//                                    stockAtRetail = mainReport.stockAtRetail,
+//                                    stockAtWholesale = mainReport.stockAtWholesale,
+//                                )
+//
+//                            "Accounts" ->
+//                                TodayAccounts(
+//                                    modifier = tabModifier,
+//                                    receipts = mainReport.receipts,
+//                                    payments = mainReport.payments,
+//                                    debtors = mainReport.debtors,
+//                                    creditors = mainReport.creditors,
+//                                )
+//
+//                            "Cash" ->
+//                                TodayCashAccount(
+//                                    modifier = tabModifier,
+//                                    openingBalance = mainReport.openingBalance,
+//                                    cashIn = mainReport.cashIn,
+//                                    cashOut = mainReport.cashOut,
+//                                    closingBalance = mainReport.closingBalance,
+//                                )
+//                        }
+//                    }
+//                }
+//            }
+//        }
+    }
+}
+
+
+@Composable
+fun HomeGrid(
+    items: List<TopItem>,
+    modifier: Modifier = Modifier,
+    onClick: (TopRoutes) -> Unit
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(4),
+        modifier = modifier
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        val filteredItems = items.filter { it.access }
+        items(filteredItems) { item ->
+            Card(
+                modifier = Modifier
+                    .width(100.dp)
+                    .height(90.dp)
+                    .padding(vertical = 5.dp),
+                onClick = { onClick(item.screen) },
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = 2.dp
+                ),
+                shape = RoundedCornerShape(8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    verticalArrangement = Arrangement.SpaceAround,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(Modifier.height(12.dp))
+                    item.icon?.run {
+//                        Box(
+//                            modifier = Modifier
+//                                .clip(RoundedCornerShape(16.dp))
+////                                .background(MaterialTheme.colorScheme.primary.copy(.1f))
+//                                .background(MaterialTheme.colorScheme.secondaryContainer)
+//                                .padding(10.dp),
+//                            contentAlignment = Alignment.Center,
+//                        ) {
+//                            AppIcon(
+//                                icon = item.icon,
+//                                size = 24.dp,
+//                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+//                            )
+//                        }
+                        AppIcon(
+                            icon = item.icon,
+                            size = 22.dp,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth(),
-                    ) { page ->
-                        when (tabs[page]) {
-                            "Sales" ->
-                                TodaySales(
-                                    modifier = tabModifier,
-                                    cashSales = mainReport.cashSales,
-                                    creditSales = mainReport.creditSales,
-                                    salesReturns = mainReport.salesReturns,
-                                    totalSales = mainReport.totalSales,
-                                    totalSalesBills = mainReport.totalSalesBills,
-                                )
-
-                            "Purchase" ->
-                                TodayPurchase(
-                                    modifier = tabModifier,
-                                    cashPurchase = mainReport.cashPurchase,
-                                    creditPurchase = mainReport.creditPurchase,
-                                    purchaseReturns = mainReport.purchaseReturns,
-                                    totalPurchase = mainReport.totalPurchase,
-                                    totalPurchaseBills = mainReport.totalPurchaseBills,
-                                )
-
-                            "Profit" ->
-                                TodayProfit(
-                                    modifier = tabModifier,
-                                    grossProfit = mainReport.grossProfit,
-                                    expenses = mainReport.expenses,
-                                    margin = mainReport.margin,
-                                    netProfit = mainReport.netProfit,
-                                )
-
-                            "Stock" ->
-                                TodayStock(
-                                    modifier = tabModifier,
-                                    stockAtCost = mainReport.stockAtCost,
-                                    stockAtRetail = mainReport.stockAtRetail,
-                                    stockAtWholesale = mainReport.stockAtWholesale,
-                                )
-
-                            "Accounts" ->
-                                TodayAccounts(
-                                    modifier = tabModifier,
-                                    receipts = mainReport.receipts,
-                                    payments = mainReport.payments,
-                                    debtors = mainReport.debtors,
-                                    creditors = mainReport.creditors,
-                                )
-
-                            "Cash" ->
-                                TodayCashAccount(
-                                    modifier = tabModifier,
-                                    openingBalance = mainReport.openingBalance,
-                                    cashIn = mainReport.cashIn,
-                                    cashOut = mainReport.cashOut,
-                                    closingBalance = mainReport.closingBalance,
-                                )
-                        }
+                            .fillMaxSize(),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = item.text,
+                            style = TextStyle(
+                                textAlign = TextAlign.Center,
+                                fontSize = 13.sp,
+//                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        )
                     }
                 }
             }

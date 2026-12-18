@@ -17,4 +17,6 @@ data class SalesItemsReport(
     var crtnRate: Double? = null,
     var totalDisc: Double? = null,
     var total: Double? = null,
+
+    var totalQty: Double? = null,
 )

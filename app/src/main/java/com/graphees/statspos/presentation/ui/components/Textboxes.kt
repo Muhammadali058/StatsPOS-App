@@ -28,9 +28,12 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -1329,4 +1332,64 @@ private fun calculateResult(expression: String): String {
     } catch (e: Exception) {
         "Error"
     }
+}
+
+@Composable
+fun NumericUpDown(
+    modifier: Modifier = Modifier,
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    minValue: Int = 1,
+    maxValue: Int = 999999,
+    label: @Composable (() -> Unit)? = null,
+    height: Dp = ConstantSize.DEFAULT_TEXTBOX_HEIGHT,
+) {
+    TextboxOutlined(
+        modifier = modifier,
+        value = value.toString(),
+        onValueChange = { input ->
+            val number = input.filter { it.isDigit() }.toIntOrNull()
+            if (number != null && number in minValue..maxValue) {
+                onValueChange(number)
+            }
+        },
+        label = label,
+        height = height,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Number
+        ),
+        trailingIcon = {
+            Column(
+                modifier = Modifier.width(36.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ArrowDropUp,
+                    contentDescription = "Increase",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier
+                        .size(width = 34.dp, height = 18.dp)
+                        .clickable {
+                            if (value < maxValue) {
+                                onValueChange(value + 1)
+                            }
+                        }
+                )
+
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = "Decrease",
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier
+                        .size(width = 34.dp, height = 18.dp)
+                        .clickable {
+                            if (value > minValue) {
+                                onValueChange(value - 1)
+                            }
+                        }
+                )
+            }
+        }
+    )
 }

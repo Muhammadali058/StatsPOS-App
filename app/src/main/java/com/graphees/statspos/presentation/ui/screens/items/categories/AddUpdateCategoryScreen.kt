@@ -1,8 +1,11 @@
 package com.graphees.statspos.presentation.ui.screens.items.categories
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -38,12 +44,15 @@ import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.AppSwitch
+import com.graphees.statspos.presentation.ui.components.NumericUpDown
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.UploadImageView
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.items.categories.AddUpdateCategoryViewModel
+import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
@@ -175,8 +184,12 @@ fun AddUpdateCategoryScreen(
                     Body(
                         categoryName = state.categoryName,
                         remarks = state.remarks,
+                        number = state.number,
+                        show = state.show,
                         onCategoryNameChange = viewModel::onCategoryNameChange,
                         onRemarksChange = viewModel::onRemarksChange,
+                        onNumberChange = viewModel::onNumberChange,
+                        onShowChange = viewModel::onShowChange,
                         isUploadingImage = state.isUploadingImage,
                         imageUrl = state.imageUrl,
                         onImageUrlChange = {
@@ -217,8 +230,12 @@ fun AddUpdateCategoryScreen(
 private fun Body(
     categoryName: String,
     remarks: String,
+    number: Int,
+    show: Boolean,
     onCategoryNameChange: (String) -> Unit,
     onRemarksChange: (String) -> Unit,
+    onNumberChange: (Int) -> Unit,
+    onShowChange: (Boolean) -> Unit,
     isUploadingImage: Boolean,
     imageUrl: String,
     onImageUrlChange: (MultipartBody.Part) -> Unit,
@@ -244,6 +261,33 @@ private fun Body(
         },
         singleLine = false,
     )
+
+    if(HP.client.hasShoppingApp == true){
+        NumericUpDown(
+            value = number,
+            onValueChange = onNumberChange,
+            modifier = Modifier
+                .fillMaxWidth(),
+            label = {
+                Text("Number")
+            },
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+           modifier = Modifier
+               .fillMaxWidth(),
+            horizontalArrangement = Arrangement.Start,
+        ) {
+            AppSwitch(
+                modifier = Modifier,
+                checked = show,
+                onCheckedChange = onShowChange,
+                label = "Show"
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()

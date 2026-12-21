@@ -665,7 +665,7 @@ private fun ListCard(
                                 .fillMaxWidth()
                         ) {
                             ListHeading("Total: ")
-                            ListLabel(HP.formatDecimal((item.grossTotal!! - item.totalDisc!!)))
+                            ListLabel(HP.formatDecimal((item.grossTotal!! - item.totalDisc!!), addComma = true))
                         }
                     }
 

@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.graphees.statspos.domain.models.reports.SummaryReport
 import com.graphees.statspos.domain.models.reports.TotalReport
 import com.graphees.statspos.domain.models.reports.profit.ProfitBillWiseReport
 import com.graphees.statspos.domain.models.reports.profit.ProfitItemsReport
@@ -51,6 +52,7 @@ import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsDateBox
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsItemnameBox
 import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
+import com.graphees.statspos.presentation.ui.screens.reports.sales.salesSummaryReport
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -166,6 +168,21 @@ fun ProfitReportsBody(
 
             openPdf(context, file)
         }
+    }
+
+    fun showSummaryReport(
+        summaryReport: List<SummaryReport>,
+        totalReport: TotalReport
+    ) {
+        val file = profitSummaryReport(
+            context = context,
+            fromDate = HP.getFormatedDate(state.fromDate),
+            toDate = HP.getFormatedDate(state.toDate),
+            summaryReport = summaryReport,
+            totalReport = totalReport,
+        )
+
+        openPdf(context, file)
     }
 
     Scaffold(
@@ -312,9 +329,14 @@ fun ProfitReportsBody(
                             ){
                                 ReportButtons(
                                     onTotalBillsClick = {
-                                        viewModel.onTotalBillsClick { salesBillWiseReport, totalReport ->
-                                            showBillWiseReport(salesBillWiseReport, totalReport)
-                                        }
+                                        viewModel.onTotalBillsClick (
+                                            onSuccess = { salesBillWiseReport, totalReport ->
+                                                showBillWiseReport(salesBillWiseReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onTotalItemsClick = {
                                         viewModel.onTotalItemsClick { salesItemsReport, totalReport ->
@@ -352,39 +374,74 @@ fun ProfitReportsBody(
                                     onSupplierIdChange = viewModel::onSupplierIdChange,
                                     onUserIdChange = viewModel::onUserIdChange,
                                     onCategoryClick = {
-                                        viewModel.onCategoryClick { salesItemsReport, totalReport ->
-                                            showItemsReport(salesItemsReport, totalReport)
-                                        }
+                                        viewModel.onCategoryClick(
+                                            onSuccess = { salesItemsReport, totalReport ->
+                                                showItemsReport(salesItemsReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onSubCategoryClick = {
-                                        viewModel.onSubCategoryClick { salesItemsReport, totalReport ->
-                                            showItemsReport(salesItemsReport, totalReport)
-                                        }
+                                        viewModel.onSubCategoryClick(
+                                            onSuccess = { salesItemsReport, totalReport ->
+                                                showItemsReport(salesItemsReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onVendorClick = {
-                                        viewModel.onVendorClick { salesItemsReport, totalReport ->
-                                            showItemsReport(salesItemsReport, totalReport)
-                                        }
+                                        viewModel.onVendorClick(
+                                            onSuccess = { salesItemsReport, totalReport ->
+                                                showItemsReport(salesItemsReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onCustomerClick = {
-                                        viewModel.onCustomerClick { salesBillWiseReport, totalReport ->
-                                            showBillWiseReport(salesBillWiseReport, totalReport)
-                                        }
+                                        viewModel.onCustomerClick(
+                                            onSuccess = { salesBillWiseReport, totalReport ->
+                                                showBillWiseReport(salesBillWiseReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onAccountCategoryClick = {
-                                        viewModel.onAccountCategoryClick { salesBillWiseReport, totalReport ->
-                                            showBillWiseReport(salesBillWiseReport, totalReport)
-                                        }
+                                        viewModel.onAccountCategoryClick(
+                                            onSuccess = { salesBillWiseReport, totalReport ->
+                                                showBillWiseReport(salesBillWiseReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onSupplierClick = {
-                                        viewModel.onSupplierClick { salesBillWiseReport, totalReport ->
-                                            showBillWiseReport(salesBillWiseReport, totalReport)
-                                        }
+                                        viewModel.onSupplierClick(
+                                            onSuccess = { salesBillWiseReport, totalReport ->
+                                                showBillWiseReport(salesBillWiseReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onUserClick = {
-                                        viewModel.onUserClick { salesBillWiseReport, totalReport ->
-                                            showBillWiseReport(salesBillWiseReport, totalReport)
-                                        }
+                                        viewModel.onUserClick(
+                                            onSuccess = { salesBillWiseReport, totalReport ->
+                                                showBillWiseReport(salesBillWiseReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                 )
                                 ReportsItemnameBox(
@@ -400,21 +457,33 @@ fun ProfitReportsBody(
                                     },
                                     onEndIconClick = {
 //                                        viewModel.onItemnameChange("")
-                                        viewModel.onItemClick { profitItemsReport, totalReport ->
-                                            showItemsReport(profitItemsReport, totalReport)
-                                        }
+                                        viewModel.onItemClick(
+                                            onSuccess = { salesItemsReport, totalReport ->
+                                                showItemsReport(salesItemsReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     onBarcodeClick = {
                                         showBarcodeScanner = true
                                     },
                                     onSearchItemClick = onSearchItemClick,
                                     onItemClick = {
-                                        viewModel.onItemClick { profitItemsReport, totalReport ->
-                                            showItemsReport(profitItemsReport, totalReport)
-                                        }
+                                        viewModel.onItemClick(
+                                            onSuccess = { salesItemsReport, totalReport ->
+                                                showItemsReport(salesItemsReport, totalReport)
+                                            },
+                                            onSummary = { summaryReport, totalReport ->
+                                                showSummaryReport(summaryReport, totalReport)
+                                            }
+                                        )
                                     },
                                     sum = state.sum,
                                     onSumChange = viewModel::onSumChange,
+                                    summary = state.summary,
+                                    onSummaryChange = viewModel::onSummaryChange,
                                 )
                                 Spacer(Modifier.height(4.dp))
                             }

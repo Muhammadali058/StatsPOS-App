@@ -36,6 +36,14 @@ class PurchaseReportsRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun summaryReport(body: JsonObject): Resource<JsonObject> {
+        return safeApiCall {
+            api.summaryReport(
+                DB.addParams(body)
+            )
+        }
+    }
+
     override suspend fun briefReport(body: JsonObject): Resource<JsonObject> {
         return safeApiCall {
             api.briefReport(

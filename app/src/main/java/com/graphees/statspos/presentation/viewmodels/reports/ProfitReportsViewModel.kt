@@ -19,6 +19,7 @@ import com.graphees.statspos.utils.get
 import com.graphees.statspos.utils.getListOf
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.graphees.statspos.domain.models.reports.SummaryReport
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +62,7 @@ class ProfitReportsViewModel @Inject constructor(
         val mop: DropdownItem = HP.getNoneDropdownItem("Both"),
         val salesRetailType: DropdownItem = HP.getNoneDropdownItem("Both"),
         val sum: Boolean = false,
+        val summary: Boolean = false,
 
         val chartDuration: DropdownItem = HP.chartDurations[0],
 
@@ -68,6 +70,7 @@ class ProfitReportsViewModel @Inject constructor(
         val chartReport: List<ChartReport> = emptyList(),
         val profitBillWiseReport: List<ProfitBillWiseReport>? = null,
         val profitItemsReport: List<ProfitItemsReport>? = null,
+        val summaryReport: List<SummaryReport>? = null,
         val totalReport: TotalReport? = null,
 
         val isLoading: Boolean = false,
@@ -234,6 +237,10 @@ class ProfitReportsViewModel @Inject constructor(
         state.update { it.copy(sum = value) }
     }
 
+    fun onSummaryChange(value: Boolean) {
+        state.update { it.copy(summary = value) }
+    }
+
     fun onChartDurationChange(value: DropdownItem) {
         state.update { it.copy(chartDuration = value) }
         loadChartReport()
@@ -242,8 +249,12 @@ class ProfitReportsViewModel @Inject constructor(
     // endregion
 
     // region Button Clicks
-    fun onTotalBillsClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit) {
-        loadBillWiseReport(getParams(), onSuccess)
+    fun onTotalBillsClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
+        if(state.value.summary) {
+            loadSummaryReport(getParams(), onSummary)
+        }else{
+            loadBillWiseReport(getParams(), onSuccess)
+        }
     }
 
     fun onTotalItemsClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit) {
@@ -263,87 +274,119 @@ class ProfitReportsViewModel @Inject constructor(
         loadItemsReport(params, onSuccess)
     }
 
-    fun onItemClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit) {
+    fun onItemClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.itemId == 0L) {
             showMessage("Select item")
         } else {
             val params = getParams()
             params.addProperty("itemId", state.value.itemId)
-            loadItemsReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadItemsReport(params, onSuccess)
+            }
         }
 
     }
 
-    fun onCategoryClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit) {
+    fun onCategoryClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.categoryId == 0L) {
             showMessage("Select category")
         } else {
             val params = getParams()
             params.addProperty("categoryId", state.value.categoryId)
-            loadItemsReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadItemsReport(params, onSuccess)
+            }
         }
 
     }
 
-    fun onSubCategoryClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit) {
+    fun onSubCategoryClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.subCategoryId == 0L) {
             showMessage("Select sub-category")
         } else {
             val params = getParams()
             params.addProperty("subCategoryId", state.value.subCategoryId)
-            loadItemsReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadItemsReport(params, onSuccess)
+            }
         }
 
     }
 
-    fun onVendorClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit) {
+    fun onVendorClick(onSuccess: (List<ProfitItemsReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.vendorId == 0L) {
             showMessage("Select vendor")
         } else {
             val params = getParams()
             params.addProperty("vendorId", state.value.vendorId)
-            loadItemsReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadItemsReport(params, onSuccess)
+            }
         }
 
     }
 
-    fun onCustomerClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit) {
+    fun onCustomerClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.customerId == 0L) {
             showMessage("Select customer")
         } else {
             val params = getParams()
             params.addProperty("customerId", state.value.customerId)
-            loadBillWiseReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadBillWiseReport(params, onSuccess)
+            }
         }
     }
 
-    fun onAccountCategoryClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit) {
+    fun onAccountCategoryClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.accountCategoryId == 0L) {
             showMessage("Select customer category")
         } else {
             val params = getParams()
             params.addProperty("customerCategoryId", state.value.accountCategoryId)
-            loadBillWiseReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadBillWiseReport(params, onSuccess)
+            }
         }
     }
 
-    fun onSupplierClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit) {
+    fun onSupplierClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.supplierId == 0L) {
             showMessage("Select supplier")
         } else {
             val params = getParams()
             params.addProperty("supplierId", state.value.supplierId)
-            loadBillWiseReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadBillWiseReport(params, onSuccess)
+            }
         }
     }
 
-    fun onUserClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit) {
+    fun onUserClick(onSuccess: (List<ProfitBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
         if (state.value.userId == 0L) {
             showMessage("Select user")
         } else {
             val params = getParams()
             params.addProperty("userId", state.value.userId)
-            loadBillWiseReport(params, onSuccess)
+            if(state.value.summary) {
+                loadSummaryReport(params, onSummary)
+            }else{
+                loadBillWiseReport(params, onSuccess)
+            }
         }
     }
     // endregion
@@ -520,6 +563,44 @@ class ProfitReportsViewModel @Inject constructor(
                         }
 
                         onSuccess(profitItemsReport, totalReport)
+                    } else {
+                        showMessage("Not record found")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadSummaryReport(
+        params: JsonObject,
+        onSuccess: (List<SummaryReport>, TotalReport) -> Unit
+    ) {
+        viewModelScope.launch {
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
+
+            when (val result = api.summaryReport(params)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+
+                    val summaryReport =
+                        Gson().getListOf<SummaryReport>(result.data.get("rows").asJsonArray)
+                    if (summaryReport.isNotEmpty()) {
+                        val totalReport =
+                            Gson().get<TotalReport>(result.data.get("total").asJsonObject)
+
+                        state.update {
+                            it.copy(
+                                summaryReport = summaryReport,
+                                totalReport = totalReport,
+                            )
+                        }
+
+                        onSuccess(summaryReport, totalReport)
                     } else {
                         showMessage("Not record found")
                     }

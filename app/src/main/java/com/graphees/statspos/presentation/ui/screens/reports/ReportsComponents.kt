@@ -141,6 +141,8 @@ fun ReportsItemnameBox(
     onItemClick: () -> Unit,
     sum: Boolean,
     onSumChange: (Boolean) -> Unit,
+    summary: Boolean,
+    onSummaryChange: (Boolean) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -197,11 +199,25 @@ fun ReportsItemnameBox(
         }
 
         Spacer(Modifier.height(16.dp))
-        AppSwitch(
-            checked = sum,
-            onCheckedChange = onSumChange,
-            label = "Sum"
-        )
+        Row (
+            modifier = Modifier
+                .fillMaxWidth(),
+        ){
+            AppSwitch(
+                modifier = Modifier
+                    .weight(1f),
+                checked = sum,
+                onCheckedChange = onSumChange,
+                label = "Sum Items"
+            )
+            AppSwitch(
+                modifier = Modifier
+                    .weight(1f),
+                checked = summary,
+                onCheckedChange = onSummaryChange,
+                label = "Summary"
+            )
+        }
     }
 }
 
@@ -228,19 +244,19 @@ fun TodaySales(
                 modifier = Modifier
                     .weight(1f),
                 text = "Cash Sales",
-                value = "Rs.${HP.formatDecimal(cashSales, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(cashSales, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Credit Sales",
-                value = "Rs.${HP.formatDecimal(creditSales, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(creditSales, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Returns",
-                value = "Rs.${HP.formatDecimal(salesReturns, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(salesReturns, numberOfDecimals = 0, addComma = true)}",
             )
         }
         Row(
@@ -251,7 +267,7 @@ fun TodaySales(
                 modifier = Modifier
                     .weight(1f),
                 text = "Total Sales",
-                value = "Rs.${HP.formatDecimal(totalSales, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(totalSales, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
@@ -286,19 +302,19 @@ fun TodayPurchase(
                 modifier = Modifier
                     .weight(1f),
                 text = "Cash Purchase",
-                value = "Rs.${HP.formatDecimal(cashPurchase, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(cashPurchase, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Credit Purchase",
-                value = "Rs.${HP.formatDecimal(creditPurchase, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(creditPurchase, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Returns",
-                value = "Rs.${HP.formatDecimal(purchaseReturns, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(purchaseReturns, numberOfDecimals = 0, addComma = true)}",
             )
         }
         Row(
@@ -309,7 +325,7 @@ fun TodayPurchase(
                 modifier = Modifier
                     .weight(1f),
                 text = "Total Purchase",
-                value = "Rs.${HP.formatDecimal(totalPurchase, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(totalPurchase, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
@@ -343,13 +359,13 @@ fun TodayProfit(
                 modifier = Modifier
                     .weight(1f),
                 text = "Gross Profit",
-                value = "Rs.${HP.formatDecimal(grossProfit, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(grossProfit, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Expenses",
-                value = "Rs.${HP.formatDecimal(expenses, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(expenses, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
@@ -366,7 +382,7 @@ fun TodayProfit(
                 modifier = Modifier
                     .weight(1f),
                 text = if(netProfit >=0 ) "Net Profit" else "Net Loss",
-                value = "Rs.${HP.formatDecimal(netProfit, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(netProfit, numberOfDecimals = 0, addComma = true)}",
             )
         }
     }
@@ -393,13 +409,13 @@ fun TodayStock(
                 modifier = Modifier
                     .weight(1f),
                 text = "Stock at Retail",
-                value = "Rs.${HP.formatDecimal(stockAtRetail, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(stockAtRetail, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Stock at Wholesale",
-                value = "Rs.${HP.formatDecimal(stockAtWholesale, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(stockAtWholesale, numberOfDecimals = 0, addComma = true)}",
             )
         }
         Row(
@@ -410,7 +426,7 @@ fun TodayStock(
                 modifier = Modifier
                     .weight(1f),
                 text = "Stock at Cost",
-                value = "Rs.${HP.formatDecimal(stockAtCost, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(stockAtCost, numberOfDecimals = 0, addComma = true)}",
             )
         }
     }
@@ -438,13 +454,13 @@ fun TodayAccounts(
                 modifier = Modifier
                     .weight(1f),
                 text = "Receipts",
-                value = "Rs.${HP.formatDecimal(receipts, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(receipts, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Payments",
-                value = "Rs.${HP.formatDecimal(payments, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(payments, numberOfDecimals = 0, addComma = true)}",
             )
         }
         Row(
@@ -455,13 +471,13 @@ fun TodayAccounts(
                 modifier = Modifier
                     .weight(1f),
                 text = "Receivables",
-                value = "Rs.${HP.formatDecimal(debtors, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(debtors, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Payables",
-                value = "Rs.${HP.formatDecimal(creditors, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(creditors, numberOfDecimals = 0, addComma = true)}",
             )
         }
     }
@@ -489,13 +505,13 @@ fun TodayCashAccount(
                 modifier = Modifier
                     .weight(1f),
                 text = "Cash In",
-                value = "Rs.${HP.formatDecimal(cashIn, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(cashIn, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Cash Out",
-                value = "Rs.${HP.formatDecimal(cashOut, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(cashOut, numberOfDecimals = 0, addComma = true)}",
             )
         }
         Row(
@@ -506,13 +522,13 @@ fun TodayCashAccount(
                 modifier = Modifier
                     .weight(1f),
                 text = "Opening Balance",
-                value = "Rs.${HP.formatDecimal(openingBalance, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(openingBalance, numberOfDecimals = 0, addComma = true)}",
             )
             TodayBox(
                 modifier = Modifier
                     .weight(1f),
                 text = "Closing Balance",
-                value = "Rs.${HP.formatDecimal(closingBalance, numberOfDecimals = 0)}",
+                value = "Rs.${HP.formatDecimal(closingBalance, numberOfDecimals = 0, addComma = true)}",
             )
         }
     }

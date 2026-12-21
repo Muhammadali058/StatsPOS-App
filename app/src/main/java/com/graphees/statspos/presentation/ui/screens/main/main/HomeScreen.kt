@@ -186,7 +186,7 @@ fun HomeScreen(
 
     // Navigation
     val navigationState = rememberNavigationState(
-        startRoute = BottomRoutes.Home,
+        startRoute = BottomRoutes.Reports,
         topLevelRoutes = BOTTOM_DESTINATIONS.keys,
         serializersModules = SerializersModule {
             polymorphic(NavKey::class) {
@@ -816,64 +816,6 @@ private fun HomeBody(
                 .fillMaxSize()
 //                .padding(ConstantPaddings.BODY_HORIZONTAL),
         ) {
-            Spacer(Modifier.height(8.dp))
-            HomeGrid (
-                modifier = Modifier
-                    .padding(ConstantPaddings.BODY_HORIZONTAL),
-                items = listOf(
-                    TopItem(
-                        "Accounts",
-                        TopRoutes.Accounts,
-                        R.drawable.accounts,
-                        HP.userRights.accounts == true
-                    ),
-                    TopItem(
-                        "Entries",
-                        TopRoutes.Entries,
-                        R.drawable.transactions,
-                        access = HP.userRights.entry == true
-                    ),
-                    TopItem(
-                        "Expenses",
-                        TopRoutes.Expenses,
-                        R.drawable.expenses,
-                        HP.userRights.expenses == true
-                    ),
-                    TopItem(
-                        "Cash",
-                        TopRoutes.CashAccount,
-                        R.drawable.receipt_entry,
-                        HP.userRights.accountsReport == true
-                    ),
-                    TopItem(
-                        "Users",
-                        TopRoutes.Users,
-                        R.drawable.users,
-                        HP.userRights.users == true
-                    ),
-                    TopItem(
-                        "Settings",
-                        TopRoutes.Settings,
-                        R.drawable.settings,
-                        HP.userRights.settings == true
-                    ),
-                    TopItem(
-                        "Warehouse",
-                        TopRoutes.Warehouse,
-                        R.drawable.warehouses,
-                        HP.userRights.warehouse == true
-                    ),
-                    TopItem(
-                        "App",
-                        TopRoutes.ShoppingApp,
-                        R.drawable.sales_orders,
-                        (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
-                    ),
-                ),
-                onClick = onTopRouteClick
-            )
-            Spacer(Modifier.height(8.dp))
-
             PullToRefreshLayout(
                 isRefreshing = state.isLoading,
                 onRefresh = {
@@ -886,6 +828,66 @@ private fun HomeBody(
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background),
                 ) {
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                        HomeGrid3 (
+                            modifier = Modifier
+                                .padding(ConstantPaddings.BODY_HORIZONTAL),
+                            items = listOf(
+                                TopItem(
+                                    "Accounts",
+                                    TopRoutes.Accounts,
+                                    R.drawable.accounts,
+                                    HP.userRights.accounts == true
+                                ),
+                                TopItem(
+                                    "Entries",
+                                    TopRoutes.Entries,
+                                    R.drawable.transactions,
+                                    access = HP.userRights.entry == true
+                                ),
+                                TopItem(
+                                    "Expenses",
+                                    TopRoutes.Expenses,
+                                    R.drawable.expenses,
+                                    HP.userRights.expenses == true
+                                ),
+                                TopItem(
+                                    "Cash",
+                                    TopRoutes.CashAccount,
+                                    R.drawable.receipt_entry,
+                                    HP.userRights.accountsReport == true
+                                ),
+//                    TopItem(
+//                        "Users",
+//                        TopRoutes.Users,
+//                        R.drawable.users,
+//                        HP.userRights.users == true
+//                    ),
+                                TopItem(
+                                    "Warehouse",
+                                    TopRoutes.Warehouse,
+                                    R.drawable.warehouses,
+                                    HP.userRights.warehouse == true
+                                ),
+                                TopItem(
+                                    "Settings",
+                                    TopRoutes.Settings,
+                                    R.drawable.settings,
+                                    HP.userRights.settings == true
+                                ),
+                                TopItem(
+                                    "App",
+                                    TopRoutes.ShoppingApp,
+                                    R.drawable.sales_orders,
+                                    (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
+                                ),
+                            ),
+                            onClick = onTopRouteClick
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+
                     item {
                         Reports(
                             modifier = Modifier
@@ -1000,7 +1002,7 @@ fun HomeTitle(
 }
 
 @Composable
-fun HomeGrid1(
+fun HomeGrid3(
     items: List<TopItem>,
     modifier: Modifier = Modifier,
     onClick: (TopRoutes) -> Unit
@@ -1384,7 +1386,7 @@ private fun Reports(
 
 
 @Composable
-fun HomeGrid(
+fun HomeGrid4(
     items: List<TopItem>,
     modifier: Modifier = Modifier,
     onClick: (TopRoutes) -> Unit

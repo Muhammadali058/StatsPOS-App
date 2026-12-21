@@ -18,12 +18,14 @@ import com.graphees.statspos.domain.models.main.AppSubscription
 import com.graphees.statspos.domain.models.main.Graphees
 import net.objecthunter.exp4j.ExpressionBuilder
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.abs
 
 object HP {
@@ -262,7 +264,42 @@ object HP {
     }
 
 
+
     fun formatDecimal(
+        rate: Double?,
+        numberOfDecimals: Int = 2,
+        mustDecimals: Int = 0,
+        addComma: Boolean = false
+    ): String {
+        if (rate == null) return ""
+
+        val basePattern = if (numberOfDecimals > 0) {
+            "0." + "#".repeat(numberOfDecimals)
+        } else {
+            "0"
+        }
+
+        val pattern = if (addComma) {
+            if (numberOfDecimals > 0)
+                "#,##,##$basePattern"
+            else
+                "#,##,##0"
+        } else {
+            basePattern
+        }
+
+        val symbols = DecimalFormatSymbols(Locale("en", "IN"))
+        val df = DecimalFormat(pattern, symbols).apply {
+            groupingSize = 3
+            minimumFractionDigits = mustDecimals
+            maximumFractionDigits = numberOfDecimals
+        }
+
+        return df.format(rate)
+    }
+
+
+    fun formatDecimal1(
         rate: Double?,
         numberOfDecimals: Int = 2,
         mustDecimals: Int = 0,

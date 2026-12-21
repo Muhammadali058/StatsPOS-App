@@ -10,6 +10,7 @@ interface SalesReportsRepository {
     suspend fun billWiseReport(body: JsonObject): Resource<JsonObject>
 
     suspend fun itemsReport(body: JsonObject): Resource<JsonObject>
+    suspend fun summaryReport(body: JsonObject): Resource<JsonObject>
 
     suspend fun briefReport(body: JsonObject): Resource<JsonObject>
 

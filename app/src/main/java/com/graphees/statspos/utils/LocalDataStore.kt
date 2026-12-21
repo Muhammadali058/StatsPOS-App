@@ -21,6 +21,7 @@ class LocalDataStore @Inject constructor(
 ){
     companion object {
         private val clientIdKey = intPreferencesKey("clientId")
+        private val branchIdKey = intPreferencesKey("branchId")
         private val isOnlineKey = booleanPreferencesKey("isOnline")
         private val branchesKey = stringPreferencesKey("branches")
         private val baseUrlKey = stringPreferencesKey("baseUrl")
@@ -33,6 +34,10 @@ class LocalDataStore @Inject constructor(
     // clientId
     fun getClientId(): Flow<Int>{
         return dataStore.data.map { preferences -> preferences[clientIdKey] ?: 0 }
+    }
+
+    fun getBranchId(): Flow<Int>{
+        return dataStore.data.map { preferences -> preferences[branchIdKey] ?: 0 }
     }
 
     fun getIsOnline(): Flow<Boolean> {
@@ -55,6 +60,7 @@ class LocalDataStore @Inject constructor(
     suspend fun setClient(client: Clients, branches: List<Branches>){
         dataStore.edit { settings ->
             settings[clientIdKey] = client.id!!
+            settings[branchIdKey] = branches[0].id!!
             settings[isOnlineKey] = client.isOnline!!
             settings[branchesKey] = Gson().toJson(branches)
 
@@ -67,6 +73,12 @@ class LocalDataStore @Inject constructor(
     suspend fun setClientId(clientId: Int){
         dataStore.edit { settings ->
             settings[clientIdKey] = clientId
+        }
+    }
+
+    suspend fun setBranchId(branchId: Int){
+        dataStore.edit { settings ->
+            settings[branchIdKey] = branchId
         }
     }
 

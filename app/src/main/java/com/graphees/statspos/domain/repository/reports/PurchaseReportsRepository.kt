@@ -11,6 +11,8 @@ interface PurchaseReportsRepository {
 
     suspend fun itemsReport(body: JsonObject): Resource<JsonObject>
 
+    suspend fun summaryReport(body: JsonObject): Resource<JsonObject>
+
     suspend fun briefReport(body: JsonObject): Resource<JsonObject>
 
     suspend fun chartDaily(body: JsonObject): Resource<JsonArray>

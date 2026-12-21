@@ -34,6 +34,7 @@ import com.patrykandpatrick.vico.compose.cartesian.data.columnSeries
 import com.patrykandpatrick.vico.compose.cartesian.layer.ColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.layer.rememberColumnCartesianLayer
 import com.patrykandpatrick.vico.compose.cartesian.marker.CartesianMarker
+import com.patrykandpatrick.vico.compose.cartesian.marker.ColumnCartesianLayerMarkerTarget
 import com.patrykandpatrick.vico.compose.cartesian.marker.DefaultCartesianMarker
 import com.patrykandpatrick.vico.compose.cartesian.marker.rememberDefaultCartesianMarker
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
@@ -45,6 +46,8 @@ import com.patrykandpatrick.vico.compose.common.component.TextComponent
 import com.patrykandpatrick.vico.compose.common.component.rememberLineComponent
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.component.rememberTextComponent
+import java.text.NumberFormat
+import java.util.Locale
 
 @Composable
 fun TrendChart(
@@ -143,6 +146,12 @@ private fun DailySalesChart(data: List<ChartReport>) {
                 }
             }
         }
+
+        val formatter = NumberFormat.getNumberInstance(Locale("en", "IN")).apply {
+            maximumFractionDigits = 0
+            minimumFractionDigits = 0
+        }
+
         CartesianChartHost(
             chart = rememberCartesianChart(
                 rememberColumnCartesianLayer(
@@ -177,11 +186,29 @@ private fun DailySalesChart(data: List<ChartReport>) {
                     )
                 ),
                 marker = rememberMarker(
-                    valueFormatter = DefaultCartesianMarker.ValueFormatter.default(
-                        prefix = "Rs."
-                    ),
+                    valueFormatter = { _, targets ->
+                        val target = targets.first() as ColumnCartesianLayerMarkerTarget
+                        val value = target.columns.first().entry.y
+
+                        "Rs.${formatter.format(value)}"
+                    },
                     showIndicator = true
                 ),
+//                marker = rememberMarker(
+//                    valueFormatter = { _, targets ->
+//                        val target = targets.first() as ColumnCartesianLayerMarkerTarget
+//                        val value = target.columns.first().entry.y
+//
+//                        "Rs.${String.format("%,.0f", value)}"
+//                    },
+//                    showIndicator = true
+//                ),
+//                marker = rememberMarker(
+//                    valueFormatter = DefaultCartesianMarker.ValueFormatter.default(
+//                        prefix = "Rs."
+//                    ),
+//                    showIndicator = true
+//                ),
             ),
             modelProducer = modelProducer,
             modifier = Modifier

@@ -16,6 +16,9 @@ interface ProfitReportsApi {
     @POST("profitReports/itemsReport")
     suspend fun itemsReport(@Body body: JsonObject): Response<JsonObject>
 
+    @POST("profitReports/summaryReport")
+    suspend fun summaryReport(@Body body: JsonObject): Response<JsonObject>
+
     @POST("profitReports/briefReport")
     suspend fun briefReport(@Body body: JsonObject): Response<JsonObject>
 

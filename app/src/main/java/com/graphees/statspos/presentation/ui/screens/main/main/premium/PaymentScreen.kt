@@ -161,23 +161,23 @@ fun PaymentScreen(
                 )
             }
 
-            item {
-                PaymentAccountCard(
-                    title = "Meezan Bank",
-                    accountName = "Muhammad Ali",
-                    accountNumber = "02260109233772",
-                    onCopy = {
-                        clipboardManager.setText(
-                            AnnotatedString("02260109233772")
-                        )
-                        Toast.makeText(
-                            context,
-                            "Bank account copied",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                )
-            }
+//            item {
+//                PaymentAccountCard(
+//                    title = "Meezan Bank",
+//                    accountName = "Muhammad Ali",
+//                    accountNumber = "02260109233772",
+//                    onCopy = {
+//                        clipboardManager.setText(
+//                            AnnotatedString("02260109233772")
+//                        )
+//                        Toast.makeText(
+//                            context,
+//                            "Bank account copied",
+//                            Toast.LENGTH_SHORT
+//                        ).show()
+//                    }
+//                )
+//            }
 
             item {
 

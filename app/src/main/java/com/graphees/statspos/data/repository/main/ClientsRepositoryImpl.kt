@@ -10,6 +10,7 @@ import com.graphees.statspos.domain.models.accounts.Accounts
 import com.graphees.statspos.domain.models.main.AppSubscription
 import com.graphees.statspos.domain.models.main.Clients
 import com.graphees.statspos.utils.DB
+import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class ClientsRepositoryImpl @Inject constructor(
@@ -92,7 +93,6 @@ class ClientsRepositoryImpl @Inject constructor(
 
     override suspend fun paymentRequest(body: JsonObject): Resource<JsonObject> {
         body.addProperty("id", HP.appSubscription.id!!)
-        body.addProperty("clientId", HP.clientId)
         body.addProperty("paymentRequest", true)
 
         return safeApiCall {

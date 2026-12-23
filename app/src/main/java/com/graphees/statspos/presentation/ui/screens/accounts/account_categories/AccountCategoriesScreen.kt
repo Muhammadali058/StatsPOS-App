@@ -55,6 +55,7 @@ import com.graphees.statspos.presentation.ui.components.ListLabel
 import com.graphees.statspos.presentation.ui.components.ListMainLabel
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -182,14 +183,6 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-//        floatingActionButton = {
-//            AppFloatingActionButton(
-//                modifier = Modifier
-//                    .navigationBarsPadding()
-//            ) {
-//                onAddButtonClick(0L, false)
-//            }
-//        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
@@ -214,7 +207,7 @@ private fun Home(
                         .weight(1f)
                         .background(MaterialTheme.colorScheme.background)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = viewModel::onSearchChange,
                         onSearchClick = {

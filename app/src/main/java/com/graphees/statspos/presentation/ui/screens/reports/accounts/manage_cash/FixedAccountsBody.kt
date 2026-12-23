@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.accounts.AccountCategories
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -61,11 +62,12 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun FixedAccountsBody(
     sharedViewModel: SharedViewModel,
+    viewModel:FixedAccountsViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<FixedAccountsViewModel>()
+//    val viewModel = hiltViewModel<FixedAccountsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -133,69 +135,55 @@ fun FixedAccountsBody(
         )
     }
 
-    Scaffold(
-        snackbarHost = {
-            AppSnackbarHost(
-                snackbarHostState = snackbarHostState,
-            )
-        },
-        floatingActionButton = {
-            AppFloatingActionButton{
-                onAddButtonClick(0L, false)
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBox(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    onSearchClick = {
+                        viewModel.loadData()
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-                    SearchBox(
-                        value = state.search,
-                        onValueChange = viewModel::onSearchChange,
-                        onSearchClick = {
-                            viewModel.loadData()
-                            keyboardController?.hide()
-                        },
-                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        items = state.list,
-                        onItemClick = { bank ->
-                            onAddButtonClick(bank.id!!, true)
-                        },
-                        onDeleteClick = { bank ->
-                            selectedId = bank.id!!
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    items = state.list,
+                    onItemClick = { bank ->
+                        onAddButtonClick(bank.id!!, true)
+                    },
+                    onDeleteClick = { bank ->
+                        selectedId = bank.id!!
 
-                            if (HP.passwords.useDeleteAccount == true) {
-                                showPasswordDialog = true
-                            } else {
-                                showDeleteDialog = true
-                            }
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Accounts: ",
-                    value = state.totalAccounts.toString()
+                        if (HP.passwords.useDeleteAccount == true) {
+                            showPasswordDialog = true
+                        } else {
+                            showDeleteDialog = true
+                        }
+                    },
                 )
+            }
+
+            AppAddButton(
+                text = "Add New Account",
+            ) {
+                onAddButtonClick(0L, false)
             }
         }
     }
@@ -215,7 +203,7 @@ private fun BodyList(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
@@ -287,7 +275,7 @@ private fun ListCard(
                 ListHorizontalDivider()
                 Spacer(Modifier.height(4.dp))
 
-                Row (
+                Row(
                     modifier = Modifier
                         .fillMaxWidth(),
                 ) {

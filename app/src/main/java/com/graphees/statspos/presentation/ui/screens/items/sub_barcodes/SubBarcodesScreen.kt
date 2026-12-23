@@ -43,6 +43,7 @@ import com.graphees.statspos.presentation.ui.components.ListCard
 import com.graphees.statspos.presentation.ui.components.ListMainLabel
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -147,7 +148,7 @@ fun SubBarcodesScreen(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = viewModel::onSearchChange,
                         onSearchClick = {

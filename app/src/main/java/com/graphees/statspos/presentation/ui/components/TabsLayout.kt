@@ -84,6 +84,7 @@ fun TabLayout(
 
 @Composable
 fun SegmentedTabsLayout(
+    modifier:Modifier = Modifier,
     pagerState: PagerState,
     tabs: List<String>,
     showDivider: Boolean = true,
@@ -91,9 +92,10 @@ fun SegmentedTabsLayout(
     val scope = rememberCoroutineScope()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-        .background(MaterialTheme.colorScheme.surface)
+            .background(MaterialTheme.colorScheme.surface)
+//            .background(MaterialTheme.colorScheme.background)
     ){
         Row(
             modifier = Modifier

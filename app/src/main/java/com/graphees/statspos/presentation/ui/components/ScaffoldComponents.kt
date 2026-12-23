@@ -76,6 +76,7 @@ data class TopItem(
     val screen: TopRoutes,
     @DrawableRes val icon: Int? = null,
     val access: Boolean = true,
+    val color: Color = Color(0xFFF6F7FB),
 )
 
 data class BottomNavItem(

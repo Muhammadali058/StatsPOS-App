@@ -79,6 +79,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
 import com.graphees.statspos.domain.models.reports.MainReport
+import com.graphees.statspos.presentation.ui.components.AppButton
 import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -926,43 +927,43 @@ private fun HomeBody(
                                     "Accounts",
                                     TopRoutes.Accounts,
                                     R.drawable.accounts,
-                                    HP.userRights.accounts == true
+                                    HP.userRights.accounts == true,
+                                    color = Color(0xFF1B44C0),
                                 ),
                                 TopItem(
                                     "Entries",
                                     TopRoutes.Entries,
                                     R.drawable.transactions,
-                                    access = HP.userRights.entry == true
+                                    access = HP.userRights.entry == true,
+                                    color = Color(0xFF267A62),
                                 ),
                                 TopItem(
                                     "Expenses",
                                     TopRoutes.Expenses,
                                     R.drawable.expenses,
-                                    HP.userRights.expenses == true
+                                    HP.userRights.expenses == true,
+                                    color = Color(0xFFF07800),
                                 ),
                                 TopItem(
                                     "Cash",
                                     TopRoutes.CashAccount,
-                                    R.drawable.receipt_entry,
-                                    HP.userRights.accountsReport == true
+                                    R.drawable.cash,
+                                    HP.userRights.accountsReport == true,
+                                    color = Color(0xFF298632),
                                 ),
-//                    TopItem(
-//                        "Users",
-//                        TopRoutes.Users,
-//                        R.drawable.users,
-//                        HP.userRights.users == true
-//                    ),
                                 TopItem(
                                     "Warehouse",
                                     TopRoutes.Warehouse,
                                     R.drawable.warehouses,
-                                    HP.userRights.warehouse == true
+                                    HP.userRights.warehouse == true,
+                                    color = Color(0xFF01A0B4),
                                 ),
                                 TopItem(
                                     "Settings",
                                     TopRoutes.Settings,
                                     R.drawable.settings,
-                                    HP.userRights.settings == true
+                                    HP.userRights.settings == true,
+                                    color = Color(0xFF265AE7),
                                 ),
                                 TopItem(
                                     "App",
@@ -1039,7 +1040,6 @@ fun HomeTitle(
         Row(
             modifier = modifier
                 .fillMaxWidth(),
-//                .padding(vertical = 8.dp)
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start,
         ) {
@@ -1064,7 +1064,6 @@ fun HomeTitle(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(),
-//                verticalArrangement = Arrangement.SpaceAround,
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
@@ -1075,15 +1074,6 @@ fun HomeTitle(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),
                 )
-//                Spacer(Modifier.height(2.dp))
-//                Text(
-//                    text = subTitle,
-//                    style = TextStyle(
-//                        fontSize = 12.sp,
-//                        fontWeight = FontWeight.Normal,
-//                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-//                    ),
-//                )
             }
         }
     }
@@ -1124,38 +1114,55 @@ fun HomeGrid3(
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Spacer(Modifier.height(12.dp))
+//                    Spacer(Modifier.height(12.dp))
                     item.icon?.run {
+//                        Box(
+//                            modifier = Modifier
+//                                .clip(RoundedCornerShape(16.dp))
+//                                .background(item.color)
+//                                .padding(10.dp),
+//                            contentAlignment = Alignment.Center,
+//                        ) {
+//                            AppIcon(
+//                                icon = item.icon,
+//                                size = 24.dp,
+//                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+//                            )
+//                        }
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-//                                .background(MaterialTheme.colorScheme.primary.copy(.1f))
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                                .padding(10.dp),
+//                                .clip(RoundedCornerShape(16.dp))
+                                .clip(CircleShape)
+                                .background(item.color.copy(.1f))
+                                .padding(14.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             AppIcon(
                                 icon = item.icon,
-                                size = 24.dp,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                size = 28.dp,
+                                tint = item.color,
                             )
                         }
                     }
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text = item.text,
-                            style = TextStyle(
-                                textAlign = TextAlign.Center,
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = item.text,
+                        style = TextStyle(
+                            textAlign = TextAlign.Center,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
-                    }
+                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    Column(
+//                        modifier = Modifier
+//                            .fillMaxSize(),
+//                        verticalArrangement = Arrangement.Center,
+//                        horizontalAlignment = Alignment.CenterHorizontally,
+//                    ) {
+//
+//                    }
                 }
             }
         }

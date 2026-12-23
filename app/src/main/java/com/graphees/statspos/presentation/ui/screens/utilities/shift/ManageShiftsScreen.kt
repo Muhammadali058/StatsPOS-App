@@ -62,7 +62,6 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManageShiftsScreen(
     sharedViewModel: SharedViewModel,
@@ -130,7 +129,7 @@ fun ManageShiftsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(vertical = 8.dp)
         ) {
             Column(

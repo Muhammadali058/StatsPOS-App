@@ -51,6 +51,7 @@ import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openCall
 import com.graphees.statspos.presentation.ui.utils.openWhatsapp
@@ -152,7 +153,7 @@ fun SuppliersScreen(
                 modifier = Modifier
                     .weight(1f)
             ) {
-                SearchBox(
+                SearchBoxNew(
                     value = state.search,
                     onValueChange = viewModel::onSearchChange,
                     onSearchClick = {

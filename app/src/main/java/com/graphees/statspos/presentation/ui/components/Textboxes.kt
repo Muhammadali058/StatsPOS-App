@@ -23,17 +23,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -46,6 +45,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldColors
@@ -88,14 +88,13 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.presentation.ui.theme.text2Light
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
-import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_TEXTBOX_RADIUS
 import com.graphees.statspos.presentation.ui.utils.ConstantSize
 import com.graphees.statspos.utils.HP
 import java.time.LocalDate
 
 @Composable
-fun TextboxBasic(
+private fun TextboxHelper(
     modifier: Modifier = Modifier,
     value: String,
     onValueChange: (String) -> Unit,
@@ -416,22 +415,22 @@ fun Textbox2(
     }
 }
 
-
 @Composable
-fun Textbox3(
+fun TextboxBasic(
     modifier: Modifier = Modifier,
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String = "Search",
     textColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    backgroundColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    backgroundColor: Color = MaterialTheme.colorScheme.onPrimary,
     placeholderColor: Color = text2Light,
     leadingIcon: (@Composable (() -> Unit))? = null,
     trailingIcon: (@Composable (() -> Unit))? = null,
+    height: Dp = ConstantSize.DEFAULT_TEXTBOX_HEIGHT,
     singleLine: Boolean = true,
     enabled: Boolean = true,
     readOnly: Boolean = false,
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = CircleShape,
     textStyle: TextStyle = TextStyle(fontSize = 14.sp),
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -439,51 +438,58 @@ fun Textbox3(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
-    Box(
+    Surface(
         modifier = modifier
-            .height(46.dp)
-            .clip(shape)
-            .background(backgroundColor)
-            .padding(PaddingValues(horizontal = 12.dp, vertical = 0.dp)),
-        contentAlignment = Alignment.CenterStart
+            .fillMaxWidth()
+            .height(height),
+        shape = shape,
+        color = backgroundColor,
+        shadowElevation = 6.dp,
+        tonalElevation = 0.dp
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 12.dp),
+            contentAlignment = Alignment.CenterStart
         ) {
-            if (leadingIcon != null) {
-                leadingIcon()
-                Spacer(modifier = Modifier.width(8.dp))
-            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (leadingIcon != null) {
+                    leadingIcon()
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
 
-            Box(modifier = Modifier.weight(1f)) {
-                if (value.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        color = placeholderColor,
-                        style = textStyle
+                Box(modifier = Modifier.weight(1f)) {
+                    if (value.isEmpty()) {
+                        Text(
+                            text = placeholder,
+                            color = placeholderColor,
+                            style = textStyle
+                        )
+                    }
+
+                    BasicTextField(
+                        value = value,
+                        onValueChange = onValueChange,
+                        singleLine = singleLine,
+                        enabled = enabled,
+                        readOnly = readOnly,
+                        textStyle = textStyle.copy(color = textColor),
+                        cursorBrush = SolidColor(textColor),
+                        keyboardOptions = keyboardOptions,
+                        keyboardActions = keyboardActions,
+                        interactionSource = interactionSource,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
                     )
                 }
 
-                BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    singleLine = singleLine,
-                    enabled = enabled,
-                    readOnly = readOnly,
-                    textStyle = textStyle.copy(color = textColor),
-                    cursorBrush = SolidColor(textColor),
-                    keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions,
-                    interactionSource = interactionSource,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                )
-            }
-
-            if (trailingIcon != null && value.isNotEmpty()) {
-                Spacer(modifier = Modifier.width(8.dp))
-                trailingIcon()
+                if (trailingIcon != null) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    trailingIcon()
+                }
             }
         }
     }
@@ -586,7 +592,7 @@ fun AutoCompleteItemsTextbox(
     Box(
         modifier = modifier
     ) {
-        TextboxBasic(
+        TextboxHelper(
             modifier = Modifier
                 .fillMaxWidth()
                 .onGloballyPositioned { coordinates ->
@@ -948,7 +954,7 @@ fun SearchTextbox(
         onValueChange("")
     },
 ) {
-    TextboxBasic(
+    TextboxHelper(
         modifier = modifier
             .fillMaxWidth(),
         value = value,
@@ -987,6 +993,86 @@ fun SearchTextbox(
 }
 
 @Composable
+fun SearchTextboxNew(
+    modifier: Modifier = Modifier,
+    value: String,
+    label: String = "Search...",
+    onValueChange: (String) -> Unit,
+    onSearchClick: (String) -> Unit,
+    onEndIconClick: (String) -> Unit = {
+        onValueChange("")
+    },
+) {
+    TextboxBasic(
+        modifier = modifier
+            .fillMaxWidth(),
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = label,
+        leadingIcon = {
+            AppIcon(
+                icon = Icons.Default.Search,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        },
+        trailingIcon = if (value.isNotEmpty()) {
+            {
+                AppIconButton(
+                    icon = Icons.Default.Clear,
+                    size = 20.dp,
+                    onClick = {
+                        onEndIconClick(value)
+                    }
+                )
+            }
+        } else null,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Search
+        ),
+        keyboardActions = KeyboardActions(
+            onSearch = {
+                onSearchClick(value)
+            }
+        ),
+    )
+}
+
+@Composable
+fun SearchBoxNew(
+    modifier: Modifier = Modifier,
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSearchClick: (String) -> Unit,
+    showFilterIcon: Boolean = false,
+    onFilterClick: () -> Unit = {},
+) {
+    Row(
+        modifier = modifier
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(ConstantPaddings.BODY_HORIZONTAL)
+            .padding(vertical = 10.dp)
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SearchTextboxNew(
+            modifier = Modifier
+                .weight(1f),
+            value = value,
+            onValueChange = onValueChange,
+            onSearchClick = onSearchClick,
+        )
+        if (showFilterIcon) {
+            Spacer(Modifier.width(8.dp))
+            FilterIcon {
+                onFilterClick()
+            }
+        }
+    }
+}
+
+@Composable
 fun SearchBox(
     modifier: Modifier = Modifier,
     value: String,
@@ -998,6 +1084,7 @@ fun SearchBox(
     Row(
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface)
+//            .background(MaterialTheme.colorScheme.background)
             .padding(ConstantPaddings.BODY_HORIZONTAL)
             .padding(vertical = 8.dp)
             .fillMaxWidth(),

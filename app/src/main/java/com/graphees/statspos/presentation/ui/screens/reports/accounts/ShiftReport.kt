@@ -322,8 +322,8 @@ fun shiftReport(
     document.add(row3)
 
     // Bank Sales
-    val bottomTable = Table(UnitValue.createPercentArray(floatArrayOf(100f))).useAllAvailableWidth()
-    bottomTable.addCell(
+    val bankSales = Table(UnitValue.createPercentArray(floatArrayOf(100f))).useAllAvailableWidth()
+    bankSales.addCell(
         Cell()
             .add(
                 Paragraph()
@@ -334,7 +334,22 @@ fun shiftReport(
             .setBorder(null)
             .setTextAlignment(TextAlignment.LEFT)
     )
-    document.add(bottomTable)
+    document.add(bankSales)
+
+    // Credit Sales
+    val creditSales = Table(UnitValue.createPercentArray(floatArrayOf(100f))).useAllAvailableWidth()
+    creditSales.addCell(
+        Cell()
+            .add(
+                Paragraph()
+                    .add(Text("Credit Sales: ").setFont(boldFont))
+                    .add(Text(HP.formatDecimal(totalReport.creditSales)))
+            )
+            .setFontSize(topFontSize)
+            .setBorder(null)
+            .setTextAlignment(TextAlignment.LEFT)
+    )
+    document.add(creditSales)
 
     // endregion
 

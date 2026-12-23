@@ -8,8 +8,11 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -21,6 +24,8 @@ import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.accounts.fixed_accounts.AddUpdateFixedAccountScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.customers.CustomersViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.manage_cash.FixedAccountsViewModel
 import kotlinx.serialization.Serializable
 
 private sealed class Routes : NavKey {
@@ -80,6 +85,10 @@ private fun Home(
     onBack: () -> Unit,
     addUpdateAccountClick: (Long, Boolean) -> Unit,
 ) {
+    val fixedAccountsViewModel = hiltViewModel<FixedAccountsViewModel>()
+
+    val fixedAccountsState by fixedAccountsViewModel.state.collectAsStateWithLifecycle()
+
     val tabs = listOf("Entry", "Accounts")
     val pagerState = rememberPagerState(
         initialPage = 0,
@@ -100,6 +109,15 @@ private fun Home(
                     onBack()
                 },
                 title = "Manage Cash",
+                subTitle = when (pagerState.currentPage) {
+                    1 -> {
+                        "Total Account: ${fixedAccountsState.totalAccounts}"
+                    }
+
+                    else -> {
+                        ""
+                    }
+                },
             )
         }
     ) { innerPadding ->
@@ -128,6 +146,7 @@ private fun Home(
                     1 ->
                         FixedAccountsBody(
                             sharedViewModel = sharedViewModel,
+                            viewModel = fixedAccountsViewModel,
                             onAddButtonClick = { updateId, isUpdated ->
                                 addUpdateAccountClick(updateId, isUpdated)
                             },

@@ -53,6 +53,7 @@ import com.graphees.statspos.presentation.ui.components.ListImageView
 import com.graphees.statspos.presentation.ui.components.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.SearchTextbox
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
@@ -213,7 +214,7 @@ private fun Home(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = viewModel::onSearchChange,
                         onSearchClick = {

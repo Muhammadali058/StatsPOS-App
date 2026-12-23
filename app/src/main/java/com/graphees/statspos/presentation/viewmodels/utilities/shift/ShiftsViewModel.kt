@@ -178,7 +178,7 @@ class ShiftsViewModel @Inject constructor(
         } else if (HP.getDoubleValue(state.value.receivedAmount) == 0.0) {
             showMessage("Enter amount")
         } else {
-            postEntry(EntryType.RECEIPT, HP.getDoubleValue(state.value.receivedAmount)){
+            postEntry(EntryType.RECEIPT, HP.getDoubleValue(state.value.receivedAmount)) {
                 onSuccess()
             }
         }
@@ -190,7 +190,7 @@ class ShiftsViewModel @Inject constructor(
         } else if (HP.getDoubleValue(state.value.paidAmount) == 0.0) {
             showMessage("Enter amount")
         } else {
-            postEntry(EntryType.PAYMENT, HP.getDoubleValue(state.value.paidAmount)){
+            postEntry(EntryType.PAYMENT, HP.getDoubleValue(state.value.paidAmount)) {
                 onSuccess()
             }
         }
@@ -199,9 +199,7 @@ class ShiftsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    private fun loadShiftReport(
-        onSuccess: (List<ShiftReport>, TotalReport) -> Unit
-    ) {
+    private fun loadShiftReport(onSuccess: (List<ShiftReport>, TotalReport) -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)
                 return@launch
@@ -261,7 +259,19 @@ class ShiftsViewModel @Inject constructor(
                         )
                     }
 
-                    state.update { it.copy(userShifts = list) }
+                    state.update {
+                        it.copy(
+                            userShifts = list,
+                        )
+                    }
+
+                    if(list.isNotEmpty()){
+                        state.update {
+                            it.copy(
+                                selectedShift = list[0],
+                            )
+                        }
+                    }
 
                     val user = Gson().get<Users>(result.data.get("user").asJsonObject)
                     if (user.currentShiftId == 0L) {
@@ -313,6 +323,27 @@ class ShiftsViewModel @Inject constructor(
                             cashInHand = "",
                         )
                     }
+                }
+            }
+        }
+    }
+
+    fun openCurrentUserShift(onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
+
+            when (val result = api.openShift(HP.user.id!!)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+                    val user = Gson().get<Users>(result.data.asJsonObject)
+                    HP.user = user
+
+                    onSuccess()
                 }
             }
         }

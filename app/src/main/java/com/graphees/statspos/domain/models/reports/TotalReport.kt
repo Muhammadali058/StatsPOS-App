@@ -52,6 +52,7 @@ data class TotalReport(
     var payments: Double? = null,
     var expenses: Double? = null,
     var bankSales: Double? = null,
+    var creditSales: Double? = null,
     var cashGiven: Double? = null,
     var cashReceived: Double? = null,
     var totalCashIn: Double? = null,

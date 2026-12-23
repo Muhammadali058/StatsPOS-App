@@ -53,6 +53,7 @@ import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PrintIconButton
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.purchase.invoices.purchaseBillA4
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseVendorBottomSheet
@@ -260,7 +261,7 @@ fun PurchasePendingBillsBody(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = viewModel::onSearchChange,
                         onSearchClick = {

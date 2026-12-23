@@ -239,7 +239,7 @@ fun DeleteIconButton(
         modifier = modifier,
         icon = R.drawable.ic_delete,
         color = Color(0xFFCC0101),
-        buttonSize = 30.dp,
+        buttonSize = 28.dp,
         size = 22.dp,
         onClick = onClick
     )
@@ -263,7 +263,7 @@ fun EditIconButton(
         modifier = modifier,
         icon = R.drawable.ic_edit,
         color = blue,
-        buttonSize = 30.dp,
+        buttonSize = 28.dp,
         size = 22.dp,
         onClick = onClick
     )

@@ -255,7 +255,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD ITEM",
+                    text = "Add Item",
                 ) {
                     onAddButtonClick(0L, false)
                 }

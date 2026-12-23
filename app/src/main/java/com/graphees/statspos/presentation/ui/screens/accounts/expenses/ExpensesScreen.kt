@@ -316,7 +316,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW EXPENSE",
+                    text = "Add New Expense",
                 ) {
                     onAddButtonClick(0L, false)
                 }

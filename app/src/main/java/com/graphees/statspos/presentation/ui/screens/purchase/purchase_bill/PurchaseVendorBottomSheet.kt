@@ -142,7 +142,7 @@ fun PurchaseVendorBottomSheet(
                 AppCircularProgressIndicator()
             } else {
                 AppAddButton(
-                    text = if (isCreatingNewBill) "CREATE NEW BILL" else "SAVE",
+                    text = if (isCreatingNewBill) "Create New Bill" else "Save",
                     horizontalPadding = false,
                 ) {
                     onClick()

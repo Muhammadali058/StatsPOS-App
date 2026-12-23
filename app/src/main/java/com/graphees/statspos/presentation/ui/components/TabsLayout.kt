@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
@@ -125,7 +126,8 @@ fun SegmentedTabsLayout(
                     modifier = Modifier
                         .weight(1f)
                         .height(34.dp)
-                        .clip(RoundedCornerShape(8.dp))
+//                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(backgroundColor)
                         .clickable {
                             scope.launch {
@@ -198,7 +200,8 @@ fun SegmentedTabsLayoutScrollable(
                 Box(
                     modifier = Modifier
                         .height(34.dp)
-                        .clip(RoundedCornerShape(8.dp))
+//                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .background(backgroundColor)
                         .clickable {
                             scope.launch {

@@ -271,7 +271,7 @@ fun CustomersScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW CUSTOMER",
+                text = "Add New Customer",
             ) {
                 onAddButtonClick(0L, false)
             }

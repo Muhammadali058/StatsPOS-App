@@ -241,7 +241,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW SUB-CATEGORY",
+                    text = "Add New Sub-Category",
                 ) {
                     onAddButtonClick(0L, false)
                 }

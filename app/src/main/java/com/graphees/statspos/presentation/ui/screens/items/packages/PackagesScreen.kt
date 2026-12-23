@@ -252,7 +252,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW PACKAGE",
+                    text = "Add New Package",
                 ) {
                     onAddButtonClick(0L, false)
                 }

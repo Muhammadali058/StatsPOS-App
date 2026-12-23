@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.graphees.statspos.R
 import com.graphees.statspos.presentation.ui.theme.blue
+import com.graphees.statspos.presentation.ui.theme.green
 import com.graphees.statspos.presentation.ui.theme.greenWhatsapp
+import com.graphees.statspos.presentation.ui.theme.red
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.ConstantSize
 
@@ -233,15 +235,23 @@ fun DeleteIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    AppIconButton(
+    ListColorIcon(
         modifier = modifier,
-        icon = Icons.Default.Delete,
-//        icon = R.drawable.delete,
-        onClick = onClick,
-        buttonSize = 26.dp,
-//        size = 18.dp,
+        icon = R.drawable.ic_delete,
+        color = Color(0xFFCC0101),
+        buttonSize = 30.dp,
         size = 22.dp,
+        onClick = onClick
     )
+//    AppIconButton(
+//        modifier = modifier,
+//        icon = Icons.Default.Delete,
+////        icon = R.drawable.delete,
+//        onClick = onClick,
+//        buttonSize = 26.dp,
+////        size = 18.dp,
+//        size = 22.dp,
+//    )
 }
 
 @Composable
@@ -249,15 +259,23 @@ fun EditIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    AppIconButton(
+    ListColorIcon(
         modifier = modifier,
-        icon = Icons.Default.Edit,
-//        icon = R.drawable.edit,
-        onClick = onClick,
-        buttonSize = 26.dp,
-//        size = 18.dp,
-        size = 20.dp,
+        icon = R.drawable.ic_edit,
+        color = blue,
+        buttonSize = 30.dp,
+        size = 22.dp,
+        onClick = onClick
     )
+//    AppIconButton(
+//        modifier = modifier,
+//        icon = Icons.Default.Edit,
+////        icon = R.drawable.edit,
+//        onClick = onClick,
+//        buttonSize = 26.dp,
+////        size = 18.dp,
+//        size = 20.dp,
+//    )
 }
 
 @Composable
@@ -279,12 +297,20 @@ fun PrintIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    AppIconButton(
-        icon = Icons.Default.Print,
-        onClick = onClick,
+    ListColorIcon(
         modifier = modifier,
-        size = 22.dp
+        icon = R.drawable.ic_print,
+        color = green,
+        buttonSize = 30.dp,
+        size = 22.dp,
+        onClick = onClick
     )
+//    AppIconButton(
+//        icon = Icons.Default.Print,
+//        onClick = onClick,
+//        modifier = modifier,
+//        size = 22.dp
+//    )
 }
 
 @Composable

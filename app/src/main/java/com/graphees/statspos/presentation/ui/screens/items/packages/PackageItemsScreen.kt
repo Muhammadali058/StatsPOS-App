@@ -202,14 +202,6 @@ private fun Home(
     }
 
     Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
@@ -262,7 +254,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD ITEM",
+                    text = "Add Item",
                 ) {
                     onAddButtonClick(0L, false)
                 }

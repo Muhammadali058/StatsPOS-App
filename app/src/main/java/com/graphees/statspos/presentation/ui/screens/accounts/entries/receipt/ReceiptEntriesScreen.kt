@@ -243,7 +243,7 @@ fun ReceiptEntriesScreen(
             }
 
             AppAddButton(
-                text = "NEW ENTRY",
+                text = "New Entry",
             ) {
                 onEntryButtonClick()
             }

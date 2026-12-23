@@ -3,10 +3,13 @@ package com.graphees.statspos.presentation.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.graphees.statspos.R
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 
 @Composable
@@ -75,10 +79,6 @@ fun AppSaveButton(
             .height(52.dp),
         shape = RoundedCornerShape(8.dp),
     ) {
-//        Text(
-//            text = text,
-//            style = MaterialTheme.typography.bodyLarge,
-//        )
         Text(
             modifier = Modifier,
             text = text,
@@ -92,14 +92,14 @@ fun AppSaveButton(
 fun AppAddButton(
     modifier: Modifier = Modifier,
     text: String = "Add",
-    horizontalPadding:Boolean = true,
+    horizontalPadding: Boolean = true,
     onClick: () -> Unit
 ) {
-    Column (
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding( if(horizontalPadding)ConstantPaddings.BODY_HORIZONTAL else PaddingValues(0.dp))
+            .padding(if (horizontalPadding) ConstantPaddings.BODY_HORIZONTAL else PaddingValues(0.dp))
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -108,32 +108,29 @@ fun AppAddButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-//            shape = RoundedCornerShape(50.dp),
-            shape = RoundedCornerShape(8.dp),
+//            shape = RoundedCornerShape(8.dp),
+            shape = CircleShape,
         ) {
-            Text(
-                modifier = Modifier,
-                text = text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                AppIcon(
+                    icon = R.drawable.add,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    size = 22.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    modifier = Modifier,
+                    text = text,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
-//    Button(
-//        onClick = onClick,
-//        modifier = modifier
-//            .fillMaxWidth()
-//            .height(52.dp),
-//        shape = RoundedCornerShape(50.dp),
-//    ) {
-//        Text(
-//            modifier = Modifier
-////                .padding(horizontal = 12.dp)
-//            ,
-//            text = text,
-//            style = MaterialTheme.typography.bodyLarge,
-//        )
-//    }
 }
 
 @Composable
@@ -177,7 +174,7 @@ fun AppFloatingActionButton(
 
 @Composable
 fun ReportButton(
-    text:String = "Show",
+    text: String = "Show",
     modifier: Modifier = Modifier,
 //    shape: Shape = RectangleShape,
     shape: Shape = RoundedCornerShape(4.dp),
@@ -198,7 +195,7 @@ fun ReportButton(
 @Composable
 fun PrimaryButton(
     modifier: Modifier = Modifier,
-    text:String,
+    text: String,
     onClick: () -> Unit,
 ) {
     Button(
@@ -223,10 +220,10 @@ fun PrimaryButton(
 @Composable
 fun SecondaryButton(
     modifier: Modifier = Modifier,
-    text:String,
+    text: String,
     onClick: () -> Unit,
 ) {
-    OutlinedButton (
+    OutlinedButton(
         modifier = modifier
             .height(35.dp)
             .defaultMinSize(minHeight = 0.dp, minWidth = 70.dp),

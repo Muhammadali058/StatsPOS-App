@@ -2,6 +2,7 @@ package com.graphees.statspos.presentation.viewmodels.items.categories
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.items.SubCategories
 import com.graphees.statspos.domain.repository.items.CategoriesRepository
@@ -12,7 +13,6 @@ import com.graphees.statspos.utils.SnackbarType
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.get
 import com.graphees.statspos.utils.getListOf
-import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -148,7 +148,13 @@ class AddUpdateSubCategoryViewModel @Inject constructor(
                 is Resource.Error -> showError(result.error)
                 is Resource.Information -> showMessage(result.message)
                 is Resource.Success -> {
-                    HP.subCategories = Gson().getListOf<DropdownItem>(result.data.get("subCategories").asJsonArray)
+                    HP.subCategories = result.data.get("subCategories").asJsonArray.map { obj ->
+                        DropdownItem(
+                            id = obj.asJsonObject.get("id").asLong,
+                            name = obj.asJsonObject.get("name").asString,
+                            mainId = obj.asJsonObject.get("categoryId").asLong,
+                        )
+                    }
 //                    clearTextboxes()
                     onSuccess()
                 }

@@ -347,12 +347,8 @@ fun ItemsScreen(
                         )
                     }
 
-//                    BottomHeading(
-//                        text = "Total Items: ",
-//                        value = state.totalItems.toString()
-//                    )
                     AppAddButton(
-                        text = "ADD NEW ITEM",
+                        text = "Add New Item",
                     ) {
                         onAddButtonClick(0L, false)
                     }

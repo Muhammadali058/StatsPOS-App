@@ -264,15 +264,6 @@ fun SalesPendingBillsBody(
                 snackbarHostState = snackbarHostState,
             )
         },
-//        floatingActionButton = {
-//            AppFloatingActionButton {
-//                if(HP.appSettings.fastSales == true){
-//                    createNewBill()
-//                }else{
-//                    showBottomSheet = true
-//                }
-//            }
-//        },
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding))
 
@@ -348,12 +339,8 @@ fun SalesPendingBillsBody(
                     )
                 }
 
-//                BottomHeading(
-//                    text = "Total Bills: ",
-//                    value = state.totalBills.toString()
-//                )
                 AppAddButton(
-                    text = "CREATE NEW BILL",
+                    text = "Create New Bill",
                 ) {
                     if(HP.appSettings.fastSales == true){
                         createNewBill()

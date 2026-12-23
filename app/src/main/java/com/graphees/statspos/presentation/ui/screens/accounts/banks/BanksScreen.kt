@@ -179,7 +179,7 @@ fun BanksScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW BANK",
+                text = "Add New Bank",
             ) {
                 onAddButtonClick(0L, false)
             }

@@ -44,8 +44,9 @@ fun ExpandableSection(
     padding: PaddingValues = ConstantPaddings.BODY_HORIZONTAL,
     content: @Composable () -> Unit
 ) {
-    var expanded by remember { mutableStateOf(initiallyExpanded) }
-
+    var expanded by rememberSaveable {
+        mutableStateOf(initiallyExpanded)
+    }
     Column(
         modifier = modifier
             .fillMaxWidth()

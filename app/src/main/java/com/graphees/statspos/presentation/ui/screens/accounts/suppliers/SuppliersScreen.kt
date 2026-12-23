@@ -193,7 +193,7 @@ fun SuppliersScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW SUPPLIER",
+                text = "Add New Supplier",
             ) {
                 onAddButtonClick(0L, false)
             }

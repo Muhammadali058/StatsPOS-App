@@ -181,7 +181,7 @@ fun LinkedItemsScreen(
                 }
 
                 AppAddButton(
-                    text = "ADD ITEM",
+                    text = "Add Item",
                 ) {
                     onAddButtonClick(0L, false, itemId, crtnSize)
                 }

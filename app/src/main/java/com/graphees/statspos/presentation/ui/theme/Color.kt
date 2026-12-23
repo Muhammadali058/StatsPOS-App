@@ -16,7 +16,7 @@ val textLight = Color.Black
 val text2Light = Color(0xFF81898C)
 val blue = Color(0xFF0554F2)
 val greenWhatsapp = Color(0xFF22C063)
-val red = Color(0xFF991B1B)
+val red = Color(0xFFC21717)
 val green = Color(0xFF1B7129)
 
 

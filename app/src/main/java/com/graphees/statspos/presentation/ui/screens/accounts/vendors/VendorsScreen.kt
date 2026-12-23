@@ -247,7 +247,7 @@ fun VendorsScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW VENDOR",
+                text = "Add New Vendor",
             ) {
                 onAddButtonClick(0L, false)
             }

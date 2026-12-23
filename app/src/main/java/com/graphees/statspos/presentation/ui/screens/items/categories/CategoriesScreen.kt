@@ -258,7 +258,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW CATEGORY",
+                    text = "Add New Category",
                 ) {
                     onAddButtonClick(0L, false)
                 }

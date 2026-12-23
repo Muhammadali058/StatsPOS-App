@@ -164,7 +164,7 @@ fun WarehousesScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW WAREHOUSE",
+                text = "Add New Warehouse",
             ) {
                 onAddButtonClick(0L, false)
             }

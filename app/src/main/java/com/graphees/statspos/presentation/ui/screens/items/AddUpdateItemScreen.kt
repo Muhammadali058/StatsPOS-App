@@ -1,6 +1,5 @@
 package com.graphees.statspos.presentation.ui.screens.items
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
@@ -53,9 +51,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
+import com.graphees.statspos.presentation.ui.components.AddIcon
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppIconButton
+import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.AppSwitch
 import com.graphees.statspos.presentation.ui.components.AppText
@@ -70,13 +70,15 @@ import com.graphees.statspos.presentation.ui.components.ExpandableSection
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.SmallButton
 import com.graphees.statspos.presentation.ui.components.SubDropdown
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.components.UploadImageView
+import com.graphees.statspos.presentation.ui.screens.accounts.vendors.AddUpdateVendorScreen
+import com.graphees.statspos.presentation.ui.screens.items.categories.AddUpdateCategoryScreen
+import com.graphees.statspos.presentation.ui.screens.items.categories.AddUpdateSubCategoryScreen
 import com.graphees.statspos.presentation.ui.screens.items.linked_items.AddUpdateLinkedItemScreen
 import com.graphees.statspos.presentation.ui.screens.items.linked_items.LinkedItemsScreen
 import com.graphees.statspos.presentation.ui.screens.items.sub_barcodes.AddUpdateSubBarcodeScreen
@@ -117,6 +119,15 @@ private sealed class Routes : NavKey {
     @Serializable
     data class AddUpdateSubBarcode(val updateId: Long, val isUpdate: Boolean, val itemId: Long) :
         Routes()
+
+    @Serializable
+    data object AddCategory : Routes()
+
+    @Serializable
+    data class AddSubCategory(val categoryId: Long) : Routes()
+
+    @Serializable
+    data object AddVendor : Routes()
 
     @Serializable
     data object SearchItem : Routes()
@@ -163,6 +174,15 @@ fun AddUpdateItemScreen(
                     },
                     onSubBarcodesClick = {
                         navigate(Routes.SubBarcodes(itemId = updateId))
+                    },
+                    onAddCategoryClick = {
+                        navigate(Routes.AddCategory)
+                    },
+                    onAddSubCategoryClick = { categoryId ->
+                        navigate(Routes.AddSubCategory(categoryId))
+                    },
+                    onAddVendorClick = {
+                        navigate(Routes.AddVendor)
                     },
                     onUpgradeClick = {
                         navigate(Routes.Payment)
@@ -223,6 +243,43 @@ fun AddUpdateItemScreen(
                     }
                 )
             }
+            entry<Routes.AddCategory> { key ->
+                AddUpdateCategoryScreen (
+                    sharedViewModel = sharedViewModel,
+                    updateId = 0L,
+                    isUpdate = false,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.AddSubCategory> { key ->
+                AddUpdateSubCategoryScreen (
+                    sharedViewModel = sharedViewModel,
+                    updateId = 0L,
+                    isUpdate = false,
+                    categoryId = key.categoryId,
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
+            entry<Routes.AddVendor> { key ->
+                AddUpdateVendorScreen (
+                    sharedViewModel = sharedViewModel,
+                    updateId = 0L,
+                    isUpdate = false,
+                    onUpgradeClick = {
+                        navigate(Routes.Payment)
+                    },
+                    onHelpClick = {
+                        navigate(Routes.Help)
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    }
+                )
+            }
             entry<Routes.SearchItem> { key ->
                 SearchItemsScreen(
                     sharedViewModel = sharedViewModel,
@@ -257,6 +314,9 @@ private fun Home(
     onBack: () -> Unit,
     onLinkedItemsClick: (Int) -> Unit,
     onSubBarcodesClick: () -> Unit,
+    onAddCategoryClick: () -> Unit,
+    onAddSubCategoryClick: (Long) -> Unit,
+    onAddVendorClick: () -> Unit,
     onUpgradeClick: () -> Unit,
     onHelpClick: () -> Unit,
 ) {
@@ -312,7 +372,7 @@ private fun Home(
             onDismiss = {
                 showErrorDialog = false
 
-                if(state.error!!.contains("upgrade to premium", ignoreCase = true))
+                if (state.error!!.contains("upgrade to premium", ignoreCase = true))
                     showUpgradeToPremiumSheet = true
             },
         )
@@ -514,13 +574,13 @@ private fun Home(
                             }
                         },
                         onGenerateUrduname = {
-                            viewModel.getUrduname{ urduname ->
+                            viewModel.getUrduname { urduname ->
                                 viewModel.onUrdunameChange(urduname)
                             }
                         },
                     )
                     Spacer(Modifier.height(12.dp))
-                    RefCodeAndMP (
+                    RefCodeAndMP(
                         refCode = state.refCode,
                         marketPrice = state.marketPrice,
                         onRefCodeChange = viewModel::onRefCodeChange,
@@ -538,6 +598,15 @@ private fun Home(
                         onCategoryIdChange = viewModel::onCategoryIdChange,
                         onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
                         onVendorIdChange = viewModel::onVendorIdChange,
+                        onAddCategoryClick = onAddCategoryClick,
+                        onAddSubCategoryClick = {
+                            if (state.categoryId == 0L) {
+                                viewModel.onEvent(UiEvent.ShowSnackbar("Please select category"))
+                            } else {
+                                onAddSubCategoryClick(state.categoryId)
+                            }
+                        },
+                        onAddVendorClick = onAddVendorClick,
                     )
                     Spacer(Modifier.height(12.dp))
                     Stock(
@@ -582,7 +651,6 @@ private fun Home(
                     )
                     Spacer(Modifier.height(12.dp))
                     Others(
-                        marketPrice = state.marketPrice,
                         changeable = state.changeable,
                         repeatable = state.repeatable,
                         lockPcs = state.lockPcs,
@@ -591,7 +659,6 @@ private fun Home(
                         searchable = state.searchable,
                         saleUnderStock = state.saleUnderStock,
 
-                        onMarketPriceChange = viewModel::onMarketPriceChange,
                         onChangeableChange = viewModel::onChangeableChange,
                         onRepeatableChange = viewModel::onRepeatableChange,
                         onLockPcsChange = viewModel::onLockPcsChange,
@@ -681,7 +748,7 @@ private fun Basic(
         )
     }
 
-    Column (
+    Column(
         modifier = Modifier
             .padding(ConstantPaddings.BODY_HORIZONTAL)
     ) {
@@ -785,8 +852,7 @@ private fun Basic(
                         )
                     }
                 )
-            }
-            else{
+            } else {
                 if (HP.settings.businessType == 3 || HP.settings.businessType == 1) {
                     CalculatorTB(
                         value = retail,
@@ -879,7 +945,7 @@ private fun RefCodeAndMP(
     onRefCodeChange: (String) -> Unit,
     onMarketPriceChange: (String) -> Unit,
 ) {
-    ExpandableSection (
+    ExpandableSection(
         title = "Ref. & MP",
         icon = R.drawable.others,
         initiallyExpanded = false,
@@ -916,58 +982,106 @@ private fun CategoryAndVendor(
     onCategoryIdChange: (Long) -> Unit,
     onSubCategoryIdChange: (Long) -> Unit,
     onVendorIdChange: (Long) -> Unit,
+    onAddCategoryClick: () -> Unit,
+    onAddSubCategoryClick: () -> Unit,
+    onAddVendorClick: () -> Unit,
 ) {
     ExpandableSection(
         title = "Category & Vendor",
         icon = R.drawable.categories1,
         initiallyExpanded = false,
     ) {
-        Dropdown(
-            value = categoryName,
-            onValueChange = onCategoryNameChange,
-            items = HP.categories,
-            onItemSelected = { dropdownItem ->
-                onCategoryIdChange(dropdownItem.id)
-            },
-            label = {
-                Text(text = "Category")
-            },
-            placeholder = {
-                PlaceHolder(text = "Category")
-            },
-            outlined = true,
-        )
-        SubDropdown(
-            value = subCategoryName,
-            onValueChange = onSubCategoryNameChange,
-            items = HP.subCategories,
-            mainId = categoryId,
-            onItemSelected = { dropdownItem ->
-                onSubCategoryIdChange(dropdownItem.id)
-            },
-            label = {
-                Text(text = "Sub-Category")
-            },
-            placeholder = {
-                PlaceHolder(text = "Sub-Category")
-            },
-            outlined = true,
-        )
-        Dropdown(
-            value = vendorName,
-            onValueChange = onVendorNameChange,
-            items = HP.vendors,
-            onItemSelected = { dropdownItem ->
-                onVendorIdChange(dropdownItem.id)
-            },
-            label = {
-                Text(text = "Vendor")
-            },
-            placeholder = {
-                PlaceHolder(text = "Vendor")
-            },
-            outlined = true,
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f),
+            ) {
+                Dropdown(
+                    value = categoryName,
+                    onValueChange = onCategoryNameChange,
+                    items = HP.categories,
+                    onItemSelected = { dropdownItem ->
+                        onCategoryIdChange(dropdownItem.id)
+                    },
+                    label = {
+                        Text(text = "Category")
+                    },
+                    placeholder = {
+                        PlaceHolder(text = "Category")
+                    },
+                    outlined = true,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            AddIcon {
+                onAddCategoryClick()
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f),
+            ) {
+                SubDropdown(
+                    value = subCategoryName,
+                    onValueChange = onSubCategoryNameChange,
+                    items = HP.subCategories,
+                    mainId = categoryId,
+                    onItemSelected = { dropdownItem ->
+                        onSubCategoryIdChange(dropdownItem.id)
+                    },
+                    label = {
+                        Text(text = "Sub-Category")
+                    },
+                    placeholder = {
+                        PlaceHolder(text = "Sub-Category")
+                    },
+                    outlined = true,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            AddIcon {
+                onAddSubCategoryClick()
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f),
+            ) {
+                Dropdown(
+                    value = vendorName,
+                    onValueChange = onVendorNameChange,
+                    items = HP.vendors,
+                    onItemSelected = { dropdownItem ->
+                        onVendorIdChange(dropdownItem.id)
+                    },
+                    label = {
+                        Text(text = "Vendor")
+                    },
+                    placeholder = {
+                        PlaceHolder(text = "Vendor")
+                    },
+                    outlined = true,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            AddIcon {
+                onAddVendorClick()
+            }
+        }
     }
 }
 
@@ -1216,7 +1330,7 @@ private fun DiscountExpiry(
                 onDateChange = onExpiryChange,
                 label = "Expiry"
             )
-            if(expirable) {
+            if (expirable) {
                 TextboxOutlined(
                     value = expiryWarningDays,
                     onValueChange = onExpiryWarningDaysChange,
@@ -1262,7 +1376,6 @@ private fun DiscountExpiry(
 
 @Composable
 private fun Others(
-    marketPrice: String,
     changeable: Boolean,
     repeatable: Boolean,
     lockPcs: Boolean,
@@ -1271,7 +1384,6 @@ private fun Others(
     searchable: Boolean,
     saleUnderStock: Boolean,
 
-    onMarketPriceChange: (String) -> Unit,
     onChangeableChange: (Boolean) -> Unit,
     onRepeatableChange: (Boolean) -> Unit,
     onLockPcsChange: (Boolean) -> Unit,
@@ -1280,20 +1392,11 @@ private fun Others(
     onSearchAbleChange: (Boolean) -> Unit,
     onSaleUnderStockChange: (Boolean) -> Unit,
 ) {
-    ExpandableSection (
+    ExpandableSection(
         title = "Lock & Others",
         icon = R.drawable.others,
         initiallyExpanded = false,
     ) {
-        CalculatorTB(
-            value = marketPrice,
-            onValueChange = onMarketPriceChange,
-            modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text("Market Price")
-            }
-        )
-        Spacer(Modifier.height(8.dp))
         Row {
             AppSwitch(
                 modifier = Modifier.weight(1f),
@@ -1358,7 +1461,7 @@ private fun ImageExpandable(
     onImageUrlChange: (MultipartBody.Part) -> Unit,
     onClear: (String) -> Unit,
 ) {
-    ExpandableSection (
+    ExpandableSection(
         title = "Image",
         icon = R.drawable.image,
     ) {

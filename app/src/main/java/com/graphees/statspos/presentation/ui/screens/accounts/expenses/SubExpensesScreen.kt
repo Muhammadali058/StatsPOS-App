@@ -291,7 +291,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW SUB-EXPENSE",
+                    text = "Add New Sub-Expense",
                 ) {
                     onAddButtonClick(0L, false)
                 }

@@ -193,7 +193,7 @@ fun ExpenseEntriesScreen(
             }
 
             AppAddButton(
-                text = "NEW ENTRY",
+                text = "New Entry",
             ) {
                 onEntryButtonClick()
             }

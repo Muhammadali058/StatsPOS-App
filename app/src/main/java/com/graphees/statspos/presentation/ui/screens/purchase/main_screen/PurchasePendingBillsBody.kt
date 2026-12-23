@@ -301,7 +301,7 @@ fun PurchasePendingBillsBody(
 //                    value = state.totalBills.toString()
 //                )
                 AppAddButton(
-                    text = "CREATE NEW BILL",
+                    text = "Create New Bill",
                 ) {
                     showBottomSheet = true
                 }

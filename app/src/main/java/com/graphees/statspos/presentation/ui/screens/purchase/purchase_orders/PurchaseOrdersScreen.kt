@@ -287,7 +287,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW ORDER",
+                    text = "Add New Order",
                 ) {
                     onAddButtonClick(0L, false)
                 }

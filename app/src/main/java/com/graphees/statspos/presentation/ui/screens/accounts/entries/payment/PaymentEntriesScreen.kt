@@ -236,7 +236,7 @@ fun PaymentEntriesScreen(
             }
 
             AppAddButton(
-                text = "NEW ENTRY",
+                text = "New Entry",
             ) {
                 onEntryButtonClick()
             }

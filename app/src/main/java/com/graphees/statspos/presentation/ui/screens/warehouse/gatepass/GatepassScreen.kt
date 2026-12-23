@@ -205,7 +205,7 @@ fun GatepassScreen(
             }
 
             AppAddButton(
-                text = "ADD NEW GATEPASS",
+                text = "Add New Gatepass",
             ) {
                 if (state.warehouse.id == 0L) {
                     viewModel.onEvent(UiEvent.ShowSnackbar("Please select warehouse"))

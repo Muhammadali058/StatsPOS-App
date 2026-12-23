@@ -255,7 +255,7 @@ private fun Home(
                 }
 
                 AppAddButton(
-                    text = "ADD NEW ACCOUNT",
+                    text = "Add New Account",
                 ) {
                     onAddButtonClick(0L, false)
                 }

@@ -175,7 +175,7 @@ fun SubBarcodesScreen(
                 }
 
                 AppAddButton(
-                    text = "ADD BARCODE",
+                    text = "Add Barcode",
                 ) {
                     onAddButtonClick(0L, false, itemId)
                 }

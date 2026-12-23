@@ -287,14 +287,14 @@ fun PurchaseReportsBody(
                         .padding(ConstantPaddings.BODY_HORIZONTAL)
                         .imePadding(),
                 ) {
-                    Spacer(Modifier.height(12.dp))
-                    TodayPurchase(
-                        cashPurchase = state.mainReport.cashPurchase,
-                        creditPurchase = state.mainReport.creditPurchase,
-                        purchaseReturns = state.mainReport.purchaseReturns,
-                        totalPurchase = state.mainReport.totalPurchase,
-                        totalPurchaseBills = state.mainReport.totalPurchaseBills,
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TodayPurchase(
+//                        cashPurchase = state.mainReport.cashPurchase,
+//                        creditPurchase = state.mainReport.creditPurchase,
+//                        purchaseReturns = state.mainReport.purchaseReturns,
+//                        totalPurchase = state.mainReport.totalPurchase,
+//                        totalPurchaseBills = state.mainReport.totalPurchaseBills,
+//                    )
                     Spacer(Modifier.height(12.dp))
                     TrendChart(
                         chartFor = "Purchase",

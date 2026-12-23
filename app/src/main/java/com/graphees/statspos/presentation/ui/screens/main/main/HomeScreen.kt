@@ -1,6 +1,7 @@
 package com.graphees.statspos.presentation.ui.screens.main.main
 
 import android.app.Activity
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
@@ -117,9 +118,14 @@ import com.graphees.statspos.presentation.ui.utils.Navigator
 import com.graphees.statspos.presentation.ui.utils.rememberNavigationState
 import com.graphees.statspos.presentation.ui.utils.toEntries
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.items.ItemsViewModel
 import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
 import com.graphees.statspos.presentation.viewmodels.main.MainViewModel
+import com.graphees.statspos.presentation.viewmodels.purchase.main_screen.PurchasePendingBillsViewModel
+import com.graphees.statspos.presentation.viewmodels.purchase.main_screen.PurchasePostedBillsViewModel
 import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
+import com.graphees.statspos.presentation.viewmodels.sales.main_screen.SalesPendingBillsViewModel
+import com.graphees.statspos.presentation.viewmodels.sales.main_screen.SalesPostedBillsViewModel
 import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.ThemeMode
@@ -139,9 +145,38 @@ fun HomeScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
     val localDataViewModel = hiltViewModel<LocalDataViewModel>()
+
+    // Items
+    val itemsViewModel = hiltViewModel<ItemsViewModel>()
+    val itemsState by itemsViewModel.state.collectAsStateWithLifecycle()
+
+    // Sales
+    val salesTabs = listOf("Pending Bills", "Posted Bills")
+    val salesPagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { salesTabs.size }
+    )
+    val salesPendingBillsViewModel = hiltViewModel<SalesPendingBillsViewModel>()
+    val salesPendingBillsState by salesPendingBillsViewModel.state.collectAsStateWithLifecycle()
+    val salesPostedBillsViewModel = hiltViewModel<SalesPostedBillsViewModel>()
+    val salesPostedBillsState by salesPostedBillsViewModel.state.collectAsStateWithLifecycle()
+
+    // Purchase
+    val purchaseTabs = listOf("Pending Bills", "Posted Bills")
+    val purchasePagerState = rememberPagerState(
+        initialPage = 0,
+        pageCount = { purchaseTabs.size }
+    )
+    val purchasePendingBillsViewModel = hiltViewModel<PurchasePendingBillsViewModel>()
+    val purchasePendingBillsState by purchasePendingBillsViewModel.state.collectAsStateWithLifecycle()
+    val purchasePostedBillsViewModel = hiltViewModel<PurchasePostedBillsViewModel>()
+    val purchasePostedBillsState by purchasePostedBillsViewModel.state.collectAsStateWithLifecycle()
+
     val viewModel = hiltViewModel<MainViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
@@ -267,6 +302,52 @@ fun HomeScreen(
                             drawerState.apply {
                                 if (isClosed) open() else close()
                             }
+                        }
+                    },
+                    title = when (navigationState.selectedRoute) {
+                        BottomRoutes.Items -> {
+                            "Items"
+                        }
+                        BottomRoutes.Sales -> {
+                            "Sales"
+                        }
+                        BottomRoutes.Purchase -> {
+                            "Purchase"
+                        }
+                        BottomRoutes.Reports -> {
+                            "Reports"
+                        }
+                        else -> {
+                            "StatsPOS"
+                        }
+                    },
+                    subTitle = when (navigationState.selectedRoute) {
+                        BottomRoutes.Items -> {
+                            "Total Items: ${itemsState.totalItems}"
+                        }
+                        BottomRoutes.Sales -> {
+                            when (salesPagerState.currentPage) {
+                                0 ->
+                                    "Pending Bills: ${salesPendingBillsState.totalBills}"
+                                else -> {
+                                    "Posted Bills: ${salesPostedBillsState.totalBills}"
+                                }
+                            }
+                        }
+                        BottomRoutes.Purchase -> {
+                            when (purchasePagerState.currentPage) {
+                                0 ->
+                                    "Pending Bills: ${purchasePendingBillsState.totalBills}"
+                                else -> {
+                                    "Posted Bills: ${purchasePostedBillsState.totalBills}"
+                                }
+                            }
+                        }
+                        BottomRoutes.Reports -> {
+                            ""
+                        }
+                        else -> {
+                            ""
                         }
                     },
                     actions = {
@@ -474,6 +555,7 @@ fun HomeScreen(
                                 entry<BottomRoutes.Items> {
                                     ItemsScreen(
                                         sharedViewModel = sharedViewModel,
+                                        viewModel = itemsViewModel,
                                         onAddButtonClick = { updateId, isUpdate ->
                                             onTopRouteClick(
                                                 TopRoutes.AddUpdateItem(
@@ -487,6 +569,9 @@ fun HomeScreen(
                                 entry<BottomRoutes.Sales> {
                                     SalesScreen(
                                         sharedViewModel = sharedViewModel,
+                                        salesPendingBillsViewModel = salesPendingBillsViewModel,
+                                        salesPostedBillsViewModel = salesPostedBillsViewModel,
+                                        pagerState = salesPagerState,
                                         onViewClick = { salesBill ->
                                             onTopRouteClick(TopRoutes.ViewSalesBillItems(salesBill))
                                         },
@@ -511,6 +596,9 @@ fun HomeScreen(
                                 entry<BottomRoutes.Purchase> {
                                     PurchaseScreen(
                                         sharedViewModel = sharedViewModel,
+                                        purchasePendingBillsViewModel = purchasePendingBillsViewModel,
+                                        purchasePostedBillsViewModel = purchasePostedBillsViewModel,
+                                        pagerState = purchasePagerState,
                                         onViewClick = { purchaseBill ->
                                             onTopRouteClick(
                                                 TopRoutes.ViewPurchaseBillItems(

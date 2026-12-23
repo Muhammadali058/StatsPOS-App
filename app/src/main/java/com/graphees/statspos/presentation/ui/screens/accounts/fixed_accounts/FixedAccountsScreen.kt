@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -197,20 +198,13 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ){
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Personal Accounts",
+                subTitle = "Total Accounts: ${state.totalAccounts}",
             )
         },
     ) { innerPadding ->
@@ -260,10 +254,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Accounts: ",
-                    value = state.totalAccounts.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW ACCOUNT",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

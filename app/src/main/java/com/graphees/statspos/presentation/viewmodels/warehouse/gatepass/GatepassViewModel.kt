@@ -34,7 +34,7 @@ class GatepassViewModel @Inject constructor(
 
         val search: String = "",
         val date: LocalDate = LocalDate.now(),
-        val warehouse: DropdownItem = HP.getNoneDropdownItem(),
+        val warehouse: DropdownItem = if(HP.warehouses.isNotEmpty()) HP.warehouses[0] else HP.getNoneDropdownItem(),
 
         val isLoading: Boolean = false,
         val error: String? = null,
@@ -115,6 +115,10 @@ class GatepassViewModel @Inject constructor(
         state.update { it.copy(warehouse = value) }
     }
     // endregion
+
+    init {
+        loadData()
+    }
 
     // region Network calls
     fun loadData() {

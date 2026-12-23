@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Entries
-import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.BottomHeading
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.DateTextbox
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
@@ -52,9 +48,10 @@ import java.time.LocalDate
 @Composable
 fun StockEntriesScreen(
     sharedViewModel: SharedViewModel,
-    onEntryButtonClick:() ->Unit,
+    viewModel: StockEntriesViewModel,
+    onEntryButtonClick: () -> Unit,
 ) {
-    val viewModel = hiltViewModel<StockEntriesViewModel>()
+//    val viewModel = hiltViewModel<StockEntriesViewModel>()
     val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
@@ -87,68 +84,54 @@ fun StockEntriesScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ){
-                onEntryButtonClick()
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                ) {
-                    SearchBox {
-                        SearchBox(
-                            fromDate = state.fromDate,
-                            toDate = state.toDate,
-                            selectedMOP = state.selectedMOP,
-                            onFromDateChange = { date ->
-                                viewModel.onFromDateChange(date)
-                                viewModel.loadEntries()
-                            },
-                            onToDateChange = { date ->
-                                viewModel.onToDateChange(date)
-                                viewModel.loadEntries()
-                            },
-                            onSelectedMOPChange = { mop ->
-                                viewModel.onSelectedMOPChange(mop)
-                                viewModel.loadEntries()
-                            },
-                        )
-                    }
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
+                SearchBox {
+                    SearchBox(
+                        fromDate = state.fromDate,
+                        toDate = state.toDate,
+                        selectedMOP = state.selectedMOP,
+                        onFromDateChange = { date ->
+                            viewModel.onFromDateChange(date)
                             viewModel.loadEntries()
                         },
-                        items = state.list,
+                        onToDateChange = { date ->
+                            viewModel.onToDateChange(date)
+                            viewModel.loadEntries()
+                        },
+                        onSelectedMOPChange = { mop ->
+                            viewModel.onSelectedMOPChange(mop)
+                            viewModel.loadEntries()
+                        },
                     )
                 }
-
-                BottomHeading(
+                BodyList(
                     modifier = Modifier
-                        .navigationBarsPadding(),
-                    text = "Total Entries: ",
-                    value = state.totalEntries.toString()
+                        .weight(1f)
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadEntries()
+                    },
+                    items = state.list,
                 )
+            }
+
+            AppAddButton(
+                text = "NEW ENTRY",
+            ) {
+                onEntryButtonClick()
             }
         }
     }
@@ -222,7 +205,7 @@ private fun BodyList(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->

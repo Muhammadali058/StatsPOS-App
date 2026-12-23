@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,13 +29,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
-import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.EditIconButton
@@ -49,7 +44,6 @@ import com.graphees.statspos.presentation.ui.components.ListLabel
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
-import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.banks.BanksViewModel
@@ -62,12 +56,13 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun BanksScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: BanksViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
     onBankStatementClick: (Accounts) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<BanksViewModel>()
+//    val viewModel = hiltViewModel<BanksViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -135,67 +130,58 @@ fun BanksScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton{
-                onAddButtonClick(0L, false)
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBox(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    onSearchClick = {
+                        viewModel.loadData()
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-                    SearchBox(
-                        value = state.search,
-                        onValueChange = viewModel::onSearchChange,
-                        onSearchClick = {
-                            viewModel.loadData()
-                            keyboardController?.hide()
-                        },
-                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        items = state.list,
-                        onItemClick = { bank ->
-                            onBankStatementClick(bank)
-                        },
-                        onEditClick = { bank ->
-                            onAddButtonClick(bank.id!!, true)
-                        },
-                        onDeleteClick = { bank ->
-                            selectedId = bank.id!!
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    items = state.list,
+                    onItemClick = { bank ->
+                        onBankStatementClick(bank)
+                    },
+                    onEditClick = { bank ->
+                        onAddButtonClick(bank.id!!, true)
+                    },
+                    onDeleteClick = { bank ->
+                        selectedId = bank.id!!
 
-                            if (HP.passwords.useDeleteAccount == true) {
-                                showPasswordDialog = true
-                            } else {
-                                showDeleteDialog = true
-                            }
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Accounts: ",
-                    value = state.totalBanks.toString()
+                        if (HP.passwords.useDeleteAccount == true) {
+                            showPasswordDialog = true
+                        } else {
+                            showDeleteDialog = true
+                        }
+                    },
                 )
+            }
+
+            AppAddButton(
+                text = "ADD NEW BANK",
+            ) {
+                onAddButtonClick(0L, false)
             }
         }
     }
@@ -216,7 +202,7 @@ private fun BodyList(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
@@ -246,7 +232,7 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-            if(HP.userRights.entry == true) {
+            if (HP.userRights.entry == true) {
                 onItemClick(item)
             }
         }
@@ -274,7 +260,7 @@ private fun ListCard(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.width(8.dp))
-                    ArrowIconButton{
+                    ArrowIconButton {
                         onItemClick(item)
                     }
                 }

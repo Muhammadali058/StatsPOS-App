@@ -44,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.sales.SalesBills
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -81,6 +82,7 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun SalesPendingBillsBody(
     sharedViewModel: SharedViewModel,
+    viewModel:SalesPendingBillsViewModel,
     onAddUpdateButtonClick: (Long, Boolean, SalesBills?) -> Unit,
     onUpgradeClick: () -> Unit,
     onHelpClick: () -> Unit,
@@ -91,7 +93,7 @@ fun SalesPendingBillsBody(
     var showBottomSheet by remember { mutableStateOf(false) }
 
     val salesViewModel = hiltViewModel<AddUpdateSalesViewModel>()
-    val viewModel = hiltViewModel<SalesPendingBillsViewModel>()
+//    val viewModel = hiltViewModel<SalesPendingBillsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -262,15 +264,15 @@ fun SalesPendingBillsBody(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton {
-                if(HP.appSettings.fastSales == true){
-                    createNewBill()
-                }else{
-                    showBottomSheet = true
-                }
-            }
-        },
+//        floatingActionButton = {
+//            AppFloatingActionButton {
+//                if(HP.appSettings.fastSales == true){
+//                    createNewBill()
+//                }else{
+//                    showBottomSheet = true
+//                }
+//            }
+//        },
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding))
 
@@ -346,10 +348,19 @@ fun SalesPendingBillsBody(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Bills: ",
-                    value = state.totalBills.toString()
-                )
+//                BottomHeading(
+//                    text = "Total Bills: ",
+//                    value = state.totalBills.toString()
+//                )
+                AppAddButton(
+                    text = "CREATE NEW BILL",
+                ) {
+                    if(HP.appSettings.fastSales == true){
+                        createNewBill()
+                    }else{
+                        showBottomSheet = true
+                    }
+                }
             }
         }
     }

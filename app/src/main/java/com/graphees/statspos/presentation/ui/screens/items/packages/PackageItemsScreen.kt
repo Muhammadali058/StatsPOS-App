@@ -41,8 +41,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.items.PackageItems
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
@@ -216,6 +216,7 @@ private fun Home(
                     onBack()
                 },
                 title = "Package Items",
+                subTitle = "Total Package Items: ${state.totalPackageItems}",
             )
         }
     ) { innerPadding ->
@@ -260,10 +261,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Package Items: ",
-                    value = state.totalPackageItems.toString()
-                )
+                AppAddButton(
+                    text = "ADD ITEM",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

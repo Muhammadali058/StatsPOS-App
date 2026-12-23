@@ -42,6 +42,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.items.Packages
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -196,20 +197,13 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Packages",
+                subTitle = "Total Packages: ${state.totalPackages}",
             )
         }
     ) { innerPadding ->
@@ -257,10 +251,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Packages: ",
-                    value = state.totalPackages.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW PACKAGE",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

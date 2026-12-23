@@ -35,9 +35,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun VendorsScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: VendorsViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
     onLedgerClick: (Accounts) -> Unit,
 ) {
@@ -83,7 +84,7 @@ fun VendorsScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var showBottomSheet by remember { mutableStateOf(false) }
 
-    val viewModel = hiltViewModel<VendorsViewModel>()
+//    val viewModel = hiltViewModel<VendorsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -151,15 +152,11 @@ fun VendorsScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton{
-                onAddButtonClick(0L, false)
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         // Bottom Sheet
         if (showBottomSheet) {
             BottomSheet(
@@ -197,67 +194,62 @@ fun VendorsScreen(
             }
         }
 
-        Box(
-            Modifier
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBox(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    onSearchClick = {
+                        viewModel.loadData()
+                        keyboardController?.hide()
+                    },
+                    showFilterIcon = true,
+                    onFilterClick = {
+                        showBottomSheet = true
+                    }
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-                    SearchBox(
-                        value = state.search,
-                        onValueChange = viewModel::onSearchChange,
-                        onSearchClick = {
-                            viewModel.loadData()
-                            keyboardController?.hide()
-                        },
-                        showFilterIcon = true,
-                        onFilterClick = {
-                            showBottomSheet = true
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    isLoadingNextPage = state.isLoadingNextPage,
+                    endReached = state.endReached,
+                    loadNextItems = {
+                        viewModel.loadNextItems()
+                    },
+                    items = state.list,
+                    onItemClick = { account ->
+                        onLedgerClick(account)
+                    },
+                    onEditClick = { account ->
+                        onAddButtonClick(account.id!!, true)
+                    },
+                    onDeleteClick = { account ->
+                        selectedId = account.id!!
+
+                        if (HP.passwords.useDeleteAccount == true) {
+                            showPasswordDialog = true
+                        } else {
+                            showDeleteDialog = true
                         }
-                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        isLoadingNextPage = state.isLoadingNextPage,
-                        endReached = state.endReached,
-                        loadNextItems = {
-                            viewModel.loadNextItems()
-                        },
-                        items = state.list,
-                        onItemClick = { account ->
-                            onLedgerClick(account)
-                        },
-                        onEditClick = { account ->
-                            onAddButtonClick(account.id!!, true)
-                        },
-                        onDeleteClick = { account ->
-                            selectedId = account.id!!
-
-                            if (HP.passwords.useDeleteAccount == true) {
-                                showPasswordDialog = true
-                            } else {
-                                showDeleteDialog = true
-                            }
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Vendors: ",
-                    value = state.totalVendors.toString()
+                    },
                 )
+            }
+
+            AppAddButton(
+                text = "ADD NEW VENDOR",
+            ) {
+                onAddButtonClick(0L, false)
             }
         }
     }
@@ -282,7 +274,7 @@ private fun BodyList(
         onRefresh = onRefresh,
         isLoadingNextPage = isLoadingNextPage,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items.size) { i ->
@@ -323,7 +315,7 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-            if(HP.userRights.accountsReport == true){
+            if (HP.userRights.accountsReport == true) {
                 onItemClick(item)
             }
         }
@@ -364,7 +356,7 @@ private fun ListCard(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        if(HP.userRights.entry == true) {
+                        if (HP.userRights.entry == true) {
                             Spacer(Modifier.width(8.dp))
                             ArrowIconButton {
                                 onItemClick(item)

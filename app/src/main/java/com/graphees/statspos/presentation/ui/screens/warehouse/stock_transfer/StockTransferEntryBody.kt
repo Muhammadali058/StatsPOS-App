@@ -83,7 +83,7 @@ fun StockTransferEntryBody(
         )
     }
 
-    val sharedViewModelState by sharedViewModel.state.collectAsStateWithLifecycle()
+    val sharedViewModelState by mainSharedViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(sharedViewModelState.dataChanged) {
         if (sharedViewModelState.dataChanged) {
             viewModel.loadData()

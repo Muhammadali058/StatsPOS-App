@@ -44,6 +44,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.purchase.PurchaseOrderVoucher
 import com.graphees.statspos.domain.models.purchase.PurchaseOrders
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -213,20 +214,13 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Purchase Orders",
+                subTitle = "Total Purchase Orders: ${state.totalPurchaseOrders}",
             )
         }
     ) { innerPadding ->
@@ -292,10 +286,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Orders: ",
-                    value = state.totalPurchaseOrders.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW ORDER",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

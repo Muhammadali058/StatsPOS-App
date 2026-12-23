@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.warehouse.GatepassItems
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -202,20 +203,13 @@ private fun Home(
     }
 
     Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Gatepass Items",
+                subTitle = "Total Gatepas Items: ${state.totalGatepassItems}",
             )
         }
     ) { innerPadding ->
@@ -260,10 +254,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Gatepass Items: ",
-                    value = state.totalGatepassItems.toString()
-                )
+                AppAddButton(
+                    text = "ADD ITEM",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

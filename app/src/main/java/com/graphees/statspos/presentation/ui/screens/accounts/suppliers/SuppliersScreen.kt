@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -33,17 +31,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -60,8 +51,6 @@ import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.SearchBox
-import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.screens.accounts.entries.LedgerScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openCall
 import com.graphees.statspos.presentation.ui.utils.openWhatsapp
@@ -72,17 +61,17 @@ import com.graphees.statspos.utils.PasswordFor
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
-import kotlinx.serialization.Serializable
 
 @Composable
 fun SuppliersScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: SuppliersViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
     onLedgerClick: (Accounts) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<SuppliersViewModel>()
+//    val viewModel = hiltViewModel<SuppliersViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -150,72 +139,63 @@ fun SuppliersScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton{
-                onAddButtonClick(0L, false)
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBox(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    onSearchClick = {
+                        viewModel.loadData()
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-                    SearchBox(
-                        value = state.search,
-                        onValueChange = viewModel::onSearchChange,
-                        onSearchClick = {
-                            viewModel.loadData()
-                            keyboardController?.hide()
-                        },
-                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        isLoadingNextPage = state.isLoadingNextPage,
-                        endReached = state.endReached,
-                        loadNextItems = {
-                            viewModel.loadNextItems()
-                        },
-                        items = state.list,
-                        onItemClick = { account ->
-                            onLedgerClick(account)
-                        },
-                        onEditClick = { account ->
-                            onAddButtonClick(account.id!!, true)
-                        },
-                        onDeleteClick = { account ->
-                            selectedId = account.id!!
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    isLoadingNextPage = state.isLoadingNextPage,
+                    endReached = state.endReached,
+                    loadNextItems = {
+                        viewModel.loadNextItems()
+                    },
+                    items = state.list,
+                    onItemClick = { account ->
+                        onLedgerClick(account)
+                    },
+                    onEditClick = { account ->
+                        onAddButtonClick(account.id!!, true)
+                    },
+                    onDeleteClick = { account ->
+                        selectedId = account.id!!
 
-                            if (HP.passwords.useDeleteAccount == true) {
-                                showPasswordDialog = true
-                            } else {
-                                showDeleteDialog = true
-                            }
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Suppliers: ",
-                    value = state.totalSuppliers.toString()
+                        if (HP.passwords.useDeleteAccount == true) {
+                            showPasswordDialog = true
+                        } else {
+                            showDeleteDialog = true
+                        }
+                    },
                 )
+            }
+
+            AppAddButton(
+                text = "ADD NEW SUPPLIER",
+            ) {
+                onAddButtonClick(0L, false)
             }
         }
     }
@@ -281,7 +261,7 @@ private fun ListCard(
             .fillMaxWidth()
             .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
         onClick = {
-            if(HP.userRights.accountsReport == true){
+            if (HP.userRights.accountsReport == true) {
                 onItemClick(item)
             }
         }
@@ -322,7 +302,7 @@ private fun ListCard(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        if(HP.userRights.entry == true) {
+                        if (HP.userRights.entry == true) {
                             Spacer(Modifier.width(8.dp))
                             ArrowIconButton {
                                 onItemClick(item)

@@ -5,12 +5,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -40,9 +45,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.items.Items
 import com.graphees.statspos.presentation.ui.components.AccessDeniedBox
+import com.graphees.statspos.presentation.ui.components.AppAddButton
+import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppIconButton
+import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.AutoCompleteItemsTextbox
 import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
@@ -80,6 +88,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ItemsScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: ItemsViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
 ) {
     val context = LocalContext.current
@@ -89,7 +98,7 @@ fun ItemsScreen(
     var showBottomSheet by remember { mutableStateOf(false) }
     var showBarcodeScanner by remember { mutableStateOf(false) }
 
-    val viewModel = hiltViewModel<ItemsViewModel>()
+//    val viewModel = hiltViewModel<ItemsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -184,13 +193,13 @@ fun ItemsScreen(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            if (HP.userRights.items == true) {
-                AppFloatingActionButton {
-                    onAddButtonClick(0L, false)
-                }
-            }
-        },
+//        floatingActionButton = {
+//            if (HP.userRights.items == true) {
+//                AppFloatingActionButton {
+//                    onAddButtonClick(0L, false)
+//                }
+//            }
+//        },
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding))
 
@@ -338,10 +347,15 @@ fun ItemsScreen(
                         )
                     }
 
-                    BottomHeading(
-                        text = "Total Items: ",
-                        value = state.totalItems.toString()
-                    )
+//                    BottomHeading(
+//                        text = "Total Items: ",
+//                        value = state.totalItems.toString()
+//                    )
+                    AppAddButton(
+                        text = "ADD NEW ITEM",
+                    ) {
+                        onAddButtonClick(0L, false)
+                    }
                 }
             } else {
                 AccessDeniedBox()

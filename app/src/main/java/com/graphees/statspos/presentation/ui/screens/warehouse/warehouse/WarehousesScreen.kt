@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.warehouse.Warehouses
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -66,11 +67,12 @@ import kotlinx.serialization.Serializable
 @Composable
 fun WarehousesScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: WarehousesViewModel,
     onAddButtonClick: (Long, Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<WarehousesViewModel>()
+//    val viewModel = hiltViewModel<WarehousesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -121,59 +123,50 @@ fun WarehousesScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton{
-                onAddButtonClick(0L, false)
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBox(
+                    value = state.search,
+                    onValueChange = viewModel::onSearchChange,
+                    onSearchClick = {
+                        viewModel.loadData()
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-                    SearchBox(
-                        value = state.search,
-                        onValueChange = viewModel::onSearchChange,
-                        onSearchClick = {
-                            viewModel.loadData()
-                            keyboardController?.hide()
-                        },
-                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        items = state.list,
-                        onItemClick = { warehouse ->
-                            onAddButtonClick(warehouse.id!!, true)
-                        },
-                        onDeleteClick = { warehouse ->
-                            selectedId = warehouse.id!!
-                            showDeleteDialog = true
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Warehouses: ",
-                    value = state.totalWarehouses.toString()
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    items = state.list,
+                    onItemClick = { warehouse ->
+                        onAddButtonClick(warehouse.id!!, true)
+                    },
+                    onDeleteClick = { warehouse ->
+                        selectedId = warehouse.id!!
+                        showDeleteDialog = true
+                    },
                 )
+            }
+
+            AppAddButton(
+                text = "ADD NEW WAREHOUSE",
+            ) {
+                onAddButtonClick(0L, false)
             }
         }
     }
@@ -193,7 +186,7 @@ private fun BodyList(
         isRefreshing = isRefreshing,
         onRefresh = onRefresh,
     ) {
-        item{
+        item {
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
@@ -264,7 +257,7 @@ private fun ListCard(
                 ListHorizontalDivider()
                 Spacer(Modifier.height(4.dp))
 
-                Row (
+                Row(
                     modifier = Modifier
                         .fillMaxWidth(),
                 ) {

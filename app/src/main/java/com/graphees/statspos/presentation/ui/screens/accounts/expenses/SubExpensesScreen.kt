@@ -40,6 +40,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.ArrowIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -227,20 +228,13 @@ private fun Home(
     }
 
     Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Sub-Expenses",
+                subTitle = "Total Sub-Expenses: ${state.totalSubExpenses}",
             )
         }
     ) { innerPadding ->
@@ -296,10 +290,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Sub-Expenses: ",
-                    value = state.totalSubExpenses.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW SUB-EXPENSE",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

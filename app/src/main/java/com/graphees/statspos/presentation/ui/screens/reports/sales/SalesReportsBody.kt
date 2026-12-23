@@ -302,14 +302,14 @@ fun SalesReportsBody(
                         .padding(ConstantPaddings.BODY_HORIZONTAL)
                         .imePadding(),
                 ) {
-                    Spacer(Modifier.height(12.dp))
-                    TodaySales(
-                        cashSales = state.mainReport.cashSales,
-                        creditSales = state.mainReport.creditSales,
-                        salesReturns = state.mainReport.salesReturns,
-                        totalSales = state.mainReport.totalSales,
-                        totalSalesBills = state.mainReport.totalSalesBills,
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TodaySales(
+//                        cashSales = state.mainReport.cashSales,
+//                        creditSales = state.mainReport.creditSales,
+//                        salesReturns = state.mainReport.salesReturns,
+//                        totalSales = state.mainReport.totalSales,
+//                        totalSalesBills = state.mainReport.totalSalesBills,
+//                    )
                     Spacer(Modifier.height(12.dp))
                     TrendChart(
                         chartFor = "Sales",

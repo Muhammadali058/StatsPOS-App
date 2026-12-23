@@ -1,5 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.main.login
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -102,7 +103,7 @@ fun LoginScreen(
         SocketManager.init()
         SocketManager.connect()
 
-//        test()
+        test()
     }
 
     val snackbarHostState = remember { SnackbarHostState() }

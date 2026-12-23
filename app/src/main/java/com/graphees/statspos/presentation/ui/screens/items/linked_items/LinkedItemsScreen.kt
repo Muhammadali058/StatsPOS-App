@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.items.LinkedItems
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -128,20 +129,13 @@ fun LinkedItemsScreen(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false, itemId, crtnSize)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Linked Items",
+                subTitle = "Total Linked Items: ${state.totalLinkedItems}",
             )
         }
     ) { innerPadding ->
@@ -186,10 +180,11 @@ fun LinkedItemsScreen(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Linked Items: ",
-                    value = state.totalLinkedItems.toString()
-                )
+                AppAddButton(
+                    text = "ADD ITEM",
+                ) {
+                    onAddButtonClick(0L, false, itemId, crtnSize)
+                }
             }
         }
     }

@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.warehouse.GatepassVoucher
 import com.graphees.statspos.domain.models.warehouse.Gatepasses
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -67,12 +68,13 @@ import java.time.LocalDate
 @Composable
 fun GatepassScreen(
     sharedViewModel: SharedViewModel,
+    viewModel: GatepassViewModel,
     onAddButtonClick: (Long, Boolean, Long, String) -> Unit,
-    onGatepassItemsClick:(Long)->Unit,
+    onGatepassItemsClick: (Long) -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<GatepassViewModel>()
+//    val viewModel = hiltViewModel<GatepassViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -134,91 +136,82 @@ fun GatepassScreen(
         openPdf(context, file)
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton{
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+            ) {
+                SearchBox {
+                    SearchBox(
+                        value = state.search,
+                        onValueChange = viewModel::onSearchChange,
+                        onSearchClick = {
+                            viewModel.loadData()
+                            keyboardController?.hide()
+                        },
+                        warehouse = state.warehouse,
+                        onWaerhouseSelected = { warehouse ->
+                            viewModel.onWarehouseSelected(warehouse)
+                            viewModel.loadData()
+                        },
+                        date = state.date,
+                        onDateChange = { date ->
+                            viewModel.onDateChange(date)
+                            viewModel.loadData()
+                        },
+                    )
+                }
+                BodyList(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadData()
+                    },
+                    items = state.list,
+                    onItemClick = { gatepass ->
+                        onGatepassItemsClick(gatepass.id!!)
+                    },
+                    onEditClick = { gatepass ->
+                        onAddButtonClick(
+                            gatepass.id!!,
+                            true,
+                            state.warehouse.id,
+                            HP.getZonedDate(state.date)
+                        )
+                    },
+                    onPrintClick = { gatepass ->
+                        viewModel.getGatepass(
+                            gatepassId = gatepass.id!!,
+                            onSuccess = { gatepasses ->
+                                showVoucher(gatepasses)
+                            }
+                        )
+                    },
+                    onDeleteClick = { gatepass ->
+                        selectedId = gatepass.id!!
+                        showDeleteDialog = true
+                    },
+                )
+            }
+
+            AppAddButton(
+                text = "ADD NEW GATEPASS",
+            ) {
                 if (state.warehouse.id == 0L) {
                     viewModel.onEvent(UiEvent.ShowSnackbar("Please select warehouse"))
                 } else {
                     onAddButtonClick(0L, false, state.warehouse.id, HP.getZonedDate(state.date))
                 }
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                ) {
-                    SearchBox {
-                        SearchBox(
-                            value = state.search,
-                            onValueChange = viewModel::onSearchChange,
-                            onSearchClick = {
-                                viewModel.loadData()
-                                keyboardController?.hide()
-                            },
-                            warehouse = state.warehouse,
-                            onWaerhouseSelected = { warehouse ->
-                                viewModel.onWarehouseSelected(warehouse)
-                                viewModel.loadData()
-                            },
-                            date = state.date,
-                            onDateChange = { date ->
-                                viewModel.onDateChange(date)
-                                viewModel.loadData()
-                            },
-                        )
-                    }
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            viewModel.loadData()
-                        },
-                        items = state.list,
-                        onItemClick = { gatepass ->
-                            onGatepassItemsClick(gatepass.id!!)
-                        },
-                        onEditClick = { gatepass ->
-                            onAddButtonClick(
-                                gatepass.id!!,
-                                true,
-                                state.warehouse.id,
-                                HP.getZonedDate(state.date)
-                            )
-                        },
-                        onPrintClick = { gatepass ->
-                            viewModel.getGatepass(
-                                gatepassId = gatepass.id!!,
-                                onSuccess = { gatepasses ->
-                                    showVoucher(gatepasses)
-                                }
-                            )
-                        },
-                        onDeleteClick = { gatepass ->
-                            selectedId = gatepass.id!!
-                            showDeleteDialog = true
-                        },
-                    )
-                }
-
-                BottomHeading(
-                    text = "Total Gatepass: ",
-                    value = state.totalGatepasses.toString()
-                )
             }
         }
     }

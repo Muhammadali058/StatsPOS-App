@@ -177,12 +177,12 @@ fun StockReportsBody(
                         .verticalScroll(scrollState)
                         .imePadding(),
                 ) {
-                    Spacer(Modifier.height(12.dp))
-                    TodayStock(
-                        stockAtCost = state.mainReport.stockAtCost,
-                        stockAtRetail = state.mainReport.stockAtRetail,
-                        stockAtWholesale = state.mainReport.stockAtWholesale,
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TodayStock(
+//                        stockAtCost = state.mainReport.stockAtCost,
+//                        stockAtRetail = state.mainReport.stockAtRetail,
+//                        stockAtWholesale = state.mainReport.stockAtWholesale,
+//                    )
                     Spacer(Modifier.height(12.dp))
                     ReportCard(
                         heading = "Detailed Reports",

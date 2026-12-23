@@ -4,11 +4,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -29,9 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 
 @Composable
 fun SmallButton(
@@ -71,11 +75,65 @@ fun AppSaveButton(
             .height(52.dp),
         shape = RoundedCornerShape(8.dp),
     ) {
+//        Text(
+//            text = text,
+//            style = MaterialTheme.typography.bodyLarge,
+//        )
         Text(
+            modifier = Modifier,
             text = text,
-            style = MaterialTheme.typography.bodyLarge,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
         )
     }
+}
+
+@Composable
+fun AppAddButton(
+    modifier: Modifier = Modifier,
+    text: String = "Add",
+    horizontalPadding:Boolean = true,
+    onClick: () -> Unit
+) {
+    Column (
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding( if(horizontalPadding)ConstantPaddings.BODY_HORIZONTAL else PaddingValues(0.dp))
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Button(
+            onClick = onClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+//            shape = RoundedCornerShape(50.dp),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Text(
+                modifier = Modifier,
+                text = text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+//    Button(
+//        onClick = onClick,
+//        modifier = modifier
+//            .fillMaxWidth()
+//            .height(52.dp),
+//        shape = RoundedCornerShape(50.dp),
+//    ) {
+//        Text(
+//            modifier = Modifier
+////                .padding(horizontal = 12.dp)
+//            ,
+//            text = text,
+//            style = MaterialTheme.typography.bodyLarge,
+//        )
+//    }
 }
 
 @Composable

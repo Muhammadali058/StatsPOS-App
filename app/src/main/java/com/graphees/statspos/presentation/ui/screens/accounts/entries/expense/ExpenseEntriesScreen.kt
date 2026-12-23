@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +29,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
 import com.graphees.statspos.domain.models.accounts.Entries
-import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.BottomHeading
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.ComboBox
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DateTextbox
@@ -64,11 +60,12 @@ import java.time.LocalDate
 @Composable
 fun ExpenseEntriesScreen(
     sharedViewModel: SharedViewModel,
-    onEntryButtonClick:() ->Unit,
+    viewModel: ExpenseEntriesViewModel,
+    onEntryButtonClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val viewModel = hiltViewModel<ExpenseEntriesViewModel>()
+//    val viewModel = hiltViewModel<ExpenseEntriesViewModel>()
     val snackbarHostState = remember { SnackbarHostState() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
@@ -136,83 +133,69 @@ fun ExpenseEntriesScreen(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ){
-                onEntryButtonClick()
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                ) {
-                    SearchBox {
-                        SearchBox(
-                            value = state.search,
-                            fromDate = state.fromDate,
-                            toDate = state.toDate,
-                            selectedMOP = state.selectedMOP,
-                            onValueChange = viewModel::onSearchChange,
-                            onFromDateChange = { date ->
-                                viewModel.onFromDateChange(date)
-                                viewModel.loadEntries()
-                            },
-                            onToDateChange = { date ->
-                                viewModel.onToDateChange(date)
-                                viewModel.loadEntries()
-                            },
-                            onSelectedMOPChange = { mop ->
-                                viewModel.onSelectedMOPChange(mop)
-                                viewModel.loadEntries()
-                            },
-                            onSearchClick = {
-                                viewModel.loadEntries()
-                                keyboardController?.hide()
-                            },
-                        )
-                    }
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
+                SearchBox {
+                    SearchBox(
+                        value = state.search,
+                        fromDate = state.fromDate,
+                        toDate = state.toDate,
+                        selectedMOP = state.selectedMOP,
+                        onValueChange = viewModel::onSearchChange,
+                        onFromDateChange = { date ->
+                            viewModel.onFromDateChange(date)
                             viewModel.loadEntries()
                         },
-                        items = state.list,
-                        onDeleteClick = { entry ->
-                            selectedId = entry.id!!
-
-                            if (HP.passwords.useDeleteAccount == true) {
-                                showPasswordDialog = true
-                            } else {
-                                showDeleteDialog = true
-                            }
-                        }
+                        onToDateChange = { date ->
+                            viewModel.onToDateChange(date)
+                            viewModel.loadEntries()
+                        },
+                        onSelectedMOPChange = { mop ->
+                            viewModel.onSelectedMOPChange(mop)
+                            viewModel.loadEntries()
+                        },
+                        onSearchClick = {
+                            viewModel.loadEntries()
+                            keyboardController?.hide()
+                        },
                     )
                 }
-
-                BottomHeading(
+                BodyList(
                     modifier = Modifier
-                        .navigationBarsPadding(),
-                    text = "Total Entries: ",
-                    value = state.totalEntries.toString()
+                        .weight(1f)
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        viewModel.loadEntries()
+                    },
+                    items = state.list,
+                    onDeleteClick = { entry ->
+                        selectedId = entry.id!!
+
+                        if (HP.passwords.useDeleteAccount == true) {
+                            showPasswordDialog = true
+                        } else {
+                            showDeleteDialog = true
+                        }
+                    }
                 )
+            }
+
+            AppAddButton(
+                text = "NEW ENTRY",
+            ) {
+                onEntryButtonClick()
             }
         }
     }

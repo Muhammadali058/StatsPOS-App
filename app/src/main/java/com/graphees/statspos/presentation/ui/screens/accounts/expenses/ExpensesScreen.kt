@@ -42,6 +42,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.accounts.Expenses
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -237,20 +238,13 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Expenses",
+                subTitle = "Total Expenses: ${state.totalExpenses}",
                 actions = {
                     if (HP.userRights.accountsReport == true) {
                         IconButton(
@@ -321,10 +315,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Expenses: ",
-                    value = state.totalExpenses.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW EXPENSE",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

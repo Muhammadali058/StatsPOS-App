@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.purchase.PurchaseBill
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -71,6 +72,7 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun PurchasePendingBillsBody(
     sharedViewModel: SharedViewModel,
+    viewModel:PurchasePendingBillsViewModel,
     onAddUpdateButtonClick: (Long, Boolean, PurchaseBills?) -> Unit,
     onUpgradeClick: () -> Unit,
     onHelpClick: () -> Unit,
@@ -81,7 +83,7 @@ fun PurchasePendingBillsBody(
     var showBottomSheet by remember { mutableStateOf(false) }
 
     val purchaseViewModel = hiltViewModel<AddUpdatePurchaseViewModel>()
-    val viewModel = hiltViewModel<PurchasePendingBillsViewModel>()
+//    val viewModel = hiltViewModel<PurchasePendingBillsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -209,11 +211,11 @@ fun PurchasePendingBillsBody(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton {
-                showBottomSheet = true
-            }
-        },
+//        floatingActionButton = {
+//            AppFloatingActionButton {
+//                showBottomSheet = true
+//            }
+//        },
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding))
 
@@ -294,10 +296,15 @@ fun PurchasePendingBillsBody(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Bills: ",
-                    value = state.totalBills.toString()
-                )
+//                BottomHeading(
+//                    text = "Total Bills: ",
+//                    value = state.totalBills.toString()
+//                )
+                AppAddButton(
+                    text = "CREATE NEW BILL",
+                ) {
+                    showBottomSheet = true
+                }
             }
         }
     }

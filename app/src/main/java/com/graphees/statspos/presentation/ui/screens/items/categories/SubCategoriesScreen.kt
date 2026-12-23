@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.items.SubCategories
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
@@ -188,20 +189,13 @@ private fun Home(
     }
 
     Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Sub-Categories",
+                subTitle = "Total Sub-Categories: ${state.totalSubCategories}",
             )
         }
     ) { innerPadding ->
@@ -246,10 +240,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Sub-Categories: ",
-                    value = state.totalSubCategories.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW SUB-CATEGORY",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

@@ -30,7 +30,7 @@ class StockTransferEntriesViewModel @Inject constructor(
         val list: List<StockEntries> = emptyList(),
         val totalStockEntries: Int = 0,
 
-        val warehouse: DropdownItem = HP.getNoneDropdownItem(),
+        val warehouse: DropdownItem = if(HP.warehouses.isNotEmpty()) HP.warehouses[0] else HP.getNoneDropdownItem(),
 
         val isLoading: Boolean = false,
         val error: String? = null,
@@ -100,6 +100,10 @@ class StockTransferEntriesViewModel @Inject constructor(
         state.update { it.copy(warehouse = value) }
     }
     // endregion
+
+    init {
+        loadData()
+    }
 
     // region Network calls
     fun loadData() {

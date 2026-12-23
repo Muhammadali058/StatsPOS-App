@@ -1,5 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.items
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -486,7 +487,6 @@ private fun Home(
                     Basic(
                         itemnameFocusRequester = itemnameFocusRequester,
                         barcode = state.barcode,
-                        refCode = state.refCode,
                         itemname = state.itemname,
                         urduname = state.urduname,
                         cost = state.cost,
@@ -498,7 +498,6 @@ private fun Home(
                         crtnSize = state.crtnSize,
 
                         onBarcodeChange = viewModel::onBarcodeChange,
-                        onRefCodeChange = viewModel::onRefCodeChange,
                         onItemnameChange = viewModel::onItemnameChange,
                         onUrdunameChange = viewModel::onUrdunameChange,
                         onCostChange = viewModel::onCostChange,
@@ -519,6 +518,13 @@ private fun Home(
                                 viewModel.onUrdunameChange(urduname)
                             }
                         },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    RefCodeAndMP (
+                        refCode = state.refCode,
+                        marketPrice = state.marketPrice,
+                        onRefCodeChange = viewModel::onRefCodeChange,
+                        onMarketPriceChange = viewModel::onMarketPriceChange,
                     )
                     Spacer(Modifier.height(12.dp))
                     CategoryAndVendor(
@@ -639,7 +645,6 @@ private fun Home(
 private fun Basic(
     itemnameFocusRequester: FocusRequester? = null,
     barcode: String,
-    refCode: String,
     itemname: String,
     urduname: String,
     cost: String,
@@ -651,7 +656,6 @@ private fun Basic(
     crtnSize: String,
 
     onBarcodeChange: (String) -> Unit,
-    onRefCodeChange: (String) -> Unit,
     onItemnameChange: (String) -> Unit,
     onUrdunameChange: (String) -> Unit,
     onCostChange: (String) -> Unit,
@@ -681,44 +685,39 @@ private fun Basic(
         modifier = Modifier
             .padding(ConstantPaddings.BODY_HORIZONTAL)
     ) {
-        // Barcode & Ref. Code
-        Row {
-            TextboxOutlined(
-                value = barcode,
-                onValueChange = onBarcodeChange,
-                modifier = Modifier
-                    .weight(1f),
-                trailingIcon = {
-                    AppIconButton(
-                        icon = R.drawable.ic_barcode,
-                        onClick = { showBarcodeScanner = true },
-                    )
-                },
-                label = {
-                    Text("Barcode")
-                },
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Go
-                ),
-                keyboardActions = KeyboardActions(
-                    onGo = {
+        TextboxOutlined(
+            value = barcode,
+            onValueChange = onBarcodeChange,
+            modifier = Modifier
+                .fillMaxWidth(),
+            trailingIcon = {
+                AppIconButton(
+                    icon = R.drawable.update,
+                    onClick = {
                         onGenerateBarcode()
-                    }
+                    },
+                    size = 18.dp,
+                    buttonSize = 30.dp,
                 )
-            )
-            Spacer(Modifier.width(8.dp))
-            TextboxOutlined(
-                value = refCode,
-                onValueChange = onRefCodeChange,
-                modifier = Modifier
-                    .width(130.dp),
-                label = {
-                    Text("Ref #")
-                }
-            )
-        }
-
-        // Itemname & Urduname
+            },
+            leadingIcon = {
+                AppIconButton(
+                    icon = R.drawable.ic_barcode,
+                    onClick = { showBarcodeScanner = true },
+                )
+            },
+            label = {
+                Text("Barcode")
+            },
+            keyboardOptions = KeyboardOptions(
+                imeAction = ImeAction.Done
+            ),
+//            keyboardActions = KeyboardActions(
+//                onGo = {
+//                    onGenerateBarcode()
+//                }
+//            )
+        )
         TextboxOutlined(
             value = itemname,
             onValueChange = onItemnameChange,
@@ -869,6 +868,39 @@ private fun Basic(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun RefCodeAndMP(
+    refCode: String,
+    marketPrice: String,
+
+    onRefCodeChange: (String) -> Unit,
+    onMarketPriceChange: (String) -> Unit,
+) {
+    ExpandableSection (
+        title = "Ref. & MP",
+        icon = R.drawable.others,
+        initiallyExpanded = false,
+    ) {
+        TextboxOutlined(
+            value = refCode,
+            onValueChange = onRefCodeChange,
+            modifier = Modifier
+                .fillMaxWidth(),
+            label = {
+                Text("Ref #")
+            }
+        )
+        CalculatorTB(
+            value = marketPrice,
+            onValueChange = onMarketPriceChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Market Price")
+            }
+        )
     }
 }
 

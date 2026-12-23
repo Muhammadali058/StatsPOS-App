@@ -41,6 +41,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.AccountCategories
 import com.graphees.statspos.domain.models.warehouse.Warehouses
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BottomHeading
@@ -181,20 +182,21 @@ private fun Home(
                 snackbarHostState = snackbarHostState,
             )
         },
-        floatingActionButton = {
-            AppFloatingActionButton(
-                modifier = Modifier
-                    .navigationBarsPadding()
-            ) {
-                onAddButtonClick(0L, false)
-            }
-        },
+//        floatingActionButton = {
+//            AppFloatingActionButton(
+//                modifier = Modifier
+//                    .navigationBarsPadding()
+//            ) {
+//                onAddButtonClick(0L, false)
+//            }
+//        },
         topBar = {
             TopAppBar(
                 onNavigationClick = {
                     onBack()
                 },
                 title = "Account Categories",
+                subTitle = "Total Account Categories: ${state.totalAccountCategories}"
             )
         }
     ) { innerPadding ->
@@ -202,7 +204,6 @@ private fun Home(
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
@@ -211,6 +212,7 @@ private fun Home(
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        .background(MaterialTheme.colorScheme.background)
                 ) {
                     SearchBox(
                         value = state.search,
@@ -239,10 +241,11 @@ private fun Home(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Account Categories: ",
-                    value = state.totalAccountCategories.toString()
-                )
+                AppAddButton(
+                    text = "ADD NEW CATEGORY",
+                ) {
+                    onAddButtonClick(0L, false)
+                }
             }
         }
     }

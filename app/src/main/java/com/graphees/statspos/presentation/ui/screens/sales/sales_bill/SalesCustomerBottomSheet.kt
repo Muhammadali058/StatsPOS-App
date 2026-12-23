@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.DropdownItem
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppSwitch
 import com.graphees.statspos.presentation.ui.components.BalanceBox
@@ -47,6 +48,7 @@ import com.graphees.statspos.presentation.ui.components.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
+import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.sales.sales_bill.AddUpdateSalesViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.PasswordFor
@@ -181,8 +183,9 @@ fun SalesCustomerBottomSheet(
             if (state.isSaving) {
                 AppCircularProgressIndicator()
             } else {
-                AppSaveButton(
-                    text = if (isCreatingNewBill) "Create new bill" else "Save"
+                AppAddButton(
+                    text = if (isCreatingNewBill) "CREATE NEW BILL" else "SAVE",
+                    horizontalPadding = false,
                 ) {
                     onClick()
                 }

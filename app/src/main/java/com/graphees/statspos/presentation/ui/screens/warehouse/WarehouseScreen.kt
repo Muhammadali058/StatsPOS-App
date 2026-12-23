@@ -7,7 +7,11 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -25,6 +29,9 @@ import com.graphees.statspos.presentation.ui.screens.warehouse.stock_transfer.Wa
 import com.graphees.statspos.presentation.ui.screens.warehouse.warehouse.AddUpdateWarehouseScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.warehouse.WarehousesScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.entries.receipt.ReceiptEntriesViewModel
+import com.graphees.statspos.presentation.viewmodels.warehouse.gatepass.GatepassViewModel
+import com.graphees.statspos.presentation.viewmodels.warehouse.warehouse.WarehousesViewModel
 import kotlinx.serialization.Serializable
 
 private sealed class Routes : NavKey {
@@ -161,6 +168,12 @@ private fun Home(
     onGatepassItemsClick: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
+    val warehousesViewModel = hiltViewModel<WarehousesViewModel>()
+    val gatepassViewModel = hiltViewModel<GatepassViewModel>()
+
+    val warehousesState by warehousesViewModel.state.collectAsStateWithLifecycle()
+    val gatepassState by gatepassViewModel.state.collectAsStateWithLifecycle()
+
     val tabs = listOf("Warehouses", "Transfer", "Gatepass")
 
     val pagerState = rememberPagerState(
@@ -176,6 +189,20 @@ private fun Home(
                     onBack()
                 },
                 title = "Warehouse",
+                subTitle = when (pagerState.currentPage) {
+                    0 -> {
+                        "Total Warehouse: ${warehousesState.totalWarehouses}"
+                    }
+                    1 -> {
+                        ""
+                    }
+                    2 -> {
+                        "Total Gatepass: ${gatepassState.totalGatepasses}"
+                    }
+                    else -> {
+                        ""
+                    }
+                },
             )
         }
     ) { innerPadding ->
@@ -198,6 +225,7 @@ private fun Home(
                     0 ->
                         WarehousesScreen(
                             sharedViewModel = sharedViewModel,
+                            viewModel = warehousesViewModel,
                             onAddButtonClick = onAddWarehouseClick,
                         )
                     1 ->
@@ -209,6 +237,7 @@ private fun Home(
                     2 ->
                         GatepassScreen (
                             sharedViewModel = sharedViewModel,
+                            viewModel = gatepassViewModel,
                             onAddButtonClick = onAddGatepassClick,
                             onGatepassItemsClick = onGatepassItemsClick,
                         )

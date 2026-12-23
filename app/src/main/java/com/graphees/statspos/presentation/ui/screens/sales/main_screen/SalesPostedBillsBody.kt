@@ -65,6 +65,7 @@ import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.ui.utils.sharePdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.sales.main_screen.SalesPendingBillsViewModel
 import com.graphees.statspos.presentation.viewmodels.sales.main_screen.SalesPostedBillsViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.PasswordFor
@@ -79,6 +80,7 @@ import java.time.LocalDate
 @Composable
 fun SalesPostedBillsBody(
     sharedViewModel: SharedViewModel,
+    viewModel:SalesPostedBillsViewModel,
     onViewClick: (SalesBills) -> Unit,
     onAddUpdateButtonClick: (Long, Boolean, SalesBills?) -> Unit,
 ) {
@@ -88,8 +90,7 @@ fun SalesPostedBillsBody(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var showBottomSheet by remember { mutableStateOf(false) }
 
-    val viewModel = hiltViewModel<SalesPostedBillsViewModel>()
-//    val salesViewModel = hiltViewModel<AddUpdateSalesViewModel>()
+//    val viewModel = hiltViewModel<SalesPostedBillsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -498,10 +499,10 @@ fun SalesPostedBillsBody(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Bills: ",
-                    value = state.totalBills.toString()
-                )
+//                BottomHeading(
+//                    text = "Total Bills: ",
+//                    value = state.totalBills.toString()
+//                )
             }
         }
     }

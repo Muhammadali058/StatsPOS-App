@@ -77,6 +77,7 @@ import java.time.LocalDate
 @Composable
 fun PurchasePostedBillsBody(
     sharedViewModel: SharedViewModel,
+    viewModel: PurchasePostedBillsViewModel,
     onViewClick: (PurchaseBills) -> Unit,
     onAddUpdateButtonClick: (Long, Boolean, PurchaseBills?) -> Unit,
 ) {
@@ -86,7 +87,7 @@ fun PurchasePostedBillsBody(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
     var showBottomSheet by remember { mutableStateOf(false) }
 
-    val viewModel = hiltViewModel<PurchasePostedBillsViewModel>()
+//    val viewModel = hiltViewModel<PurchasePostedBillsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -478,10 +479,10 @@ fun PurchasePostedBillsBody(
                     )
                 }
 
-                BottomHeading(
-                    text = "Total Bills: ",
-                    value = state.totalBills.toString()
-                )
+//                BottomHeading(
+//                    text = "Total Bills: ",
+//                    value = state.totalBills.toString()
+//                )
             }
         }
     }

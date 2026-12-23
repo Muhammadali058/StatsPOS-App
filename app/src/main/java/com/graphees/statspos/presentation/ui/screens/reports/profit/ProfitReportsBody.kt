@@ -303,13 +303,13 @@ fun ProfitReportsBody(
                         .padding(ConstantPaddings.BODY_HORIZONTAL)
                         .imePadding(),
                 ) {
-                    Spacer(Modifier.height(12.dp))
-                    TodayProfit(
-                        grossProfit = state.mainReport.grossProfit,
-                        expenses = state.mainReport.expenses,
-                        margin = state.mainReport.margin,
-                        netProfit = state.mainReport.netProfit,
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TodayProfit(
+//                        grossProfit = state.mainReport.grossProfit,
+//                        expenses = state.mainReport.expenses,
+//                        margin = state.mainReport.margin,
+//                        netProfit = state.mainReport.netProfit,
+//                    )
                     Spacer(Modifier.height(12.dp))
                     TrendChart(
                         chartFor = "Profit",

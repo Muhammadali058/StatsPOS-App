@@ -15,9 +15,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -31,6 +35,7 @@ import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.DropdownItem
 import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
 import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.accounts.account_categories.AccountCategoriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.banks.AddUpdateBankScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.banks.BankStatementScreen
@@ -45,6 +50,10 @@ import com.graphees.statspos.presentation.ui.screens.accounts.vendors.VendorsScr
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.banks.BanksViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.customers.CustomersViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.suppliers.SuppliersViewModel
+import com.graphees.statspos.presentation.viewmodels.accounts.vendors.VendorsViewModel
 import com.graphees.statspos.utils.HP
 import kotlinx.serialization.Serializable
 
@@ -235,6 +244,16 @@ private fun Home(
     onBankStatementClick: (Accounts) -> Unit,
     onBack: () -> Unit,
 ) {
+    val customersViewModel = hiltViewModel<CustomersViewModel>()
+    val vendorsViewModel = hiltViewModel<VendorsViewModel>()
+    val suppliersViewModel = hiltViewModel<SuppliersViewModel>()
+    val banksViewModel = hiltViewModel<BanksViewModel>()
+
+    val customersState by customersViewModel.state.collectAsStateWithLifecycle()
+    val vendorsState by vendorsViewModel.state.collectAsStateWithLifecycle()
+    val suppliersState by suppliersViewModel.state.collectAsStateWithLifecycle()
+    val banksState by banksViewModel.state.collectAsStateWithLifecycle()
+
     val tabs = buildList {
         if (HP.userRights.customers == true) add("Customers")
         if (HP.userRights.vendors == true) add("Vendors")
@@ -255,6 +274,23 @@ private fun Home(
                     onBack()
                 },
                 title = "Accounts",
+                subTitle = when (tabs[pagerState.currentPage]) {
+                    "Customers" -> {
+                        "Total Customers: ${customersState.totalCustomers}"
+                    }
+                    "Vendors" -> {
+                        "Total Vendors: ${vendorsState.totalVendors}"
+                    }
+                    "Suppliers" -> {
+                        "Total Suppliers: ${suppliersState.totalSuppliers}"
+                    }
+                    "Banks" -> {
+                        "Total Banks: ${banksState.totalBanks}"
+                    }
+                    else -> {
+                        ""
+                    }
+                },
                 actions = {
                     Row {
                         IconButton(
@@ -292,24 +328,28 @@ private fun Home(
                     "Customers" ->
                         CustomersScreen(
                             sharedViewModel = sharedViewModel,
+                            viewModel = customersViewModel,
                             onAddButtonClick = onAddCustomerClick,
                             onLedgerClick = onLedgerClick,
                         )
                     "Vendors" ->
                         VendorsScreen(
                             sharedViewModel = sharedViewModel,
+                            viewModel = vendorsViewModel,
                             onAddButtonClick = onAddVendorClick,
                             onLedgerClick = onLedgerClick,
                         )
                     "Suppliers" ->
                         SuppliersScreen (
                             sharedViewModel = sharedViewModel,
+                            viewModel = suppliersViewModel,
                             onAddButtonClick = onAddSupplierClick,
                             onLedgerClick = onLedgerClick,
                         )
                     "Banks" ->
                         BanksScreen (
                             sharedViewModel = sharedViewModel,
+                            viewModel = banksViewModel,
                             onAddButtonClick = onAddBankClick,
                             onBankStatementClick = onBankStatementClick,
                         )

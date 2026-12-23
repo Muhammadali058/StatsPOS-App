@@ -35,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -109,14 +110,31 @@ val BOTTOM_DESTINATIONS = mapOf(
 fun TopAppBar(
     modifier: Modifier = Modifier,
     title: String = "StatsPOS",
+    subTitle: String = "",
     navigationIcon: ImageVector = Icons.Default.ArrowBack,
     actions: @Composable RowScope.() -> Unit = {},
     onNavigationClick: () -> Unit
 ) {
     TopAppBar(
         modifier = modifier,
+//        expandedHeight = 72.dp,
         title = {
-            Text(title)
+            Column(
+                modifier = Modifier,
+            ) {
+                Text(
+                    text = title,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                if(subTitle.isNotEmpty()) {
+                    Text(
+                        text = subTitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(.9f)
+                    )
+                }
+            }
         },
         navigationIcon = {
             IconButton(onClick = onNavigationClick) {

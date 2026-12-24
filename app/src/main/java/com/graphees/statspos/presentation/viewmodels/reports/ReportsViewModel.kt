@@ -11,6 +11,7 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.get
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.graphees.statspos.domain.models.accounts.Accounts
 import com.graphees.statspos.domain.models.items.Items
 import com.graphees.statspos.domain.models.reports.sales.SalesItemsReport
 import com.graphees.statspos.utils.getListOf
@@ -36,6 +37,8 @@ class ReportsViewModel @Inject constructor(
         val lowStockItems:List<Items> = emptyList(),
         val mostSellingItems:List<SalesItemsReport> = emptyList(),
         val lessSellingItems:List<SalesItemsReport> = emptyList(),
+        val duePayments:List<Accounts> = emptyList(),
+        val totalDuePayments: Double = 0.0,
 
         val isLoading: Boolean = false,
         val error: String? = null,
@@ -160,6 +163,8 @@ class ReportsViewModel @Inject constructor(
                     val lowStockItems = Gson().getListOf<Items>(result.data.get("lowStockItems").asJsonObject.get("rows").asJsonArray)
                     val mostSellingItems = Gson().getListOf<SalesItemsReport>(result.data.get("mostSellingItems").asJsonObject.get("rows").asJsonArray)
                     val lessSellingItems = Gson().getListOf<SalesItemsReport>(result.data.get("lessSellingItems").asJsonObject.get("rows").asJsonArray)
+                    val duePayments = Gson().getListOf<Accounts>(result.data.get("duePayments").asJsonObject.get("rows").asJsonArray)
+                    val totalDuePayments = result.data.get("duePayments").asJsonObject.get("total").asJsonObject.get("grandTotal").asDouble
 
                     state.update {
                         it.copy(
@@ -167,6 +172,8 @@ class ReportsViewModel @Inject constructor(
                             lowStockItems = lowStockItems,
                             mostSellingItems = mostSellingItems,
                             lessSellingItems = lessSellingItems,
+                            duePayments = duePayments,
+                            totalDuePayments = totalDuePayments,
                         )
                     }
                 }

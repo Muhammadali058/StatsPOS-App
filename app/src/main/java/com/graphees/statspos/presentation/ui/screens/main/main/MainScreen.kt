@@ -32,6 +32,7 @@ import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.accounts.AccountsScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.CashAccountScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.account_categories.AccountCategoriesScreen
+import com.graphees.statspos.presentation.ui.screens.accounts.customers.AddUpdateCustomerScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.EntriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.expenses.ExpensesScreen
 import com.graphees.statspos.presentation.ui.screens.items.AddUpdateItemScreen
@@ -212,6 +213,22 @@ fun MainScreen(
                     onBack = {
                         backStack.removeLastOrNull()
                     }
+                )
+            }
+            entry<TopRoutes.AddUpdateCustomer> { key ->
+                AddUpdateCustomerScreen (
+                    sharedViewModel = sharedViewModel,
+                    updateId = key.updateId,
+                    isUpdate = key.isUpdate,
+                    onUpgradeClick = {
+                        navigate(TopRoutes.Payment)
+                    },
+                    onHelpClick = {
+                        navigate(TopRoutes.Help)
+                    },
+                    onBack = {
+                        backStack.removeLastOrNull()
+                    },
                 )
             }
             entry<TopRoutes.UpdateUser> {

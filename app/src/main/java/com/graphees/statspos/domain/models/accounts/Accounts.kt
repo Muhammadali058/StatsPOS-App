@@ -36,6 +36,8 @@ data class Accounts(
     val dueDays: Int? = null,
     var isCredit: Boolean? = null,
 
+    var dueDate: String? = null,
+
     var imageUrl: String? = null,
 
     val clientId: Int? = null,
@@ -49,4 +51,7 @@ data class Accounts(
     var subBankName: String? = null,
     var subExpenseName: String? = null,
     var categoryName: String? = null,
+
+    var balance: Double? = null,
+    var days: Int? = null,
 )

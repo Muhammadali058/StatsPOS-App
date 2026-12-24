@@ -1,7 +1,8 @@
 package com.graphees.statspos.presentation.ui.screens.main.main
 
 import android.app.Activity
-import android.util.Log
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
@@ -79,7 +80,6 @@ import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
 import com.graphees.statspos.domain.models.reports.MainReport
-import com.graphees.statspos.presentation.ui.components.AppButton
 import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -104,6 +104,8 @@ import com.graphees.statspos.presentation.ui.screens.main.main.home.ItemsToExpir
 import com.graphees.statspos.presentation.ui.screens.main.main.home.LessSellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.LowStockItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.MostSellingItemsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.PendingPaymentsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.extras.createPaymentReminderImage
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
 import com.graphees.statspos.presentation.ui.screens.reports.TodayAccounts
@@ -117,6 +119,7 @@ import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.Navigator
 import com.graphees.statspos.presentation.ui.utils.rememberNavigationState
+import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
 import com.graphees.statspos.presentation.ui.utils.toEntries
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.items.ItemsViewModel
@@ -309,15 +312,19 @@ fun HomeScreen(
                         BottomRoutes.Items -> {
                             "Items"
                         }
+
                         BottomRoutes.Sales -> {
                             "Sales"
                         }
+
                         BottomRoutes.Purchase -> {
                             "Purchase"
                         }
+
                         BottomRoutes.Reports -> {
                             "Reports"
                         }
+
                         else -> {
                             "StatsPOS"
                         }
@@ -326,27 +333,33 @@ fun HomeScreen(
                         BottomRoutes.Items -> {
                             "Total Items: ${itemsState.totalItems}"
                         }
+
                         BottomRoutes.Sales -> {
                             when (salesPagerState.currentPage) {
                                 0 ->
                                     "Pending Bills: ${salesPendingBillsState.totalBills}"
+
                                 else -> {
                                     "Posted Bills: ${salesPostedBillsState.totalBills}"
                                 }
                             }
                         }
+
                         BottomRoutes.Purchase -> {
                             when (purchasePagerState.currentPage) {
                                 0 ->
                                     "Pending Bills: ${purchasePendingBillsState.totalBills}"
+
                                 else -> {
                                     "Posted Bills: ${purchasePostedBillsState.totalBills}"
                                 }
                             }
                         }
+
                         BottomRoutes.Reports -> {
                             ""
                         }
+
                         else -> {
                             ""
                         }
@@ -865,16 +878,29 @@ fun NavigationDrawer(
     }
 }
 
+fun Context.findActivity(): Activity {
+    var context = this
+    while (context is ContextWrapper) {
+        if (context is Activity) return context
+        context = context.baseContext
+    }
+    error("Activity not found")
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun HomeBody(
     onTopRouteClick: (TopRoutes) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val activity = context.findActivity()
+
     val viewModel = hiltViewModel<ReportsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -903,7 +929,6 @@ private fun HomeBody(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-//                .padding(ConstantPaddings.BODY_HORIZONTAL),
         ) {
             PullToRefreshLayout(
                 isRefreshing = state.isLoading,
@@ -919,7 +944,7 @@ private fun HomeBody(
                 ) {
                     item {
                         Spacer(Modifier.height(8.dp))
-                        HomeGrid3 (
+                        HomeGrid3(
                             modifier = Modifier
                                 .padding(ConstantPaddings.BODY_HORIZONTAL),
                             items = listOf(
@@ -994,6 +1019,32 @@ private fun HomeBody(
                                 .fillMaxWidth()
                                 .padding(ConstantPaddings.BODY_HORIZONTAL)
                         ) {
+                            if (HP.userRights.accountsReport == true) {
+                                Spacer(Modifier.height(12.dp))
+                                PendingPaymentsCard(
+                                    items = state.duePayments,
+                                    grandTotal = state.totalDuePayments,
+                                    onCustomerClick = { account ->
+                                        onTopRouteClick(TopRoutes.AddUpdateCustomer(account.id!!, true))
+                                    },
+                                    onWhatsappClick = { account->
+                                        scope.launch {
+                                            val imageFile = createPaymentReminderImage(
+                                                activity = activity,
+                                                account = account
+                                            )
+
+                                            shareFileToWhatsApp(
+                                                context = context,
+                                                file = imageFile,
+                                                contact = account.contact.toString()
+                                            )
+                                        }
+                                    }
+                                )
+                                Spacer(Modifier.height(12.dp))
+                            }
+
                             MostSellingItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()

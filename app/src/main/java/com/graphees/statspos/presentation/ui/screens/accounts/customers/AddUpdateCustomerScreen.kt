@@ -48,6 +48,7 @@ import com.graphees.statspos.presentation.ui.components.ExpandableSection
 import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.DateTextbox
 import com.graphees.statspos.presentation.ui.components.TextboxOutlined
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
@@ -61,6 +62,7 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import okhttp3.MultipartBody
+import java.time.LocalDate
 
 @Composable
 fun AddUpdateCustomerScreen(
@@ -118,7 +120,7 @@ fun AddUpdateCustomerScreen(
             onDismiss = {
                 showErrorDialog = false
 
-                if(state.error!!.contains("upgrade to premium", ignoreCase = true))
+                if (state.error!!.contains("upgrade to premium", ignoreCase = true))
                     showUpgradeToPremiumSheet = true
             },
         )
@@ -232,13 +234,15 @@ fun AddUpdateCustomerScreen(
                         city = state.city,
                         address = state.address,
                         openingBalance = state.openingBalance,
-                        showOpeningBalance = !isUpdate,
+                        dueDate = state.dueDate,
+                        isUpdate = !isUpdate,
 
                         onAccountNameChange = viewModel::onAccountNameChange,
                         onContactChange = viewModel::onContactChange,
                         onCityChange = viewModel::onCityChange,
                         onAddressChange = viewModel::onAddressChange,
                         onOpeningBalanceChange = viewModel::onOpeningBalanceChange,
+                        onDueDateChange = viewModel::onDueDateChange,
                     )
 
                     Tax(
@@ -322,15 +326,17 @@ private fun Basic(
     city: String,
     address: String,
     openingBalance: String,
-    showOpeningBalance: Boolean,
+    dueDate: LocalDate,
+    isUpdate: Boolean,
 
     onAccountNameChange: (String) -> Unit,
     onContactChange: (String) -> Unit,
     onCityChange: (String) -> Unit,
     onAddressChange: (String) -> Unit,
     onOpeningBalanceChange: (String) -> Unit,
+    onDueDateChange: (LocalDate) -> Unit,
 ) {
-    Column (
+    Column(
         modifier = Modifier
             .padding(ConstantPaddings.BODY_HORIZONTAL)
     ) {
@@ -374,7 +380,7 @@ private fun Basic(
             },
             singleLine = false,
         )
-        if(showOpeningBalance) {
+        if (isUpdate) {
             TextboxOutlined(
                 value = openingBalance,
                 onValueChange = onOpeningBalanceChange,
@@ -388,6 +394,13 @@ private fun Basic(
                 )
             )
         }
+        DateTextbox(
+            modifier = Modifier
+                .fillMaxWidth(),
+            date = dueDate,
+            onDateChange = onDueDateChange,
+            label = "Due Date"
+        )
     }
 }
 

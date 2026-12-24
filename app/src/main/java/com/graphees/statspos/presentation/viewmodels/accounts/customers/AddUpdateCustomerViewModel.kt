@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -47,6 +48,7 @@ class AddUpdateCustomerViewModel @Inject constructor(
         val disc: String = "",
         val isDiscRsPer: Boolean = HP.settings.isDefaultDiscRs!!,
         val openingBalance: String = "",
+        val dueDate: LocalDate = LocalDate.now().plusDays(7),
 
         val isRetail: Boolean = false,
         val isCredit: Boolean = false,
@@ -143,6 +145,10 @@ class AddUpdateCustomerViewModel @Inject constructor(
 
     fun onEmailChange(value: String) {
         state.update { it.copy(email = value) }
+    }
+
+    fun onDueDateChange(value: LocalDate) {
+        state.update { it.copy(dueDate = value) }
     }
 
     fun onRemarksChange(value: String) {
@@ -338,7 +344,7 @@ class AddUpdateCustomerViewModel @Inject constructor(
             if (state.value.isLoading)
                 return@launch
 
-            if(imageUrl.isEmpty())
+            if (imageUrl.isEmpty())
                 return@launch
 
             beforeRequest()
@@ -369,6 +375,7 @@ class AddUpdateCustomerViewModel @Inject constructor(
             stn = state.value.stn,
             cnic = state.value.cnic,
             dueDays = HP.getIntValue(state.value.dueDays),
+            dueDate = HP.getZonedDate(state.value.dueDate),
 
             categoryId = state.value.categoryId,
             supplierId = state.value.supplierId,
@@ -397,11 +404,12 @@ class AddUpdateCustomerViewModel @Inject constructor(
                 stn = customer.stn.toString(),
                 cnic = customer.cnic.toString(),
                 dueDays = customer.dueDays.toString(),
+                dueDate = HP.toLocalDate(customer.dueDate!!),
 
                 categoryId = customer.categoryId!!,
                 supplierId = customer.supplierId!!,
-                categoryName =  HP.getDropdownNameById(customer.categoryId!!, HP.accountCategories),
-                supplierName =  HP.getDropdownNameById(customer.supplierId!!, HP.suppliers),
+                categoryName = HP.getDropdownNameById(customer.categoryId!!, HP.accountCategories),
+                supplierName = HP.getDropdownNameById(customer.supplierId!!, HP.suppliers),
 
                 disc = customer.disc.toString(),
                 isDiscRsPer = customer.isDiscRsPer!!,
@@ -427,6 +435,7 @@ class AddUpdateCustomerViewModel @Inject constructor(
                 stn = "",
                 cnic = "",
                 dueDays = "",
+                dueDate = LocalDate.now().plusDays(7),
 
                 categoryId = 0L,
                 supplierId = 0L,

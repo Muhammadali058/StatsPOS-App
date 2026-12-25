@@ -186,6 +186,7 @@ fun SalesCustomerBottomSheet(
                 AppAddButton(
                     text = if (isCreatingNewBill) "Create New Bill" else "Save",
                     horizontalPadding = false,
+                    showIcon = false,
                 ) {
                     onClick()
                 }

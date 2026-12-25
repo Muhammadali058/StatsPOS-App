@@ -94,6 +94,7 @@ fun AppAddButton(
     modifier: Modifier = Modifier,
     text: String = "Add",
     horizontalPadding: Boolean = true,
+    showIcon: Boolean = true,
     onClick: () -> Unit
 ) {
     Column(
@@ -117,11 +118,13 @@ fun AppAddButton(
                     .fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
             ) {
-                AppIcon(
-                    icon = R.drawable.add,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    size = 22.dp,
-                )
+                if(showIcon) {
+                    AppIcon(
+                        icon = R.drawable.add,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        size = 22.dp,
+                    )
+                }
                 Spacer(Modifier.width(12.dp))
                 Text(
                     modifier = Modifier,

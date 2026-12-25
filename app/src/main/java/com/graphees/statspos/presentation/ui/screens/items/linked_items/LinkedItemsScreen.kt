@@ -57,7 +57,6 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LinkedItemsScreen(
     sharedViewModel: SharedViewModel,

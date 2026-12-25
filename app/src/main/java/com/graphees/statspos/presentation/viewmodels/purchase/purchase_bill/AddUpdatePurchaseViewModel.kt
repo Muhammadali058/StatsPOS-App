@@ -440,7 +440,8 @@ class AddUpdatePurchaseViewModel @Inject constructor(
                     HP.purchaseType
                 ),
 
-                date = if (state.value.isPostedBill) HP.toLocalDate(purchase.date!!) else LocalDate.now(),
+//                date = if (state.value.isPostedBill) HP.toLocalDate(purchase.date!!) else LocalDate.now(),
+                date = HP.toLocalDate(purchase.date!!),
             )
         }
 

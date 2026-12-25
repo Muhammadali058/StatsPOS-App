@@ -47,6 +47,7 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.purchase.Purchase
 import com.graphees.statspos.domain.models.purchase.PurchaseBillItems
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
 import com.graphees.statspos.presentation.ui.components.AppIcon
@@ -66,6 +67,7 @@ import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
@@ -269,7 +271,7 @@ private fun Home(
             onDismiss = {
                 showErrorDialog = false
 
-                if(purchaseState.error!!.contains("upgrade to premium", ignoreCase = true))
+                if (purchaseState.error!!.contains("upgrade to premium", ignoreCase = true))
                     showUpgradeToPremiumSheet = true
             },
         )
@@ -383,10 +385,13 @@ private fun Home(
                     showBottomSheet = false
                 },
             ) {
-                PurchaseVendorBottomSheet (
+                PurchaseVendorBottomSheet(
                     purchaseViewModel = purchaseViewModel,
                     onClick = {
                         showBottomSheet = false
+                        purchaseViewModel.tempClose {
+                            sharedViewModel.notifyBillSaved()
+                        }
                     },
                 )
             }
@@ -427,17 +432,7 @@ private fun Home(
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(ConstantPaddings.BODY_HORIZONTAL)
                     ) {
-//                        if(HP.appSettings.onlinePrints == true) {
-//                            AppSwitch(
-//                                modifier = Modifier
-//                                    .fillMaxWidth(),
-//                                checked = purchaseState.print,
-//                                onCheckedChange = purchaseViewModel::onPrintChange,
-//                                label = "Print"
-//                            )
-//                            Spacer(Modifier.height(8.dp))
-//                        }
-                        Row{
+                        Row {
                             if (!isPostedBill) {
                                 Box(
                                     modifier = Modifier
@@ -468,7 +463,6 @@ private fun Home(
                                     } else {
                                         AppSaveButton(text = "Post") {
                                             purchaseViewModel.postBill { id ->
-//                                                printBill(id)
                                                 sharedViewModel.notifyBillPosted()
                                                 onBack()
                                             }
@@ -529,7 +523,7 @@ private fun PurchaseBillItemsBody(
     LaunchedEffect(Unit) {
         if (!state.hasLoadedOnce) {
             purchaseItemsViewModel.loadData(purchaseViewModel::updateTotal) {
-                if(purchaseItemsViewModel.state.value.list.isEmpty()) {
+                if (purchaseItemsViewModel.state.value.list.isEmpty()) {
                     onAddButtonClick(0L, false, getPurchaseObject())
                 }
             }
@@ -570,77 +564,73 @@ private fun PurchaseBillItemsBody(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton {
-                onAddButtonClick(0L, false, getPurchaseObject())
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBoxNew(
+                    value = state.search,
+                    onValueChange = {
+                        purchaseItemsViewModel.onSearchChange(
+                            it,
+                            purchaseViewModel::updateTotal
+                        )
+                    },
+                    onSearchClick = {
+                        purchaseItemsViewModel.loadData(purchaseViewModel::updateTotal)
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-//                    SearchBox(
-//                        value = state.search,
-//                        onValueChange = {
-//                            purchaseItemsViewModel.onSearchChange(
-//                                it,
-//                                purchaseViewModel::updateTotal
-//                            )
-//                        },
-//                        onSearchClick = {
-//                            purchaseItemsViewModel.loadData(purchaseViewModel::updateTotal)
-//                            keyboardController?.hide()
-//                        },
-//                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            purchaseItemsViewModel.loadData(purchaseViewModel::updateTotal)
-                        },
-                        items = state.list,
-                        onItemClick = { purchaseBillItem ->
-                            onAddButtonClick(purchaseBillItem.id!!, true, getPurchaseObject())
-                        },
-                        onDeleteClick = { purchaseBillItem ->
-                            selectedId = purchaseBillItem.id!!
-                            showDeleteDialog = true
-                        },
-                    )
-                }
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        purchaseItemsViewModel.loadData(purchaseViewModel::updateTotal)
+                    },
+                    items = state.list,
+                    onItemClick = { purchaseBillItem ->
+                        onAddButtonClick(purchaseBillItem.id!!, true, getPurchaseObject())
+                    },
+                    onDeleteClick = { purchaseBillItem ->
+                        selectedId = purchaseBillItem.id!!
+                        showDeleteDialog = true
+                    },
+                )
+            }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .padding(vertical = 8.dp)
-                ) {
-                    HeadingMedium(text = "Items: ")
-                    LabelMedium(text = state.totalItems.toString())
+            AppAddButton(
+                text = "Add Item",
+            ) {
+                onAddButtonClick(0L, false, getPurchaseObject())
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(ConstantPaddings.BODY_HORIZONTAL)
+                    .padding(vertical = 8.dp)
+            ) {
+                HeadingMedium(text = "Items: ")
+                LabelMedium(text = state.totalItems.toString())
+                Spacer(Modifier.width(8.dp))
+                HeadingMedium(text = "Qty: ")
+                LabelMedium(text = HP.formatDecimal(state.totalQty))
+                if (HP.settings.saleCartons == true) {
                     Spacer(Modifier.width(8.dp))
-                    HeadingMedium(text = "Qty: ")
-                    LabelMedium(text = HP.formatDecimal(state.totalQty))
-                    if (HP.settings.saleCartons == true) {
-                        Spacer(Modifier.width(8.dp))
-                        HeadingMedium(text = "Crtn: ")
-                        LabelMedium(text = state.totalCrtn.toString())
-                    }
+                    HeadingMedium(text = "Crtn: ")
+                    LabelMedium(text = state.totalCrtn.toString())
                 }
             }
         }

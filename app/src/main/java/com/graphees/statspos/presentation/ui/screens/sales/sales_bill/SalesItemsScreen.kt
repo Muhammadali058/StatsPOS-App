@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,6 +49,7 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.sales.Sales
 import com.graphees.statspos.domain.models.sales.SalesBillItems
 import com.graphees.statspos.domain.models.sales.SalesBills
+import com.graphees.statspos.presentation.ui.components.AppAddButton
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
@@ -70,6 +72,7 @@ import com.graphees.statspos.presentation.ui.components.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
@@ -294,7 +297,7 @@ private fun Home(
             onDismiss = {
                 showErrorDialog = false
 
-                if(salesState.error!!.contains("upgrade to premium", ignoreCase = true))
+                if (salesState.error!!.contains("upgrade to premium", ignoreCase = true))
                     showUpgradeToPremiumSheet = true
             },
         )
@@ -463,6 +466,9 @@ private fun Home(
                     },
                     onClick = {
                         showBottomSheet = false
+                        salesViewModel.tempClose {
+                            sharedViewModel.notifyBillSaved()
+                        }
                     },
                 )
             }
@@ -503,7 +509,7 @@ private fun Home(
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(ConstantPaddings.BODY_HORIZONTAL)
                     ) {
-                        if(HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
+                        if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
                             AppSwitch(
                                 modifier = Modifier
                                     .fillMaxWidth(),
@@ -573,6 +579,7 @@ private fun SalesBillItemsBody(
     onAddButtonClick: (Long, Boolean, Sales) -> Unit,
 ) {
     val context = LocalContext.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val salesState by salesViewModel.state.collectAsStateWithLifecycle()
     val state by salesItemsViewModel.state.collectAsStateWithLifecycle()
     val event by salesItemsViewModel.event.collectAsState(UiEvent.Idle)
@@ -644,78 +651,74 @@ private fun SalesBillItemsBody(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            AppFloatingActionButton {
-                onAddButtonClick(0L, false, getSalesObject())
-            }
-        },
-    ) { innerPadding ->
-        Box(Modifier.padding(innerPadding))
-
-        Box(
-            Modifier
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        Column(
+            modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f)
             ) {
-                Column(
+                SearchBoxNew(
+                    value = state.search,
+                    onValueChange = {
+                        salesItemsViewModel.onSearchChange(it, salesViewModel::updateTotal)
+                    },
+                    onSearchClick = {
+                        salesItemsViewModel.loadData(salesViewModel::updateTotal)
+                        keyboardController?.hide()
+                    },
+                )
+                BodyList(
                     modifier = Modifier
                         .weight(1f)
-                ) {
-//                    SearchBox(
-//                        value = state.search,
-//                        onValueChange = {
-//                            salesItemsViewModel.onSearchChange(it, salesViewModel::updateTotal)
-//                        },
-//                        onSearchClick = {
-//                            salesItemsViewModel.loadData(salesViewModel::updateTotal)
-//                            keyboardController?.hide()
-//                        },
-//                    )
-                    BodyList(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL),
-                        isRefreshing = state.isLoading,
-                        onRefresh = {
-                            salesItemsViewModel.loadData(salesViewModel::updateTotal)
-                        },
-                        items = state.list,
-                        onItemClick = { salesBillItem ->
-                            onAddButtonClick(salesBillItem.id!!, true, getSalesObject())
-                        },
-                        onDeleteClick = { salesBillItem ->
-                            selectedId = salesBillItem.id!!
-                            showDeleteDialog = true
-                        },
-                    )
-                }
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
+                    isRefreshing = state.isLoading,
+                    onRefresh = {
+                        salesItemsViewModel.loadData(salesViewModel::updateTotal)
+                    },
+                    items = state.list,
+                    onItemClick = { salesBillItem ->
+                        onAddButtonClick(salesBillItem.id!!, true, getSalesObject())
+                    },
+                    onDeleteClick = { salesBillItem ->
+                        selectedId = salesBillItem.id!!
+                        showDeleteDialog = true
+                    },
+                )
+            }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .padding(vertical = 8.dp)
-                ) {
-                    HeadingMedium(text = "Items: ")
-                    LabelMedium(text = state.totalItems.toString())
+            AppAddButton(
+                text = "Add Item",
+            ) {
+                onAddButtonClick(0L, false, getSalesObject())
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(ConstantPaddings.BODY_HORIZONTAL)
+                    .padding(vertical = 8.dp)
+            ) {
+                HeadingMedium(text = "Items: ")
+                LabelMedium(text = state.totalItems.toString())
+                Spacer(Modifier.width(8.dp))
+                HeadingMedium(text = "Qty: ")
+                LabelMedium(text = HP.formatDecimal(state.totalQty))
+                if (HP.settings.saleCartons == true) {
                     Spacer(Modifier.width(8.dp))
-                    HeadingMedium(text = "Qty: ")
-                    LabelMedium(text = HP.formatDecimal(state.totalQty))
-                    if (HP.settings.saleCartons == true) {
-                        Spacer(Modifier.width(8.dp))
-                        HeadingMedium(text = "Crtn: ")
-                        LabelMedium(text = state.totalCrtn.toString())
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    HeadingMedium(text = "Disc: ")
-                    LabelMedium(text = HP.formatDecimal(state.totalItemDisc))
+                    HeadingMedium(text = "Crtn: ")
+                    LabelMedium(text = state.totalCrtn.toString())
                 }
+                Spacer(Modifier.width(8.dp))
+                HeadingMedium(text = "Disc: ")
+                LabelMedium(text = HP.formatDecimal(state.totalItemDisc))
             }
         }
     }

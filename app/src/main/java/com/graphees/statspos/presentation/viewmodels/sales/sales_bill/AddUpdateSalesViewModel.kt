@@ -515,7 +515,8 @@ class AddUpdateSalesViewModel @Inject constructor(
                 isRetail = sale.isRetail!!,
                 isEstimatedBill = sale.isEstimatedBill!!,
 
-                date = if (state.value.isPostedBill) HP.toLocalDateTime(sale.date!!) else LocalDate.now(),
+//                date = if (state.value.isPostedBill) HP.toLocalDateTime(sale.date!!) else LocalDate.now(),
+                date = HP.toLocalDateTime(sale.date!!),
                 dueDate = HP.toLocalDate(sale.dueDate!!),
 
                 paymentEnabled = !(state.value.isPostedBill && sale.salesOn!! == 2),

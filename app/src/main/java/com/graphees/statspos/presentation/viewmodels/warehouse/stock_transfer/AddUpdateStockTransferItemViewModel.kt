@@ -336,9 +336,10 @@ class AddUpdateStockTransferItemViewModel @Inject constructor(
     // endregion
 
     // region Others
-    private fun resultError(error: String?) {
-        state.update { it.copy(isLoading = false) }
-        showError(error)
+    
+private fun resultError(error: String?) {
+        state.update { it.copy(isLoading = false, error = error) }
+        onEvent(UiEvent.ShowError(error ?: ""))
     }
 
     private fun resultInformation(message: String?) {

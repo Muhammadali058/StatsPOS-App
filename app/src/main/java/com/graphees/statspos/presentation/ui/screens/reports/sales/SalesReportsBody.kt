@@ -47,11 +47,9 @@ import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.ReportCard
 import com.graphees.statspos.presentation.ui.components.ShowReportIcon
 import com.graphees.statspos.presentation.ui.components.SubDropdown
-import com.graphees.statspos.presentation.ui.components.TrendChart
 import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsDateBox
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsItemnameBox
-import com.graphees.statspos.presentation.ui.screens.reports.TodaySales
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -310,13 +308,13 @@ fun SalesReportsBody(
 //                        totalSales = state.mainReport.totalSales,
 //                        totalSalesBills = state.mainReport.totalSalesBills,
 //                    )
-                    Spacer(Modifier.height(12.dp))
-                    TrendChart(
-                        chartFor = "Sales",
-                        chartReport = state.chartReport,
-                        chartDuration = state.chartDuration,
-                        onChartDurationChange = viewModel::onChartDurationChange
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TrendChart(
+//                        chartFor = "Sales",
+//                        chartReport = state.chartReport,
+//                        chartDuration = state.chartDuration,
+//                        onChartDurationChange = viewModel::onChartDurationChange
+//                    )
                     Spacer(Modifier.height(12.dp))
                     ReportCard(
                         heading = "Detailed Reports",

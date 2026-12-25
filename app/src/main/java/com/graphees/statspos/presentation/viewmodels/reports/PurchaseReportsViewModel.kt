@@ -135,11 +135,6 @@ class PurchaseReportsViewModel @Inject constructor(
     }
     // endregion
 
-    init {
-        loadMainReport()
-        loadChartReport()
-    }
-
     // region onChangeMethods
     fun onItemnameChange(value: String) {
         state.update {
@@ -208,12 +203,12 @@ class PurchaseReportsViewModel @Inject constructor(
 
     fun onFromDateChange(value: LocalDate) {
         state.update { it.copy(fromDate = value) }
-        loadMainReport()
+//        loadMainReport()
     }
 
     fun onToDateChange(value: LocalDate) {
         state.update { it.copy(toDate = value) }
-        loadMainReport()
+//        loadMainReport()
     }
 
     fun onPurchaseTypeChange(value: DropdownItem) {
@@ -242,6 +237,10 @@ class PurchaseReportsViewModel @Inject constructor(
     }
 
     // endregion
+
+    init {
+        loadChartReport()
+    }
 
     // region Button Clicks
     fun onTotalBillsClick(onSuccess: (List<PurchaseBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {
@@ -387,12 +386,12 @@ class PurchaseReportsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    private fun loadMainReport() {
+    fun loadMainReport(onSuccess: ()->Unit = {}) {
         viewModelScope.launch {
-//            if (state.value.isLoading)
-//                return@launch
-//
-//            beforeRequest()
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
 
             val params = JsonObject().apply {
                 addProperty("fromDate", HP.getZonedDate(state.value.fromDate))
@@ -403,7 +402,7 @@ class PurchaseReportsViewModel @Inject constructor(
                 is Resource.Error -> resultError(result.error)
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {
-//                    resultSuccess()
+                    resultSuccess()
 
                     val mainReport = Gson().get<MainReport>(result.data.asJsonObject)
 
@@ -412,17 +411,18 @@ class PurchaseReportsViewModel @Inject constructor(
                             mainReport = mainReport,
                         )
                     }
+                    onSuccess()
                 }
             }
         }
     }
 
-    private fun loadChartReport() {
+    fun loadChartReport(onSuccess: ()->Unit = {}) {
         viewModelScope.launch {
-//            if (state.value.isLoading)
-//                return@launch
-//
-//            beforeRequest()
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
 
             val params = getChartParams()
             val result = when (state.value.chartDuration.id) {
@@ -452,7 +452,7 @@ class PurchaseReportsViewModel @Inject constructor(
                 is Resource.Error -> resultError(result.error)
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {
-//                    resultSuccess()
+                    resultSuccess()
 
                     val chartReport = result.data.asJsonArray.map { obj ->
                         val date = obj.asJsonObject.get("date").asString
@@ -483,6 +483,7 @@ class PurchaseReportsViewModel @Inject constructor(
                             chartReport = chartReport,
                         )
                     }
+                    onSuccess()
                 }
             }
         }
@@ -643,9 +644,10 @@ class PurchaseReportsViewModel @Inject constructor(
 // endregion
 
     // region Others
-    private fun resultError(error: String?) {
-        state.update { it.copy(isLoading = false) }
-        showError(error)
+    
+private fun resultError(error: String?) {
+        state.update { it.copy(isLoading = false, error = error) }
+        onEvent(UiEvent.ShowError(error ?: ""))
     }
 
     private fun resultInformation(message: String?) {

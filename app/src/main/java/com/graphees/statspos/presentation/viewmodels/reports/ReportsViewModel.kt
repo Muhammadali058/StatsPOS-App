@@ -104,8 +104,9 @@ class ReportsViewModel @Inject constructor(
     // endregion
 
     init {
-        loadDashboardReport()
-        loadHomeReport()
+        loadMainReports{
+            loadHomeReport()
+        }
     }
 
     // region onChangeMethods
@@ -113,10 +114,10 @@ class ReportsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    fun loadDashboardReport() {
+    fun loadMainReports(onSuccess: ()->Unit = {}) {
         viewModelScope.launch {
-//            if (state.value.isLoading)
-//                return@launch
+            if (state.value.isLoading)
+                return@launch
 
             beforeRequest()
 
@@ -136,15 +137,17 @@ class ReportsViewModel @Inject constructor(
                             mainReport = mainReport,
                         )
                     }
+
+                    onSuccess()
                 }
             }
         }
     }
 
-    fun loadHomeReport() {
+    fun loadHomeReport(onSuccess: ()->Unit = {}) {
         viewModelScope.launch {
-//            if (state.value.isLoading)
-//                return@launch
+            if (state.value.isLoading)
+                return@launch
 
             beforeRequest()
 
@@ -176,6 +179,8 @@ class ReportsViewModel @Inject constructor(
                             totalDuePayments = totalDuePayments,
                         )
                     }
+
+                    onSuccess()
                 }
             }
         }
@@ -184,8 +189,8 @@ class ReportsViewModel @Inject constructor(
 
     // region Others
     private fun resultError(error: String?) {
-        state.update { it.copy(isLoading = false) }
-        showError(error)
+        state.update { it.copy(isLoading = false, error = error) }
+        onEvent(UiEvent.ShowError(error ?: ""))
     }
 
     private fun resultInformation(message: String?) {

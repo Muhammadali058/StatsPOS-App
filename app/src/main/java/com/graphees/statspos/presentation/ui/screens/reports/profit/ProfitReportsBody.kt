@@ -51,8 +51,6 @@ import com.graphees.statspos.presentation.ui.components.TrendChart
 import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsDateBox
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsItemnameBox
-import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
-import com.graphees.statspos.presentation.ui.screens.reports.sales.salesSummaryReport
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -310,13 +308,13 @@ fun ProfitReportsBody(
 //                        margin = state.mainReport.margin,
 //                        netProfit = state.mainReport.netProfit,
 //                    )
-                    Spacer(Modifier.height(12.dp))
-                    TrendChart(
-                        chartFor = "Profit",
-                        chartReport = state.chartReport,
-                        chartDuration = state.chartDuration,
-                        onChartDurationChange = viewModel::onChartDurationChange
-                    )
+//                    Spacer(Modifier.height(12.dp))
+//                    TrendChart(
+//                        chartFor = "Profit",
+//                        chartReport = state.chartReport,
+//                        chartDuration = state.chartDuration,
+//                        onChartDurationChange = viewModel::onChartDurationChange
+//                    )
                     Spacer(Modifier.height(12.dp))
                     ReportCard(
                         heading = "Detailed Reports",

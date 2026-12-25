@@ -3,6 +3,7 @@ package com.graphees.statspos.utils
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.util.Log
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast

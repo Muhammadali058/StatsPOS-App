@@ -444,7 +444,7 @@ fun TextboxBasic(
             .height(height),
         shape = shape,
         color = backgroundColor,
-        shadowElevation = 6.dp,
+        shadowElevation = 4.dp,
         tonalElevation = 0.dp
     ) {
         Box(

@@ -1,0 +1,162 @@
+package com.graphees.statspos.presentation.ui.screens.main.main.home.reports
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.graphees.statspos.R
+import com.graphees.statspos.presentation.ui.components.AppHorizontalDivider
+import com.graphees.statspos.presentation.ui.components.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.HomeReportCard
+import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.TrendChartNew
+import com.graphees.statspos.presentation.ui.screens.reports.TodayBox
+import com.graphees.statspos.presentation.viewmodels.reports.PurchaseReportsViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
+import com.graphees.statspos.presentation.viewmodels.reports.SalesReportsViewModel
+import com.graphees.statspos.utils.HP
+import com.graphees.statspos.utils.UiEvent
+import com.graphees.statspos.utils.checkEvent
+
+@Composable
+fun PurchaseReportCard(
+    reportsViewModel: ReportsViewModel,
+    isRefreshing: Boolean,
+    afterRefresh: () -> Unit,
+) {
+    val reportsState by reportsViewModel.state.collectAsStateWithLifecycle()
+
+    val viewModel = hiltViewModel<PurchaseReportsViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val event by viewModel.event.collectAsState(UiEvent.Idle)
+    val snackbarHostState = remember { SnackbarHostState() }
+    var showErrorDialog by remember { mutableStateOf(false) }
+    LaunchedEffect(event) {
+        checkEvent(
+            event = event,
+            snackbarHostState = snackbarHostState,
+            viewModelIdleEvent = viewModel::onEvent,
+            onError = {
+                showErrorDialog = true
+            }
+        )
+    }
+
+    if (showErrorDialog) {
+        ErrorDialog(
+            error = state.error,
+            onDismiss = {
+                showErrorDialog = false
+            },
+        )
+    }
+
+    LaunchedEffect(isRefreshing) {
+        if(isRefreshing) {
+            reportsViewModel.loadMainReports{
+                viewModel.loadChartReport {
+                    afterRefresh()
+                }
+            }
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize(),
+        ) {
+            HomeReportCard(
+                heading = "Purchase",
+                subHeading = "Summary of purchase",
+                icon = R.drawable.purchase_report,
+            ) {
+                // region Report
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                    ) {
+                        TodayBox(
+                            modifier = Modifier
+                                .weight(1f),
+                            text = "Cash Purchase",
+                            value = "Rs.${HP.formatDecimal(reportsState.mainReport.cashPurchase, numberOfDecimals = 0, addComma = true)}",
+                        )
+                        TodayBox(
+                            modifier = Modifier
+                                .weight(1f),
+                            text = "Credit Purchase",
+                            value = "Rs.${HP.formatDecimal(reportsState.mainReport.creditPurchase, numberOfDecimals = 0, addComma = true)}",
+                        )
+                        TodayBox(
+                            modifier = Modifier
+                                .weight(1f),
+                            text = "Returns",
+                            value = "Rs.${HP.formatDecimal(reportsState.mainReport.purchaseReturns, numberOfDecimals = 0, addComma = true)}",
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                    ) {
+                        TodayBox(
+                            modifier = Modifier
+                                .weight(1f),
+                            text = "Total Purchase",
+                            value = "Rs.${HP.formatDecimal(reportsState.mainReport.totalPurchase, numberOfDecimals = 0, addComma = true)}",
+                        )
+                        TodayBox(
+                            modifier = Modifier
+                                .weight(1f),
+                            text = "Total Invoices",
+                            value = reportsState.mainReport.totalPurchaseBills.toString(),
+                        )
+                    }
+                }
+                // endregion
+
+                AppHorizontalDivider()
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                ) {
+                    TrendChartNew(
+                        chartFor = "Purchase",
+                        chartReport = state.chartReport,
+                        chartDuration = state.chartDuration,
+                        onChartDurationChange = viewModel::onChartDurationChange
+                    )
+                }
+            }
+        }
+
+        if (isRefreshing) {
+            ProgressBarLayout()
+        }
+    }
+}

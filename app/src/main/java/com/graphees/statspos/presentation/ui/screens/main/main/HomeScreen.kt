@@ -1,8 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.main.main
 
 import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
@@ -28,7 +26,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -79,7 +76,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
-import com.graphees.statspos.domain.models.reports.MainReport
 import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
@@ -92,7 +88,6 @@ import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ImageView
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.PullToRefreshLayout
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
 import com.graphees.statspos.presentation.ui.components.SubscriptionExpiredBottomSheet
 import com.graphees.statspos.presentation.ui.components.TopAppBar
 import com.graphees.statspos.presentation.ui.components.TopItem
@@ -106,18 +101,14 @@ import com.graphees.statspos.presentation.ui.screens.main.main.home.LowStockItem
 import com.graphees.statspos.presentation.ui.screens.main.main.home.MostSellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.PendingPaymentsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.extras.createPaymentReminderImage
+import com.graphees.statspos.presentation.ui.screens.main.main.home.reports.HomeReportsCard
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
-import com.graphees.statspos.presentation.ui.screens.reports.TodayAccounts
-import com.graphees.statspos.presentation.ui.screens.reports.TodayCashAccount
-import com.graphees.statspos.presentation.ui.screens.reports.TodayProfit
-import com.graphees.statspos.presentation.ui.screens.reports.TodayPurchase
-import com.graphees.statspos.presentation.ui.screens.reports.TodaySales
-import com.graphees.statspos.presentation.ui.screens.reports.TodayStock
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.Navigator
+import com.graphees.statspos.presentation.ui.utils.findActivity
 import com.graphees.statspos.presentation.ui.utils.rememberNavigationState
 import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
 import com.graphees.statspos.presentation.ui.utils.toEntries
@@ -560,7 +551,7 @@ fun HomeScreen(
                         entries = navigationState.toEntries(
                             entryProvider {
                                 entry<BottomRoutes.Home> {
-                                    HomeBody(
+                                    HomeReportsBodyOld(
                                         onTopRouteClick = { key ->
                                             onTopRouteClick(key)
                                         }
@@ -878,18 +869,9 @@ fun NavigationDrawer(
     }
 }
 
-fun Context.findActivity(): Activity {
-    var context = this
-    while (context is ContextWrapper) {
-        if (context is Activity) return context
-        context = context.baseContext
-    }
-    error("Activity not found")
-}
-
 @Preview(showBackground = true)
 @Composable
-private fun HomeBody(
+private fun HomeReportsBodyOld(
     onTopRouteClick: (TopRoutes) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -933,8 +915,9 @@ private fun HomeBody(
             PullToRefreshLayout(
                 isRefreshing = state.isLoading,
                 onRefresh = {
-                    viewModel.loadHomeReport()
-                    viewModel.loadDashboardReport()
+                    viewModel.loadMainReports{
+                        viewModel.loadHomeReport()
+                    }
                 },
             ) {
                 LazyColumn(
@@ -942,6 +925,7 @@ private fun HomeBody(
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background),
                 ) {
+
                     item {
                         Spacer(Modifier.height(8.dp))
                         HomeGrid3(
@@ -1003,31 +987,26 @@ private fun HomeBody(
                     }
 
                     item {
-                        Reports(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface),
-                            mainReport = state.mainReport,
-                            isRefreshing = state.isLoading,
-                            onRefresh = {
-                                viewModel.loadDashboardReport()
-                            },
-                        )
-
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(ConstantPaddings.BODY_HORIZONTAL)
                         ) {
                             if (HP.userRights.accountsReport == true) {
-                                Spacer(Modifier.height(12.dp))
                                 PendingPaymentsCard(
                                     items = state.duePayments,
                                     grandTotal = state.totalDuePayments,
                                     onCustomerClick = { account ->
-                                        onTopRouteClick(TopRoutes.AddUpdateCustomer(account.id!!, true))
+                                        if (HP.userRights.customers == true) {
+                                            onTopRouteClick(
+                                                TopRoutes.AddUpdateCustomer(
+                                                    account.id!!,
+                                                    true
+                                                )
+                                            )
+                                        }
                                     },
-                                    onWhatsappClick = { account->
+                                    onWhatsappClick = { account ->
                                         scope.launch {
                                             val imageFile = createPaymentReminderImage(
                                                 activity = activity,
@@ -1042,36 +1021,47 @@ private fun HomeBody(
                                         }
                                     }
                                 )
-                                Spacer(Modifier.height(12.dp))
+                                Spacer(Modifier.height(8.dp))
                             }
 
                             MostSellingItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 8.dp),
                                 items = state.mostSellingItems,
                             )
                             LessSellingItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 8.dp),
                                 items = state.lessSellingItems,
                             )
                             ItemsToExpireCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 8.dp),
                                 items = state.itemsToExpire,
                             )
                             LowStockItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 12.dp),
+                                    .padding(vertical = 8.dp),
                                 items = state.lowStockItems,
                             )
                         }
 
                     }
+
+                    item{
+                        Spacer(Modifier.height(8.dp))
+                        HomeReportsCard(
+                            reportsViewModel = viewModel,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.surface),
+                        )
+                    }
+
                 }
             }
         }
@@ -1079,59 +1069,7 @@ private fun HomeBody(
 }
 
 @Composable
-fun HomeTitle(
-    modifier: Modifier = Modifier,
-    title: String,
-    subTitle: String = "",
-    @DrawableRes icon: Int? = null,
-    access: Boolean = true,
-    iconColor: Color = MaterialTheme.colorScheme.primary,
-) {
-    if (access) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
-        ) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(DEFAULT_RADIUS))
-                    .background(iconColor.copy(.1f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (icon != null) {
-                    AppIcon(
-                        modifier = Modifier
-                            .padding(10.dp),
-                        icon = icon,
-                        size = 20.dp,
-                        tint = iconColor,
-                    )
-                }
-            }
-
-            Spacer(Modifier.width(8.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = title,
-                    style = TextStyle(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun HomeGrid3(
+private fun HomeGrid3(
     items: List<TopItem>,
     modifier: Modifier = Modifier,
     onClick: (TopRoutes) -> Unit
@@ -1316,223 +1254,8 @@ fun BranchesList(
 
 }
 
-//            Reports(
-//                modifier = Modifier
-//                    .fillMaxWidth(),
-//                mainReport = state.mainReport,
-//                isRefreshing = state.isLoading,
-//                onRefresh = {
-//                    viewModel.loadMainReport()
-//                },
-//            )
 @Composable
-private fun Reports(
-    modifier: Modifier,
-    mainReport: MainReport,
-    isRefreshing: Boolean,
-    onRefresh: () -> Unit,
-) {
-    if (HP.userRights.reports == true) {
-        val tabs = buildList {
-            if (HP.userRights.salesReport == true) add("Sales")
-            if (HP.userRights.purchaseReport == true) add("Purchase")
-            if (HP.userRights.profitReport == true) add("Profit")
-            if (HP.userRights.stockReport == true) add("Stock")
-            if (HP.userRights.accountsReport == true) add("Accounts")
-            if (HP.userRights.accountsReport == true) add("Cash")
-        }
-
-        val pagerState = rememberPagerState(
-            initialPage = 0,
-            pageCount = { tabs.size }
-        )
-
-        Column(
-            modifier = modifier
-                .fillMaxWidth(),
-        ) {
-            HomeTitle(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .padding(top = 12.dp, bottom = 4.dp),
-                title = "Daily Summary",
-                icon = R.drawable.reports,
-                iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            SegmentedTabsLayoutScrollable(
-                pagerState = pagerState,
-                tabs = tabs,
-                showDivider = false,
-            )
-
-            val tabModifier = Modifier
-                .padding(ConstantPaddings.BODY_HORIZONTAL)
-                .padding(top = 4.dp, bottom = 12.dp)
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) { page ->
-                when (tabs[page]) {
-                    "Sales" ->
-                        TodaySales(
-                            modifier = tabModifier,
-                            cashSales = mainReport.cashSales,
-                            creditSales = mainReport.creditSales,
-                            salesReturns = mainReport.salesReturns,
-                            totalSales = mainReport.totalSales,
-                            totalSalesBills = mainReport.totalSalesBills,
-                        )
-
-                    "Purchase" ->
-                        TodayPurchase(
-                            modifier = tabModifier,
-                            cashPurchase = mainReport.cashPurchase,
-                            creditPurchase = mainReport.creditPurchase,
-                            purchaseReturns = mainReport.purchaseReturns,
-                            totalPurchase = mainReport.totalPurchase,
-                            totalPurchaseBills = mainReport.totalPurchaseBills,
-                        )
-
-                    "Profit" ->
-                        TodayProfit(
-                            modifier = tabModifier,
-                            grossProfit = mainReport.grossProfit,
-                            expenses = mainReport.expenses,
-                            margin = mainReport.margin,
-                            netProfit = mainReport.netProfit,
-                        )
-
-                    "Stock" ->
-                        TodayStock(
-                            modifier = tabModifier,
-                            stockAtCost = mainReport.stockAtCost,
-                            stockAtRetail = mainReport.stockAtRetail,
-                            stockAtWholesale = mainReport.stockAtWholesale,
-                        )
-
-                    "Accounts" ->
-                        TodayAccounts(
-                            modifier = tabModifier,
-                            receipts = mainReport.receipts,
-                            payments = mainReport.payments,
-                            debtors = mainReport.debtors,
-                            creditors = mainReport.creditors,
-                        )
-
-                    "Cash" ->
-                        TodayCashAccount(
-                            modifier = tabModifier,
-                            openingBalance = mainReport.openingBalance,
-                            cashIn = mainReport.cashIn,
-                            cashOut = mainReport.cashOut,
-                            closingBalance = mainReport.closingBalance,
-                        )
-                }
-            }
-        }
-
-//        PullToRefreshLayout(
-//            isRefreshing = isRefreshing,
-//            onRefresh = onRefresh,
-//        ) {
-//            LazyColumn(
-//                modifier = modifier
-//                    .fillMaxWidth()
-//                    .background(MaterialTheme.colorScheme.surface),
-////                verticalArrangement = Arrangement.Top,
-//            ) {
-//                item {
-//                    HomeTitle(
-//                        modifier = Modifier
-//                            .padding(horizontal = 12.dp)
-//                            .padding(top = 12.dp, bottom = 4.dp),
-//                        title = "Daily Summary",
-//                        icon = R.drawable.reports,
-//                        iconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-//                    )
-//                }
-//                item {
-//                    SegmentedTabsLayoutScrollable(
-//                        pagerState = pagerState,
-//                        tabs = tabs,
-//                        showDivider = false,
-//                    )
-//
-//                    val tabModifier = Modifier
-//                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-//                        .padding(top = 4.dp, bottom = 12.dp)
-//                    HorizontalPager(
-//                        state = pagerState,
-//                        modifier = Modifier
-//                            .fillMaxWidth(),
-//                    ) { page ->
-//                        when (tabs[page]) {
-//                            "Sales" ->
-//                                TodaySales(
-//                                    modifier = tabModifier,
-//                                    cashSales = mainReport.cashSales,
-//                                    creditSales = mainReport.creditSales,
-//                                    salesReturns = mainReport.salesReturns,
-//                                    totalSales = mainReport.totalSales,
-//                                    totalSalesBills = mainReport.totalSalesBills,
-//                                )
-//
-//                            "Purchase" ->
-//                                TodayPurchase(
-//                                    modifier = tabModifier,
-//                                    cashPurchase = mainReport.cashPurchase,
-//                                    creditPurchase = mainReport.creditPurchase,
-//                                    purchaseReturns = mainReport.purchaseReturns,
-//                                    totalPurchase = mainReport.totalPurchase,
-//                                    totalPurchaseBills = mainReport.totalPurchaseBills,
-//                                )
-//
-//                            "Profit" ->
-//                                TodayProfit(
-//                                    modifier = tabModifier,
-//                                    grossProfit = mainReport.grossProfit,
-//                                    expenses = mainReport.expenses,
-//                                    margin = mainReport.margin,
-//                                    netProfit = mainReport.netProfit,
-//                                )
-//
-//                            "Stock" ->
-//                                TodayStock(
-//                                    modifier = tabModifier,
-//                                    stockAtCost = mainReport.stockAtCost,
-//                                    stockAtRetail = mainReport.stockAtRetail,
-//                                    stockAtWholesale = mainReport.stockAtWholesale,
-//                                )
-//
-//                            "Accounts" ->
-//                                TodayAccounts(
-//                                    modifier = tabModifier,
-//                                    receipts = mainReport.receipts,
-//                                    payments = mainReport.payments,
-//                                    debtors = mainReport.debtors,
-//                                    creditors = mainReport.creditors,
-//                                )
-//
-//                            "Cash" ->
-//                                TodayCashAccount(
-//                                    modifier = tabModifier,
-//                                    openingBalance = mainReport.openingBalance,
-//                                    cashIn = mainReport.cashIn,
-//                                    cashOut = mainReport.cashOut,
-//                                    closingBalance = mainReport.closingBalance,
-//                                )
-//                        }
-//                    }
-//                }
-//            }
-//        }
-    }
-}
-
-
-@Composable
-fun HomeGrid4(
+private fun HomeGrid4(
     items: List<TopItem>,
     modifier: Modifier = Modifier,
     onClick: (TopRoutes) -> Unit

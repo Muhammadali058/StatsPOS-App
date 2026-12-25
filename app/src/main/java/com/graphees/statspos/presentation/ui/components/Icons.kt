@@ -283,13 +283,21 @@ fun ArrowIconButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    AppIconButton(
+    ListColorIcon(
         modifier = modifier,
-        icon = Icons.Default.ArrowForwardIos,
-        onClick = onClick,
-        buttonSize = 26.dp,
+        icon = R.drawable.arrow_forward,
+        color = green,
+        buttonSize = 24.dp,
         size = 16.dp,
+        onClick = onClick
     )
+//    AppIconButton(
+//        modifier = modifier,
+//        icon = Icons.Default.ArrowForwardIos,
+//        onClick = onClick,
+//        buttonSize = 26.dp,
+//        size = 16.dp,
+//    )
 }
 
 @Composable
@@ -300,7 +308,7 @@ fun PrintIconButton(
     ListColorIcon(
         modifier = modifier,
         icon = R.drawable.ic_print,
-        color = green,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
         buttonSize = 30.dp,
         size = 22.dp,
         onClick = onClick

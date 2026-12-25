@@ -121,10 +121,6 @@ class StockReportsViewModel @Inject constructor(
     }
     // endregion
 
-    init {
-        loadMainReport()
-    }
-
     // region onChangeMethods
     fun onItemnameChange(value: String) {
         state.update {
@@ -252,12 +248,12 @@ class StockReportsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    private fun loadMainReport() {
+    fun loadMainReport(onSuccess: ()->Unit = {}) {
         viewModelScope.launch {
-//            if (state.value.isLoading)
-//                return@launch
-//
-//            beforeRequest()
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
 
             val params = JsonObject().apply {
                 addProperty("date", HP.getZonedDate(LocalDate.now()))
@@ -267,7 +263,7 @@ class StockReportsViewModel @Inject constructor(
                 is Resource.Error -> resultError(result.error)
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {
-//                    resultSuccess()
+                    resultSuccess()
 
                     val mainReport = Gson().get<MainReport>(result.data.asJsonObject)
 
@@ -276,6 +272,8 @@ class StockReportsViewModel @Inject constructor(
                             mainReport = mainReport,
                         )
                     }
+
+                    onSuccess()
                 }
             }
         }
@@ -358,9 +356,10 @@ class StockReportsViewModel @Inject constructor(
 // endregion
 
     // region Others
-    private fun resultError(error: String?) {
-        state.update { it.copy(isLoading = false) }
-        showError(error)
+    
+private fun resultError(error: String?) {
+        state.update { it.copy(isLoading = false, error = error) }
+        onEvent(UiEvent.ShowError(error ?: ""))
     }
 
     private fun resultInformation(message: String?) {

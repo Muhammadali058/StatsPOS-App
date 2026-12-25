@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 
 @Composable
@@ -185,38 +186,84 @@ fun ReportCard(
                 content()
             }
         }
-//        Column(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//        ) {
-//            Spacer(Modifier.height(12.dp))
-//            AppText(
-//                modifier = Modifier
-//                    .padding(horizontal = 12.dp),
-//                text = heading,
-//                style = TextStyle(
-//                    fontSize = 14.sp,
-//                    fontWeight = FontWeight.Bold,
-//                )
-//            )
-//            Spacer(Modifier.height(2.dp))
-//            AppText(
-//                modifier = Modifier
-//                    .padding(horizontal = 12.dp),
-//                text = subHeading,
-//                style = TextStyle(
-//                    fontSize = 12.sp,
-//                )
-//            )
-//            Spacer(Modifier.height(8.dp))
-//            AppHorizontalDivider()
-//            Column(
-//                modifier = Modifier
-//                    .fillMaxWidth()
+    }
+}
+
+@Composable
+fun HomeReportCard(
+    modifier: Modifier = Modifier,
+    heading: String,
+    subHeading: String,
+    @DrawableRes icon: Int? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ReportCard(
+        modifier = modifier
+            .padding(ConstantPaddings.BODY_HORIZONTAL)
+            .padding(top = 4.dp, bottom = 12.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Spacer(Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(DEFAULT_RADIUS))
+                        .background(MaterialTheme.colorScheme.primary.copy(.1f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (icon != null) {
+                        AppIcon(
+                            modifier = Modifier
+                                .padding(10.dp),
+                            icon = icon,
+                            size = 20.dp,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.width(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = heading,
+                        style = TextStyle(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = subHeading,
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            AppHorizontalDivider()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
 //                    .padding(8.dp)
-//            ) {
-//                content()
-//            }
-//        }
+            ) {
+                content()
+            }
+        }
     }
 }

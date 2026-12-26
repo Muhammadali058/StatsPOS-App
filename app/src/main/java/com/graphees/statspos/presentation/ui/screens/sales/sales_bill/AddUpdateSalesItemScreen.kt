@@ -48,7 +48,7 @@ import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndic
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.BalanceBox
-import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
+import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.DiscountTextbox
 import com.graphees.statspos.presentation.ui.components.ErrorDialog

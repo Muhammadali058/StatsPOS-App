@@ -38,7 +38,7 @@ import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndic
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.AppSwitch
-import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
+import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.ProgressBarLayout

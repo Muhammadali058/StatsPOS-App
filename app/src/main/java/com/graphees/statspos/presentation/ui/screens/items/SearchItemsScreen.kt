@@ -53,7 +53,7 @@ import com.graphees.statspos.presentation.ui.components.AppIcon
 import com.graphees.statspos.presentation.ui.components.AppIconButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.AutoCompleteItemsTextbox
-import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
+import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.BottomHeading
 import com.graphees.statspos.presentation.ui.components.BottomSheet
 import com.graphees.statspos.presentation.ui.components.ChipsRow

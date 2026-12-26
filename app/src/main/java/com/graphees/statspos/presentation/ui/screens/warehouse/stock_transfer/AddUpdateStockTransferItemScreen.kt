@@ -51,7 +51,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.BarcodeScannerDialog
+import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
 import com.graphees.statspos.presentation.ui.components.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.Dropdown
 import com.graphees.statspos.presentation.ui.components.ErrorDialog

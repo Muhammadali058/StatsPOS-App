@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.components
+package com.graphees.statspos.presentation.ui.components.others
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab

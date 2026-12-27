@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.components
+package com.graphees.statspos.presentation.ui.components.others
 
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme

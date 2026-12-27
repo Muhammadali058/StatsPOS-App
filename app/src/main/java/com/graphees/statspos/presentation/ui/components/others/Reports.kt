@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.components
+package com.graphees.statspos.presentation.ui.components.others
 
 import com.itextpdf.kernel.events.Event
 import com.itextpdf.kernel.events.IEventHandler

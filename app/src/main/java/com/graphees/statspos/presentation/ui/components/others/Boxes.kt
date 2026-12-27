@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.components
+package com.graphees.statspos.presentation.ui.components.others
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

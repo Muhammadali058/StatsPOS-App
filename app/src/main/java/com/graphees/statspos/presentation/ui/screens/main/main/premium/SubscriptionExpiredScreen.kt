@@ -1,34 +1,31 @@
 package com.graphees.statspos.presentation.ui.screens.main.main.premium
 
-import androidx.compose.foundation.layout.Arrangement
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.SupportAgent
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.graphees.statspos.presentation.ui.components.others.AppCard
-import com.graphees.statspos.presentation.ui.components.others.AppOutlinedButton
+import androidx.compose.ui.unit.sp
+import com.graphees.statspos.domain.models.main.AppSubscription
+import com.graphees.statspos.presentation.ui.components.others.DatesCard
+import com.graphees.statspos.presentation.ui.components.others.DaysLeftRing
+import com.graphees.statspos.presentation.ui.components.others.PayNowButton
+import com.graphees.statspos.presentation.ui.components.others.SubscriptionHeader
+import com.graphees.statspos.presentation.ui.components.others.SupportCard
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
+import com.graphees.statspos.presentation.ui.theme.StatsPOSTheme
 import com.graphees.statspos.utils.HP
 
 @Composable
@@ -37,6 +34,22 @@ fun SubscriptionExpiredScreen(
     onContactSupport: () -> Unit,
     onBack: () -> Unit,
 ) {
+    SubscriptionExpiredContent(
+        subscription = HP.appSubscription,
+        onPayNow = onPayNow,
+        onContactSupport = onContactSupport,
+        onBack = onBack,
+    )
+}
+
+@Composable
+private fun SubscriptionExpiredContent(
+    subscription: AppSubscription,
+    onPayNow: () -> Unit,
+    onContactSupport: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Scaffold(
         topBar = {
@@ -49,121 +62,94 @@ fun SubscriptionExpiredScreen(
         }
     ) { padding ->
 
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
-            item {
-                Icon(
-                    imageVector = Icons.Default.Payments,
-                    contentDescription = null,
-                    modifier = Modifier.size(90.dp),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.height(24.dp))
-                Text(
-                    "Subscription Expired",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    "Your monthly subscription has expired.\n\nRenew your subscription to continue using all features of the app.",
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodyLarge
-                )
-
-                Spacer(Modifier.height(32.dp))
-
-            }
-
-
-            item {
-                AppCard{
-                    Column(
-                        modifier = Modifier.padding(20.dp)
-                    ) {
-
-                        InfoRow(
-                            "Last Payment",
-                            HP.getFormatedDate(HP.toLocalDate(HP.appSubscription.paymentDate!!))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 16.dp)
+            ) {
+                SubscriptionHeader(
+                    card = {
+                        DatesCard(
+                            paymentDate = subscription.paymentDate?.let { HP.toLocalDate(it) },
+                            expiryDate = subscription.expiryDate?.let { HP.toLocalDate(it) },
+                            isExpired = true,
                         )
-
-                        Spacer(Modifier.height(12.dp))
-
-                        InfoRow(
-                            "Expired On",
-                            HP.getFormatedDate(HP.toLocalDate(HP.appSubscription.expiryDate!!))
-                        )
-
-//                        Spacer(Modifier.height(12.dp))
-//
-//                        InfoRow(
-//                            "Package",
-//                            "Starting from Rs. 1,000 / Month"
-//                        )
                     }
-                }
-            }
-
-            item {
-
-                Spacer(Modifier.height(32.dp))
-
-                Button(
-                    onClick = onPayNow,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
                 ) {
-                    Icon(Icons.Default.CreditCard, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Pay Now")
+                    DaysLeftRing(
+                        daysLeft = subscription.expiryDays ?: 0,
+                        progress = 0f,
+                    )
+
+                    Spacer(Modifier.height(20.dp))
+
+                    Text(
+                        text = "Renew to keep using StatsPOS",
+                        color = contentColor,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        text = "Your monthly subscription has expired. Pay now to use all features of the app again.",
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = contentColor,
+                        letterSpacing = 0.sp,
+                        textAlign = TextAlign.Center,
+                    )
                 }
 
                 Spacer(Modifier.height(12.dp))
 
-                AppOutlinedButton(
+                SupportCard(
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     onClick = onContactSupport,
-                ) {
-                    Icon(
-                        Icons.Default.SupportAgent,
-                        null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Contact Support",
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 16.dp)
+            ) {
+                PayNowButton(onClick = onPayNow)
             }
         }
     }
 }
 
+// region Previews
 @Composable
-private fun InfoRow(
-    title: String,
-    value: String
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            title,
-            fontWeight = FontWeight.Medium
-        )
-
-        Text(
-            value,
-            fontWeight = FontWeight.Bold
+private fun ExpiredScreenPreviewContent(darkTheme: Boolean = false) {
+    StatsPOSTheme(darkTheme = darkTheme) {
+        SubscriptionExpiredContent(
+            subscription = AppSubscription(
+                isActive = true,
+                paymentDate = "2026-11-16T00:00:00.000Z",
+                expiryDate = "2026-12-16T00:00:00.000Z",
+                expiryDays = -12,
+            ),
+            onPayNow = {},
+            onContactSupport = {},
+            onBack = {},
         )
     }
 }
+
+@Preview(name = "Light")
+@Composable
+private fun ExpiredScreenPreview() = ExpiredScreenPreviewContent()
+
+@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun ExpiredScreenDarkPreview() = ExpiredScreenPreviewContent(darkTheme = true)
+// endregion

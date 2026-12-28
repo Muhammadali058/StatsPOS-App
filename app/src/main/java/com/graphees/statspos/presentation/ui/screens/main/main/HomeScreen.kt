@@ -74,6 +74,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
+import com.graphees.statspos.presentation.ui.components.images.ImageView
 import com.graphees.statspos.presentation.ui.components.others.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.others.AppIcon
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
@@ -83,13 +84,11 @@ import com.graphees.statspos.presentation.ui.components.others.BOTTOM_DESTINATIO
 import com.graphees.statspos.presentation.ui.components.others.BottomBar
 import com.graphees.statspos.presentation.ui.components.others.DropdownItem
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.images.ImageView
 import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshLayout
-import com.graphees.statspos.presentation.ui.components.others.SubscriptionExpiredBottomSheet
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.components.others.TopItem
-import com.graphees.statspos.presentation.ui.components.others.UpgradeToPremiumBottomSheet
+import com.graphees.statspos.presentation.ui.components.others.UpdateDialog
 import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
@@ -100,12 +99,16 @@ import com.graphees.statspos.presentation.ui.screens.main.main.home.MostSellingI
 import com.graphees.statspos.presentation.ui.screens.main.main.home.PendingPaymentsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.extras.createPaymentReminderImage
 import com.graphees.statspos.presentation.ui.screens.main.main.home.reports.HomeReportsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.SubscriptionExpiredBottomSheet
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.PurchaseScreen
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.Navigator
 import com.graphees.statspos.presentation.ui.utils.findActivity
+import com.graphees.statspos.presentation.ui.utils.isAppUpdateAvailable
+import com.graphees.statspos.presentation.ui.utils.openPlayStore
 import com.graphees.statspos.presentation.ui.utils.rememberNavigationState
 import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
 import com.graphees.statspos.presentation.ui.utils.toEntries
@@ -880,6 +883,7 @@ private fun HomeScreen(
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(event) {
         checkEvent(
@@ -911,6 +915,28 @@ private fun HomeScreen(
             }
             sharedViewModel.homeScreenRefreshed()
         }
+    }
+
+    // Check for update
+    LaunchedEffect(Unit) {
+        if (!state.hasLoadedOnce) {
+            if (isAppUpdateAvailable(context)) {
+                showUpdateDialog = true
+            }
+
+            viewModel.setHasLoadedOnce(true)
+        }
+    }
+
+    if (showUpdateDialog) {
+        UpdateDialog(
+            onLater = {
+                showUpdateDialog = false
+            },
+            onUpdate = {
+                openPlayStore(context)
+            },
+        )
     }
 
     Box(
@@ -988,7 +1014,8 @@ private fun HomeScreen(
                                     "App",
                                     TopRoutes.ShoppingApp,
                                     R.drawable.sales_orders,
-                                    (HP.user.userType == 1 && HP.client.hasShoppingApp == true)
+                                    (HP.user.userType == 1 && HP.client.hasShoppingApp == true),
+                                    color = Color(0xFF265AE7),
                                 ),
                             ),
                             onClick = onTopRouteClick

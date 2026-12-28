@@ -112,7 +112,7 @@ class ClientsViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    fun clientLogin(onSuccess: (client: Clients) -> Unit) {
+    fun clientLogin(onSuccess: (client: Clients, branches:List<Branches>) -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)
                 return@launch
@@ -139,7 +139,7 @@ class ClientsViewModel @Inject constructor(
                         val branches = Gson().getListOf<Branches>(result.data.get("branches").asJsonArray)
 
                         dataStore.setClient(client, branches)
-                        onSuccess(client)
+                        onSuccess(client, branches)
                     } else {
                         showSnackbar("Username or password incorrect")
                     }

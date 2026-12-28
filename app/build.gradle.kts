@@ -151,4 +151,7 @@ dependencies {
 //    implementation("com.github.DantSu:ESCPOS-ThermalPrinter-Android:3.3.0")
     implementation(libs.pdfbox.android)
 
+//    Play Store update check
+    implementation(libs.app.update.ktx)
+
 }

@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,7 +50,6 @@ import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.PasswordTextbox
 import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
 import com.graphees.statspos.presentation.ui.screens.main.main.BranchesList
-import com.graphees.statspos.presentation.ui.theme.StatsPOSTheme
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.ConstantSize
 import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
@@ -350,27 +348,5 @@ private fun Body(
                 }
             }
         }
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPreview() {
-    StatsPOSTheme {
-        Body(
-            Modifier,
-            username = "",
-            password = "",
-            remember = true,
-            {},
-            {},
-            {},
-            isLoading = false,
-            {},
-            {},
-            {},
-            {},
-        )
     }
 }

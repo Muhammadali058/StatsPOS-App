@@ -39,19 +39,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
+import com.graphees.statspos.domain.models.main.Branches
 import com.graphees.statspos.domain.models.main.Clients
 import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.others.AppIcon
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.Textbox2
+import com.graphees.statspos.presentation.ui.screens.main.main.BranchesList
 import com.graphees.statspos.presentation.ui.theme.text2Light
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
+import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
 import com.graphees.statspos.presentation.viewmodels.main.login.ClientsViewModel
+import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import com.graphees.statspos.utils.showToast
 
 @Composable
 fun ClientLoginScreen(
@@ -61,12 +67,14 @@ fun ClientLoginScreen(
     onForgotClick: () -> Unit,
     onHelpClick: () -> Unit,
 ) {
-//    val viewModel = hiltViewModel<ClientsViewModel>()
+    val localDataViewModel = hiltViewModel<LocalDataViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
-
     val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
+    var client by remember { mutableStateOf<Clients?>(null) }
+    var branches by remember { mutableStateOf<List<Branches>>(emptyList()) }
+    var showBranchesList by remember { mutableStateOf(false) }
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -107,8 +115,14 @@ fun ClientLoginScreen(
                 onUsernameChange = viewModel::onUsernameChange,
                 onPasswordChange = viewModel::onPasswordChange,
                 onClientLogin = {
-                    viewModel.clientLogin { client ->
-                        onClientLogin(client)
+                    viewModel.clientLogin { loginClient, totalBranches ->
+                        if(!loginClient.isOnline!! && totalBranches.size > 1){
+                            client = loginClient
+                            branches = totalBranches
+                            showBranchesList = true
+                        }else {
+                            onClientLogin(loginClient)
+                        }
                     }
                 },
                 onSignup = {
@@ -117,6 +131,24 @@ fun ClientLoginScreen(
                 onForgotClick = onForgotClick,
                 onHelpClick = onHelpClick,
             )
+
+            if (showBranchesList) {
+                BranchesList(
+                    branches = branches,
+                    onDismiss = {
+                        showBranchesList = false
+                    },
+                    onBranchClick = { branch ->
+                        showBranchesList = false
+
+                        client?.let {
+                            localDataViewModel.setBaseUrl(branch.baseUrl.toString())
+                            onClientLogin(it)
+                        }
+                    }
+                )
+            }
+
         }
     }
 }
@@ -298,20 +330,4 @@ private fun Title(
         )
         Spacer(Modifier.height(8.dp))
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPreview() {
-    Body(
-        username = "",
-        password = "",
-        {},
-        {},
-        false,
-        {},
-        {},
-        {},
-        {},
-    )
 }

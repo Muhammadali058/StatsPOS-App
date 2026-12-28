@@ -40,6 +40,8 @@ class ReportsViewModel @Inject constructor(
         val duePayments:List<Accounts> = emptyList(),
         val totalDuePayments: Double = 0.0,
 
+        val hasLoadedOnce: Boolean = false,
+
         val isLoading: Boolean = false,
         val error: String? = null,
     )
@@ -110,6 +112,10 @@ class ReportsViewModel @Inject constructor(
     }
 
     // region onChangeMethods
+
+    fun setHasLoadedOnce(value: Boolean) {
+        state.update { it.copy(hasLoadedOnce = value) }
+    }
 
     // endregion
 

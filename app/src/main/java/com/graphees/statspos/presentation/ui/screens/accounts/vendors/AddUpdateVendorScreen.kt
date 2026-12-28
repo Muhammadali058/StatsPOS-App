@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
+import com.graphees.statspos.presentation.ui.components.images.UploadImageView
 import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.others.AppSwitch
 import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
@@ -46,11 +48,9 @@ import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.ExpandableSection
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
-import com.graphees.statspos.presentation.ui.components.others.UpgradeToPremiumBottomSheet
-import com.graphees.statspos.presentation.ui.components.images.UploadImageView
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.vendors.AddUpdateVendorViewModel

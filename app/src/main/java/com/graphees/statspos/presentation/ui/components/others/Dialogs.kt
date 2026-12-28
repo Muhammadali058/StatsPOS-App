@@ -224,6 +224,31 @@ fun ConfirmDialog(
 }
 
 @Composable
+fun UpdateDialog(
+    onLater: () -> Unit,
+    onUpdate: () -> Unit,
+) {
+    AlertDialog(
+        title = { Text("Update Available") },
+        text = { Text("A new version of StatsPOS is available on Play Store. Please update the app to get the latest features and fixes.") },
+        onDismissRequest = onLater,
+        dismissButton = {
+            TextButton(onClick = onLater) {
+                Text("Later")
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onUpdate) {
+                Text("Update")
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        textContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+}
+
+@Composable
 fun PasswordDialog(
     passwordFor: PasswordFor,
     onDismiss: () -> Unit,

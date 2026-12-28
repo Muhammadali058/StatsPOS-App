@@ -274,7 +274,11 @@ fun App() {
                         backStack.add(Screens.Help)
                     },
                     onBack = {
-                        backStack.removeLastOrNull()
+                        if (backStack.size == 1) {
+                            activity.finish()
+                        } else {
+                            backStack.removeLastOrNull()
+                        }
                     },
                 )
             }

@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.purchase.PurchaseBill
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
+import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.AppAddButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
@@ -45,13 +46,12 @@ import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.ListCard
 import com.graphees.statspos.presentation.ui.components.others.ListHeading
 import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.PrintIconButton
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
-import com.graphees.statspos.presentation.ui.components.others.UpgradeToPremiumBottomSheet
+import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.purchase.invoices.purchaseBillA4
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseVendorBottomSheet
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings

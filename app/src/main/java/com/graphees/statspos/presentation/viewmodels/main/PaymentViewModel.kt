@@ -3,7 +3,6 @@ package com.graphees.statspos.presentation.viewmodels.main
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
-import com.google.gson.JsonObject
 import com.graphees.statspos.domain.models.main.AppSubscription
 import com.graphees.statspos.domain.repository.main.ClientsRepository
 import com.graphees.statspos.utils.HP
@@ -13,13 +12,13 @@ import com.graphees.statspos.utils.SnackbarType
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.get
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class PaymentViewModel @Inject constructor(
@@ -78,7 +77,7 @@ class PaymentViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    fun paymentRequest(onSuccess: () -> Unit) {
+    fun refreshSubscription(onSuccess: () -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)
                 return@launch
@@ -87,19 +86,13 @@ class PaymentViewModel @Inject constructor(
 
             val clientId = dataStore.getClientId().first()
 
-            val params = JsonObject().apply {
-                addProperty("months", 1)
-                addProperty("clientId", clientId)
-            }
-
-            when (val result = api.paymentRequest(params)) {
+            when (val result = api.getClientData(clientId)) {
                 is Resource.Error -> resultError(result.error)
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {
                     resultSuccess()
 
-                    val appSubscription = Gson().get<AppSubscription>(result.data)
-                    HP.appSubscription = appSubscription
+                    HP.appSubscription = Gson().get<AppSubscription>(result.data.get("appSubscription").asJsonObject)
                     onSuccess()
                 }
             }

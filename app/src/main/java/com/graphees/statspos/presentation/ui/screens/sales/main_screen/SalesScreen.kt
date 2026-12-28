@@ -50,8 +50,6 @@ fun SalesScreen(
     pagerState: PagerState,
     onViewClick: (SalesBills) -> Unit,
     onAddUpdateButtonClick: (Long, Boolean, Boolean, SalesBills?) -> Unit,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ShiftsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -164,8 +162,6 @@ fun SalesScreen(
                                             salesBills
                                         )
                                     },
-                                    onUpgradeClick = onUpgradeClick,
-                                    onHelpClick = onHelpClick,
                                 )
 
                             1 ->

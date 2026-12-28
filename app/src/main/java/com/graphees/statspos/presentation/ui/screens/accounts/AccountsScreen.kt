@@ -37,8 +37,6 @@ import com.graphees.statspos.presentation.ui.screens.accounts.suppliers.AddUpdat
 import com.graphees.statspos.presentation.ui.screens.accounts.suppliers.SuppliersScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.vendors.AddUpdateVendorScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.vendors.VendorsScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.banks.BanksViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.customers.CustomersViewModel
@@ -71,12 +69,6 @@ private sealed class Routes : NavKey {
 
     @Serializable
     data object AccountCategories : Routes()
-    @Serializable
-    data object Payment : Routes()
-
-    @Serializable
-    data object Help : Routes()
-
 
 }
 
@@ -133,12 +125,6 @@ fun AccountsScreen(
                     sharedViewModel = sharedViewModel,
                     updateId = key.updateId,
                     isUpdate = key.isUpdate,
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
-                    },
                     onBack = {
                         backStack.removeLastOrNull()
                     },
@@ -149,12 +135,6 @@ fun AccountsScreen(
                     sharedViewModel = sharedViewModel,
                     updateId = key.updateId,
                     isUpdate = key.isUpdate,
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
-                    },
                     onBack = {
                         backStack.removeLastOrNull()
                     },
@@ -200,20 +180,6 @@ fun AccountsScreen(
             entry<Routes.AccountCategories> {
                 AccountCategoriesScreen (
                     sharedViewModel = sharedViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Help> {
-                HelpScreen(
                     onBack = {
                         backStack.removeLastOrNull()
                     },

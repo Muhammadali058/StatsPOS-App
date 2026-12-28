@@ -168,14 +168,15 @@ class MainViewModel @Inject constructor(
                     HP.setDropdowns(result.data)
                     preloadImages(listOf(HP.getImageUrl(HP.printSettings.imageUrl.toString())))
 
-                    getClient { client ->
-                        if (client.isRegisteredWeek == false || client.isRegisteredMonth == false) {
-                            showSnackbar("Please activate your app")
-                            onSuccess(false)
-                        } else {
-                            onSuccess(true)
-                        }
-                    }
+                    onSuccess(true)
+//                    getClient { client ->
+//                        if (client.isRegisteredWeek == false || client.isRegisteredMonth == false) {
+//                            showSnackbar("Please activate your app")
+//                            onSuccess(false)
+//                        } else {
+//                            onSuccess(true)
+//                        }
+//                    }
                 }
             }
         }

@@ -8,9 +8,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -180,8 +182,8 @@ fun HomeScreen(
     var branches by remember { mutableStateOf<List<Branches>>(emptyList()) }
     var showBranchesList by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
-    var showUpgradeToPremiumSheet by remember { mutableStateOf(false) }
-    var showPayNowBottomSheet by remember { mutableStateOf(false) }
+    var showPremiumSheet by remember { mutableStateOf(false) }
+    var showExpiredSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(event) {
         checkEvent(
@@ -207,7 +209,7 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         if (!state.hasLoadedOnce) {
             if (HP.appSubscription.isActive == true && HP.appSubscription.expiryDays!! <= 0) {
-                showPayNowBottomSheet = true
+                showExpiredSheet = true
             }
 
             viewModel.setHasLoadedOnce(true)
@@ -216,7 +218,7 @@ fun HomeScreen(
 
     // Navigation
     val navigationState = rememberNavigationState(
-        startRoute = BottomRoutes.Home,
+        startRoute = BottomRoutes.Reports,
         topLevelRoutes = BOTTOM_DESTINATIONS.keys,
         serializersModules = SerializersModule {
             polymorphic(NavKey::class) {
@@ -235,31 +237,19 @@ fun HomeScreen(
         scope.launch { drawerState.close() }
     }
 
-    if (showUpgradeToPremiumSheet) {
+    if (showPremiumSheet) {
         UpgradeToPremiumBottomSheet(
             onDismiss = {
-                showUpgradeToPremiumSheet = false
+                showPremiumSheet = false
             },
-            onUpgradeClick = {
-                onTopRouteClick(TopRoutes.Payment)
-            },
-            onContactClick = {
-                onTopRouteClick(TopRoutes.Help)
-            }
         )
     }
 
-    if (showPayNowBottomSheet) {
+    if (showExpiredSheet) {
         SubscriptionExpiredBottomSheet(
             onDismiss = {
-                showPayNowBottomSheet = false
+                showExpiredSheet = false
             },
-            onPayNowClick = {
-                onTopRouteClick(TopRoutes.Payment)
-            },
-            onContactClick = {
-                onTopRouteClick(TopRoutes.Help)
-            }
         )
     }
 
@@ -272,8 +262,8 @@ fun HomeScreen(
                     onTopRouteClick(key)
                     scope.launch { drawerState.close() }
                 },
-                onUpgradeToPremiumClick = {
-                    showUpgradeToPremiumSheet = true
+                onPremiumClick = {
+                    showPremiumSheet = true
                     scope.launch { drawerState.close() }
                 },
                 onSubscriptionsClick = {
@@ -373,7 +363,7 @@ fun HomeScreen(
                                 } else {
                                     IconButton(
                                         onClick = {
-                                            showUpgradeToPremiumSheet = true
+                                            showPremiumSheet = true
                                         }
                                     ) {
                                         AppIcon(
@@ -591,12 +581,6 @@ fun HomeScreen(
                                                 )
                                             )
                                         },
-                                        onUpgradeClick = {
-                                            onTopRouteClick(TopRoutes.Payment)
-                                        },
-                                        onHelpClick = {
-                                            onTopRouteClick(TopRoutes.Help)
-                                        },
                                     )
                                 }
                                 entry<BottomRoutes.Purchase> {
@@ -622,27 +606,28 @@ fun HomeScreen(
                                                 )
                                             )
                                         },
-                                        onUpgradeClick = {
-                                            onTopRouteClick(TopRoutes.Payment)
-                                        },
-                                        onHelpClick = {
-                                            onTopRouteClick(TopRoutes.Help)
-                                        },
                                     )
                                 }
                                 entry<BottomRoutes.Reports> {
-                                    ReportsBody(
-                                        sharedViewModel = sharedViewModel,
-                                        onSearchItemClick = {
-                                            onTopRouteClick(TopRoutes.SearchItem)
-                                        },
-                                        onManageShiftClick = {
-                                            onTopRouteClick(TopRoutes.ManageShift)
-                                        },
-                                        onManageCashClick = {
-                                            onTopRouteClick(TopRoutes.ManageCash)
-                                        },
-                                    )
+                                    // The bottom bar already takes this space, so imePadding() must not add it again
+                                    Box(
+                                        Modifier.consumeWindowInsets(
+                                            PaddingValues(bottom = innerPadding.calculateBottomPadding())
+                                        )
+                                    ) {
+                                        ReportsBody(
+                                            sharedViewModel = sharedViewModel,
+                                            onSearchItemClick = {
+                                                onTopRouteClick(TopRoutes.SearchItem)
+                                            },
+                                            onManageShiftClick = {
+                                                onTopRouteClick(TopRoutes.ManageShift)
+                                            },
+                                            onManageCashClick = {
+                                                onTopRouteClick(TopRoutes.ManageCash)
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         )
@@ -684,7 +669,7 @@ fun HomeScreen(
 fun NavigationDrawer(
     viewModel: LocalDataViewModel,
     onClick: (NavKey) -> Unit,
-    onUpgradeToPremiumClick: () -> Unit,
+    onPremiumClick: () -> Unit,
     onSubscriptionsClick: () -> Unit,
 ) {
     var darkModeChecked by remember { mutableStateOf(false) }
@@ -819,7 +804,7 @@ fun NavigationDrawer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        onUpgradeToPremiumClick()
+                        onPremiumClick()
                     }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -830,7 +815,7 @@ fun NavigationDrawer(
                 )
                 Spacer(Modifier.width(12.dp))
                 AppText(
-                    text = "Upgrade to Premium",
+                    text = "StatsPOS Premium",
                     style = TextStyle(
                         fontSize = 14.sp
                     )

@@ -27,7 +27,6 @@ import com.graphees.statspos.presentation.ui.screens.main.login.UpdateClientScre
 import com.graphees.statspos.presentation.ui.screens.main.main.MainScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.SplashScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.SubscriptionExpiredScreen
 import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
 import com.graphees.statspos.presentation.viewmodels.main.login.AuthViewModel
@@ -69,9 +68,6 @@ private sealed class Screens : NavKey {
 
     @Serializable
     data object SubscriptionExpired : Screens()
-
-    @Serializable
-    data object Payment : Screens()
 
     @Serializable
     data object Help : Screens()
@@ -267,11 +263,8 @@ fun App() {
             }
             entry<Screens.SubscriptionExpired> {
                 SubscriptionExpiredScreen(
-                    onPayNow = {
-                        backStack.add(Screens.Payment)
-                    },
-                    onContactSupport = {
-                        backStack.add(Screens.Help)
+                    onRenewed = {
+                        navigate(Screens.Main)
                     },
                     onBack = {
                         if (backStack.size == 1) {
@@ -279,13 +272,6 @@ fun App() {
                         } else {
                             backStack.removeLastOrNull()
                         }
-                    },
-                )
-            }
-            entry<Screens.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
                     },
                 )
             }

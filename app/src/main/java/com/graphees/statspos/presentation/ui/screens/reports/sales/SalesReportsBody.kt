@@ -1,5 +1,7 @@
 package com.graphees.statspos.presentation.ui.screens.reports.sales
 
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,15 +39,14 @@ import com.graphees.statspos.domain.models.reports.SummaryReport
 import com.graphees.statspos.domain.models.reports.TotalReport
 import com.graphees.statspos.domain.models.reports.sales.SalesBillWiseReport
 import com.graphees.statspos.domain.models.reports.sales.SalesItemsReport
-import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
 import com.graphees.statspos.presentation.ui.components.others.ComboBox
 import com.graphees.statspos.presentation.ui.components.others.Dropdown
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.PlaceHolder
 import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.others.ReportCard
 import com.graphees.statspos.presentation.ui.components.others.ShowReportIcon
 import com.graphees.statspos.presentation.ui.components.others.SubDropdown
 import com.graphees.statspos.presentation.ui.screens.reports.ReportButtons
@@ -65,6 +67,17 @@ fun SalesReportsBody(
     sharedViewModel: SharedViewModel,
     onSearchItemClick: () -> Unit,
 ) {
+    // Without this the system pans the whole window (top bar included) when the keyboard opens.
+    // The keyboard space is handled by imePadding() on the scrollable content instead.
+    val window = LocalActivity.current?.window
+    DisposableEffect(window) {
+        val previousMode = window?.attributes?.softInputMode
+        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        onDispose {
+            previousMode?.let { window.setSoftInputMode(it) }
+        }
+    }
+
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel = hiltViewModel<SalesReportsViewModel>()
@@ -277,7 +290,7 @@ fun SalesReportsBody(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier
@@ -296,195 +309,166 @@ fun SalesReportsBody(
                 Column(
                     Modifier
                         .weight(1f)
+                        .imePadding()
                         .verticalScroll(scrollState)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .imePadding(),
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
                 ) {
-//                    Spacer(Modifier.height(12.dp))
-//                    TodaySales(
-//                        cashSales = state.mainReport.cashSales,
-//                        creditSales = state.mainReport.creditSales,
-//                        salesReturns = state.mainReport.salesReturns,
-//                        totalSales = state.mainReport.totalSales,
-//                        totalSalesBills = state.mainReport.totalSalesBills,
-//                    )
-//                    Spacer(Modifier.height(12.dp))
-//                    TrendChart(
-//                        chartFor = "Sales",
-//                        chartReport = state.chartReport,
-//                        chartDuration = state.chartDuration,
-//                        onChartDurationChange = viewModel::onChartDurationChange
-//                    )
-                    Spacer(Modifier.height(12.dp))
-                    ReportCard(
-                        heading = "Detailed Reports",
-                        subHeading = "Save & share pdf reports",
-                        content = {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(4.dp)
-                            ) {
-                                ReportButtons(
-                                    onTotalBillsClick = {
-                                        viewModel.onTotalBillsClick(
-                                            onSuccess = { salesBillWiseReport, totalReport ->
-                                                showBillWiseReport(salesBillWiseReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onTotalItemsClick = {
-                                        viewModel.onTotalItemsClick { salesItemsReport, totalReport ->
-                                            showItemsReport(salesItemsReport, totalReport)
-                                        }
-                                    },
-                                    onFilterReportClick = {
-                                        viewModel.onFilterClick { salesItemsReport, totalReport ->
-                                            showItemsReport(salesItemsReport, totalReport)
-                                        }
-                                    },
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Dropdowns(
-                                    categoryName = state.categoryName,
-                                    subCategoryName = state.subCategoryName,
-                                    categoryId = state.categoryId,
-                                    vendorName = state.vendorName,
-                                    customerName = state.customerName,
-                                    accountCategoryName = state.accountCategoryName,
-                                    supplierName = state.supplierName,
-                                    username = state.username,
-                                    onCategoryNameChange = viewModel::onCategoryNameChange,
-                                    onSubCategoryNameChange = viewModel::onSubCategoryNameChange,
-                                    onVendorNameChange = viewModel::onVendorNameChange,
-                                    onCustomerNameChange = viewModel::onCustomerNameChange,
-                                    onAccountCategoryNameChange = viewModel::onAccountCategoryNameChange,
-                                    onSupplierNameChange = viewModel::onSupplierNameChange,
-                                    onUsernameChange = viewModel::onUsernameChange,
-                                    onCategoryIdChange = viewModel::onCategoryIdChange,
-                                    onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
-                                    onVendorIdChange = viewModel::onVendorIdChange,
-                                    onCustomerIdChange = viewModel::onCustomerIdChange,
-                                    onAccountCategoryIdChange = viewModel::onAccountCategoryIdChange,
-                                    onSupplierIdChange = viewModel::onSupplierIdChange,
-                                    onUserIdChange = viewModel::onUserIdChange,
-                                    onCategoryClick = {
-                                        viewModel.onCategoryClick(
-                                            onSuccess = { salesItemsReport, totalReport ->
-                                                showItemsReport(salesItemsReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onSubCategoryClick = {
-                                        viewModel.onSubCategoryClick(
-                                            onSuccess = { salesItemsReport, totalReport ->
-                                                showItemsReport(salesItemsReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onVendorClick = {
-                                        viewModel.onVendorClick(
-                                            onSuccess = { salesItemsReport, totalReport ->
-                                                showItemsReport(salesItemsReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onCustomerClick = {
-                                        viewModel.onCustomerClick(
-                                            onSuccess = { salesBillWiseReport, totalReport ->
-                                                showBillWiseReport(salesBillWiseReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onAccountCategoryClick = {
-                                        viewModel.onAccountCategoryClick (
-                                            onSuccess = { salesBillWiseReport, totalReport ->
-                                                showBillWiseReport(salesBillWiseReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onSupplierClick = {
-                                        viewModel.onSupplierClick (
-                                            onSuccess = { salesBillWiseReport, totalReport ->
-                                                showBillWiseReport(salesBillWiseReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onUserClick = {
-                                        viewModel.onUserClick (
-                                            onSuccess = { salesBillWiseReport, totalReport ->
-                                                showBillWiseReport(salesBillWiseReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                )
-                                ReportsItemnameBox(
-                                    value = state.itemname,
-                                    onValueChange = viewModel::onItemnameChange,
-                                    onItemSelected = {
-                                        viewModel.getItem(it)
-                                        keyboardController?.hide()
-                                    },
-                                    onSearchClick = {
-                                        viewModel.getItem(it)
-                                        keyboardController?.hide()
-                                    },
-                                    onEndIconClick = {
-                                        viewModel.onItemClick(
-                                            onSuccess = { salesItemsReport, totalReport ->
-                                                showItemsReport(salesItemsReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    onBarcodeClick = {
-                                        showBarcodeScanner = true
-                                    },
-                                    onSearchItemClick = onSearchItemClick,
-                                    onItemClick = {
-                                        viewModel.onItemClick(
-                                            onSuccess = { salesItemsReport, totalReport ->
-                                                showItemsReport(salesItemsReport, totalReport)
-                                            },
-                                            onSummary = { summaryReport, totalReport ->
-                                                showSummaryReport(summaryReport, totalReport)
-                                            }
-                                        )
-                                    },
-                                    sum = state.sum,
-                                    onSumChange = viewModel::onSumChange,
-                                    summary = state.summary,
-                                    onSummaryChange = viewModel::onSummaryChange,
-                                )
-                                Spacer(Modifier.height(4.dp))
+                    ReportButtons(
+                        onTotalBillsClick = {
+                            viewModel.onTotalBillsClick(
+                                onSuccess = { salesBillWiseReport, totalReport ->
+                                    showBillWiseReport(salesBillWiseReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onTotalItemsClick = {
+                            viewModel.onTotalItemsClick { salesItemsReport, totalReport ->
+                                showItemsReport(salesItemsReport, totalReport)
                             }
-                        }
+                        },
+                        onFilterReportClick = {
+                            viewModel.onFilterClick { salesItemsReport, totalReport ->
+                                showItemsReport(salesItemsReport, totalReport)
+                            }
+                        },
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Dropdowns(
+                        categoryName = state.categoryName,
+                        subCategoryName = state.subCategoryName,
+                        categoryId = state.categoryId,
+                        vendorName = state.vendorName,
+                        customerName = state.customerName,
+                        accountCategoryName = state.accountCategoryName,
+                        supplierName = state.supplierName,
+                        username = state.username,
+                        onCategoryNameChange = viewModel::onCategoryNameChange,
+                        onSubCategoryNameChange = viewModel::onSubCategoryNameChange,
+                        onVendorNameChange = viewModel::onVendorNameChange,
+                        onCustomerNameChange = viewModel::onCustomerNameChange,
+                        onAccountCategoryNameChange = viewModel::onAccountCategoryNameChange,
+                        onSupplierNameChange = viewModel::onSupplierNameChange,
+                        onUsernameChange = viewModel::onUsernameChange,
+                        onCategoryIdChange = viewModel::onCategoryIdChange,
+                        onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
+                        onVendorIdChange = viewModel::onVendorIdChange,
+                        onCustomerIdChange = viewModel::onCustomerIdChange,
+                        onAccountCategoryIdChange = viewModel::onAccountCategoryIdChange,
+                        onSupplierIdChange = viewModel::onSupplierIdChange,
+                        onUserIdChange = viewModel::onUserIdChange,
+                        onCategoryClick = {
+                            viewModel.onCategoryClick(
+                                onSuccess = { salesItemsReport, totalReport ->
+                                    showItemsReport(salesItemsReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onSubCategoryClick = {
+                            viewModel.onSubCategoryClick(
+                                onSuccess = { salesItemsReport, totalReport ->
+                                    showItemsReport(salesItemsReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onVendorClick = {
+                            viewModel.onVendorClick(
+                                onSuccess = { salesItemsReport, totalReport ->
+                                    showItemsReport(salesItemsReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onCustomerClick = {
+                            viewModel.onCustomerClick(
+                                onSuccess = { salesBillWiseReport, totalReport ->
+                                    showBillWiseReport(salesBillWiseReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onAccountCategoryClick = {
+                            viewModel.onAccountCategoryClick(
+                                onSuccess = { salesBillWiseReport, totalReport ->
+                                    showBillWiseReport(salesBillWiseReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onSupplierClick = {
+                            viewModel.onSupplierClick(
+                                onSuccess = { salesBillWiseReport, totalReport ->
+                                    showBillWiseReport(salesBillWiseReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onUserClick = {
+                            viewModel.onUserClick(
+                                onSuccess = { salesBillWiseReport, totalReport ->
+                                    showBillWiseReport(salesBillWiseReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                    )
+                    ReportsItemnameBox(
+                        value = state.itemname,
+                        onValueChange = viewModel::onItemnameChange,
+                        onItemSelected = {
+                            viewModel.getItem(it)
+                            keyboardController?.hide()
+                        },
+                        onSearchClick = {
+                            viewModel.getItem(it)
+                            keyboardController?.hide()
+                        },
+                        onEndIconClick = {
+                            viewModel.onItemClick(
+                                onSuccess = { salesItemsReport, totalReport ->
+                                    showItemsReport(salesItemsReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        onBarcodeClick = {
+                            showBarcodeScanner = true
+                        },
+                        onSearchItemClick = onSearchItemClick,
+                        onItemClick = {
+                            viewModel.onItemClick(
+                                onSuccess = { salesItemsReport, totalReport ->
+                                    showItemsReport(salesItemsReport, totalReport)
+                                },
+                                onSummary = { summaryReport, totalReport ->
+                                    showSummaryReport(summaryReport, totalReport)
+                                }
+                            )
+                        },
+                        sum = state.sum,
+                        onSumChange = viewModel::onSumChange,
+                        summary = state.summary,
+                        onSummaryChange = viewModel::onSummaryChange,
                     )
                     Spacer(Modifier.height(12.dp))
                 }

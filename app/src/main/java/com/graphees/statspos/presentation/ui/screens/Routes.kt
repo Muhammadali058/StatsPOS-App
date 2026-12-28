@@ -64,9 +64,6 @@ sealed class TopRoutes : NavKey {
     data object CloseApp : TopRoutes()
 
     @Serializable
-    data object Payment : TopRoutes()
-
-    @Serializable
     data object Subscriptions : TopRoutes()
 
     @Serializable

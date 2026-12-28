@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.material.icons.outlined.EventBusy
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,12 +34,19 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.graphees.statspos.R
+import com.graphees.statspos.presentation.ui.theme.green
+import com.graphees.statspos.presentation.ui.theme.greenWhatsapp
+import com.graphees.statspos.presentation.ui.utils.openSupportWhatsapp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -198,8 +202,8 @@ internal fun DatesCard(
         Row(Modifier.height(IntrinsicSize.Min)) {
             DateItem(
                 modifier = Modifier.weight(1f),
-                icon = Icons.Outlined.CreditCard,
-                title = "Last payment",
+                icon = Icons.Outlined.EventAvailable,
+                title = "Last renewed",
                 date = paymentDate,
             )
 
@@ -256,51 +260,50 @@ private fun DateItem(
     }
 }
 
+/** Opens a WhatsApp chat with support */
 @Composable
-internal fun SupportCard(
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
+internal fun SupportCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    // The darker green is hard to read on the dark card
+    val isDark = MaterialTheme.colorScheme.primaryContainer.luminance() < .5f
+    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .65f)
+
     AppCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        onClick = onClick,
+        onClick = {
+            openSupportWhatsapp(context)
+        },
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = Icons.Default.SupportAgent,
+                painter = painterResource(R.drawable.whatsapp_outlined),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (isDark) greenWhatsapp else green,
+                modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.width(16.dp))
-            Text(
-                text = "Contact Support",
-                modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Medium,
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "Contact Support",
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = "Chat with us on WhatsApp",
+                    color = secondaryColor,
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                )
+            }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .65f),
+                tint = secondaryColor,
             )
         }
-    }
-}
-
-@Composable
-internal fun PayNowButton(onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-    ) {
-        Icon(Icons.Default.CreditCard, null)
-        Spacer(Modifier.width(8.dp))
-        Text("Pay Now")
     }
 }

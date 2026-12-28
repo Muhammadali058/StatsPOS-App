@@ -69,8 +69,6 @@ fun AddUpdateCustomerScreen(
     sharedViewModel: SharedViewModel,
     updateId: Long = 0,
     isUpdate: Boolean = false,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -163,12 +161,6 @@ fun AddUpdateCustomerScreen(
             onDismiss = {
                 showUpgradeToPremiumSheet = false
             },
-            onUpgradeClick = {
-                onUpgradeClick()
-            },
-            onContactClick = {
-                onHelpClick()
-            }
         )
     }
 

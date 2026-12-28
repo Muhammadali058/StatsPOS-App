@@ -66,8 +66,6 @@ fun AddUpdateVendorScreen(
     sharedViewModel: SharedViewModel,
     updateId: Long = 0,
     isUpdate: Boolean = false,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -160,12 +158,6 @@ fun AddUpdateVendorScreen(
             onDismiss = {
                 showUpgradeToPremiumSheet = false
             },
-            onUpgradeClick = {
-                onUpgradeClick()
-            },
-            onContactClick = {
-                onHelpClick()
-            }
         )
     }
 

@@ -41,7 +41,6 @@ import com.graphees.statspos.presentation.ui.screens.items.categories.Categories
 import com.graphees.statspos.presentation.ui.screens.items.packages.PackagesScreen
 import com.graphees.statspos.presentation.ui.screens.main.login.CloseAppScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.SubscriptionsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.PurchaseItemsScreen
 import com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill.ViewPurchaseBillItemsScreen
@@ -180,23 +179,10 @@ fun MainScreen(
             entry<TopRoutes.CloseApp> {
                 CloseAppScreen()
             }
-            entry<TopRoutes.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
             entry<TopRoutes.Subscriptions> {
                 SubscriptionsScreen (
                     onBack = {
                         backStack.removeLastOrNull()
-                    },
-                    onHelpClick = {
-                        navigate(TopRoutes.Help)
-                    },
-                    onPayNowClick = {
-                        navigate(TopRoutes.Payment)
                     },
                 )
             }
@@ -220,12 +206,6 @@ fun MainScreen(
                     sharedViewModel = sharedViewModel,
                     updateId = key.updateId,
                     isUpdate = key.isUpdate,
-                    onUpgradeClick = {
-                        navigate(TopRoutes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(TopRoutes.Help)
-                    },
                     onBack = {
                         backStack.removeLastOrNull()
                     },

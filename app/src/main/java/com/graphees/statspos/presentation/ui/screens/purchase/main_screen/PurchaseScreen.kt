@@ -50,8 +50,6 @@ fun PurchaseScreen(
     pagerState: PagerState,
     onViewClick: (PurchaseBills) -> Unit,
     onAddUpdateButtonClick: (Long, Boolean, Boolean, PurchaseBills?) -> Unit,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ShiftsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -164,8 +162,6 @@ fun PurchaseScreen(
                                             purchaseBill
                                         )
                                     },
-                                    onUpgradeClick = onUpgradeClick,
-                                    onHelpClick = onHelpClick,
                                 )
 
                             1 ->

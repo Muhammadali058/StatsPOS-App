@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -26,7 +26,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -46,8 +45,6 @@ import com.graphees.statspos.presentation.ui.components.others.SupportCard
 @Composable
 fun UpgradeToPremiumBottomSheet(
     onDismiss: () -> Unit,
-    onUpgradeClick: () -> Unit,
-    onContactClick: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -77,31 +74,18 @@ fun UpgradeToPremiumBottomSheet(
                     progress = 1f,
                     color = MaterialTheme.colorScheme.primary,
                 ) {
-                    Text(
-                        text = "Starting from",
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .65f),
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                    )
-                    Text(
-                        text = "Rs. 1,000",
-                        color = MaterialTheme.colorScheme.primary,
-                        fontSize = 34.sp,
-                        lineHeight = 42.sp,
-                        letterSpacing = (-0.5).sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                    )
-                    Text(
-                        text = "per month",
-                        color = MaterialTheme.colorScheme.primary,
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(100.dp),
                     )
                 }
 
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = "Upgrade to Premium",
+                    text = "StatsPOS Premium",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -110,7 +94,7 @@ fun UpgradeToPremiumBottomSheet(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "Unlock all premium features and grow your business with a powerful POS solution.",
+                    text = "Your current plan has some limits. Premium accounts include:",
                     modifier = Modifier.padding(horizontal = 16.dp),
                     letterSpacing = 0.sp,
                     textAlign = TextAlign.Center,
@@ -122,7 +106,7 @@ fun UpgradeToPremiumBottomSheet(
 
                 Spacer(Modifier.height(12.dp))
 
-                SupportCard(onClick = onContactClick)
+                SupportCard()
             }
 
             Column(
@@ -130,25 +114,12 @@ fun UpgradeToPremiumBottomSheet(
                     .padding(top = 8.dp, bottom = 12.dp)
             ) {
                 Button(
-                    onClick = onUpgradeClick,
+                    onClick = onDismiss,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
                 ) {
-                    Icon(Icons.Default.Star, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Upgrade Now")
-                }
-
-                Spacer(Modifier.height(4.dp))
-
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                ) {
-                    Text("Maybe Later")
+                    Text("OK")
                 }
             }
         }

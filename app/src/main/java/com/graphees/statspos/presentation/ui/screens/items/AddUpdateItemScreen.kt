@@ -82,8 +82,6 @@ import com.graphees.statspos.presentation.ui.screens.items.linked_items.AddUpdat
 import com.graphees.statspos.presentation.ui.screens.items.linked_items.LinkedItemsScreen
 import com.graphees.statspos.presentation.ui.screens.items.sub_barcodes.AddUpdateSubBarcodeScreen
 import com.graphees.statspos.presentation.ui.screens.items.sub_barcodes.SubBarcodesScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -132,12 +130,6 @@ private sealed class Routes : NavKey {
     @Serializable
     data object SearchItem : Routes()
 
-    @Serializable
-    data object Payment : Routes()
-
-    @Serializable
-    data object Help : Routes()
-
 }
 
 @Composable
@@ -183,12 +175,6 @@ fun AddUpdateItemScreen(
                     },
                     onAddVendorClick = {
                         navigate(Routes.AddVendor)
-                    },
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
                     },
                 )
             }
@@ -269,12 +255,6 @@ fun AddUpdateItemScreen(
                     sharedViewModel = sharedViewModel,
                     updateId = 0L,
                     isUpdate = false,
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
-                    },
                     onBack = {
                         backStack.removeLastOrNull()
                     }
@@ -286,20 +266,6 @@ fun AddUpdateItemScreen(
                     onBack = {
                         backStack.removeLastOrNull()
                     }
-                )
-            }
-            entry<Routes.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Help> {
-                HelpScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
                 )
             }
         }
@@ -317,8 +283,6 @@ private fun Home(
     onAddCategoryClick: () -> Unit,
     onAddSubCategoryClick: (Long) -> Unit,
     onAddVendorClick: () -> Unit,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -415,12 +379,6 @@ private fun Home(
             onDismiss = {
                 showUpgradeToPremiumSheet = false
             },
-            onUpgradeClick = {
-                onUpgradeClick()
-            },
-            onContactClick = {
-                onHelpClick()
-            }
         )
     }
 

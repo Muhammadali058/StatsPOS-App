@@ -29,7 +29,6 @@ class LocalDataStore @Inject constructor(
         private val usernameKey = stringPreferencesKey("username")
         private val passwordKey = stringPreferencesKey("password")
         private val themeKey = stringPreferencesKey("theme")
-        private val paymentInUrduKey = booleanPreferencesKey("paymentInUrdu")
     }
 
     // clientId
@@ -151,17 +150,6 @@ class LocalDataStore @Inject constructor(
     suspend fun setTheme(value: ThemeMode){
         dataStore.edit { settings ->
             settings[themeKey] = value.name
-        }
-    }
-
-    // payment screen language
-    fun getPaymentInUrdu(): Flow<Boolean> {
-        return dataStore.data.map { preferences -> preferences[paymentInUrduKey] ?: true }
-    }
-
-    suspend fun setPaymentInUrdu(value: Boolean){
-        dataStore.edit { settings ->
-            settings[paymentInUrduKey] = value
         }
     }
 

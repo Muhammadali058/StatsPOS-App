@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +49,6 @@ import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.others.DatesCard
 import com.graphees.statspos.presentation.ui.components.others.DaysLeftRing
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.others.PayNowButton
 import com.graphees.statspos.presentation.ui.components.others.SubscriptionHeader
 import com.graphees.statspos.presentation.ui.components.others.SupportCard
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
@@ -65,8 +65,6 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun SubscriptionsScreen(
     onBack: () -> Unit,
-    onHelpClick: () -> Unit,
-    onPayNowClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val viewModel = hiltViewModel<PaymentViewModel>()
@@ -115,8 +113,6 @@ fun SubscriptionsScreen(
     SubscriptionsContent(
         subscription = HP.appSubscription,
         onBack = onBack,
-        onHelpClick = onHelpClick,
-        onPayNowClick = onPayNowClick,
         onCancelClick = {
             showConfirmDialog = true
         },
@@ -127,8 +123,6 @@ fun SubscriptionsScreen(
 private fun SubscriptionsContent(
     subscription: AppSubscription,
     onBack: () -> Unit,
-    onHelpClick: () -> Unit,
-    onPayNowClick: () -> Unit,
     onCancelClick: () -> Unit,
 ) {
     val paymentDate = subscription.paymentDate?.let { HP.toLocalDate(it) }
@@ -179,10 +173,18 @@ private fun SubscriptionsContent(
 
                 Spacer(Modifier.height(12.dp))
 
-                SupportCard(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    onClick = onHelpClick,
-                )
+                SupportCard(Modifier.padding(horizontal = 16.dp))
+
+                if (status != SubscriptionStatus.ACTIVE) {
+                    Text(
+                        text = "To renew your subscription, contact us.",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 32.dp, vertical = 20.dp),
+                        letterSpacing = 0.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
             Column(
@@ -190,10 +192,6 @@ private fun SubscriptionsContent(
                     .padding(horizontal = 16.dp)
                     .padding(top = 8.dp, bottom = 12.dp)
             ) {
-                PayNowButton(onClick = onPayNowClick)
-
-                Spacer(Modifier.height(4.dp))
-
                 TextButton(
                     onClick = onCancelClick,
                     modifier = Modifier
@@ -265,8 +263,6 @@ private fun PreviewContent(daysLeft: Int, darkTheme: Boolean = false) {
                 expiryDays = daysLeft,
             ),
             onBack = {},
-            onHelpClick = {},
-            onPayNowClick = {},
             onCancelClick = {},
         )
     }

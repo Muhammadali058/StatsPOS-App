@@ -440,6 +440,18 @@ fun openWhatsapp(
     }
 }
 
+/** Opens a chat with support, with the client's details already written */
+fun openSupportWhatsapp(context: Context) {
+    val message = "السلام علیکم!\n مجھے StatsPOS کے بارے میں مدد چاہیے۔\n" +
+            "SP${HP.clientId} ${HP.client.clientName.orEmpty()}"
+
+    openWhatsapp(
+        context = context,
+        contact = HP.graphees.contact!!,
+        message = Uri.encode(message.trim()),
+    )
+}
+
 fun shareLocationOnWhatsApp(
     context: Context,
     latitude: Double,

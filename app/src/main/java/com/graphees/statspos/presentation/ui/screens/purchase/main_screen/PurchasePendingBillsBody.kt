@@ -72,8 +72,6 @@ fun PurchasePendingBillsBody(
     sharedViewModel: SharedViewModel,
     viewModel:PurchasePendingBillsViewModel,
     onAddUpdateButtonClick: (Long, Boolean, PurchaseBills?) -> Unit,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -194,12 +192,6 @@ fun PurchasePendingBillsBody(
             onDismiss = {
                 showUpgradeToPremiumSheet = false
             },
-            onUpgradeClick = {
-                onUpgradeClick()
-            },
-            onContactClick = {
-                onHelpClick()
-            }
         )
     }
 

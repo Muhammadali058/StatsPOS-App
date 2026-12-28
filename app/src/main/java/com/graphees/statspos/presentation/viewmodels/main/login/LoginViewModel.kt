@@ -1,6 +1,5 @@
 package com.graphees.statspos.presentation.viewmodels.main.login
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson

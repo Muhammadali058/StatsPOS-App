@@ -69,8 +69,6 @@ import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
-import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -98,12 +96,6 @@ private sealed class Routes : NavKey {
 
     @Serializable
     data object SearchItem : Routes()
-
-    @Serializable
-    data object Payment : Routes()
-
-    @Serializable
-    data object Help : Routes()
 
 }
 
@@ -166,12 +158,6 @@ fun PurchaseItemsScreen(
                     onAddUpdatePurchaseItem = { updateId, isUpdate, purchase ->
                         navigate(Routes.AddUpdatePurchaseItem(updateId, isUpdate, purchase))
                     },
-                    onUpgradeClick = {
-                        navigate(Routes.Payment)
-                    },
-                    onHelpClick = {
-                        navigate(Routes.Help)
-                    },
                     onBack = onBack,
                     goBackWithResult = {
                         goBackWithResult()
@@ -200,20 +186,6 @@ fun PurchaseItemsScreen(
                     }
                 )
             }
-            entry<Routes.Payment> {
-                PaymentScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
-            entry<Routes.Help> {
-                HelpScreen(
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                )
-            }
         }
     )
 }
@@ -227,8 +199,6 @@ private fun Home(
     invoiceId: Long = 0L,
     isPostedBill: Boolean = false,
     onAddUpdatePurchaseItem: (Long, Boolean, Purchase) -> Unit,
-    onUpgradeClick: () -> Unit,
-    onHelpClick: () -> Unit,
     onBack: () -> Unit,
     goBackWithResult: () -> Unit,
 ) {
@@ -335,12 +305,6 @@ private fun Home(
             onDismiss = {
                 showUpgradeToPremiumSheet = false
             },
-            onUpgradeClick = {
-                onUpgradeClick()
-            },
-            onContactClick = {
-                onHelpClick()
-            }
         )
     }
 

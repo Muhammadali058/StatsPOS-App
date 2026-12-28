@@ -43,19 +43,19 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.DropdownItem
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
-import com.graphees.statspos.presentation.ui.components.ComboBox
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.MOPSection
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.SearchItemBox
-import com.graphees.statspos.presentation.ui.components.SubComboBox
-import com.graphees.statspos.presentation.ui.components.TextboxOutlined
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.ComboBox
+import com.graphees.statspos.presentation.ui.components.others.DateTextbox
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.MOPSection
+import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.others.SearchItemBox
+import com.graphees.statspos.presentation.ui.components.others.SubComboBox
+import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -275,8 +275,9 @@ private fun Home(
                             text = "Post"
                         ) {
                             viewModel.passEntry {
-                                context.showToast("Enter posted successfully")
+                                context.showToast("Entry posted successfully")
                                 sharedViewModel.notifyDataChanged()
+                                sharedViewModel.refreshHomeScreen()
                                 keyboardController?.hide()
                             }
                         }

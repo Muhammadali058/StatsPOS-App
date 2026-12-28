@@ -1002,6 +1002,24 @@ fun SearchTextboxNew(
     onEndIconClick: (String) -> Unit = {
         onValueChange("")
     },
+    leadingIcon: (@Composable (() -> Unit))? = {
+        AppIcon(
+            icon = Icons.Default.Search,
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    },
+    trailingIcon: (@Composable (() -> Unit))? = if (value.isNotEmpty()) {
+        {
+            AppIconButton(
+                icon = Icons.Default.Clear,
+                size = 20.dp,
+                onClick = {
+                    onEndIconClick(value)
+                }
+            )
+        }
+    } else null,
 ) {
     TextboxBasic(
         modifier = modifier
@@ -1009,24 +1027,26 @@ fun SearchTextboxNew(
         value = value,
         onValueChange = onValueChange,
         placeholder = label,
-        leadingIcon = {
-            AppIcon(
-                icon = Icons.Default.Search,
-                modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        },
-        trailingIcon = if (value.isNotEmpty()) {
-            {
-                AppIconButton(
-                    icon = Icons.Default.Clear,
-                    size = 20.dp,
-                    onClick = {
-                        onEndIconClick(value)
-                    }
-                )
-            }
-        } else null,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+//        leadingIcon = {
+//            AppIcon(
+//                icon = Icons.Default.Search,
+//                modifier = Modifier.size(22.dp),
+//                tint = MaterialTheme.colorScheme.onPrimaryContainer
+//            )
+//        },
+//        trailingIcon = if (value.isNotEmpty()) {
+//            {
+//                AppIconButton(
+//                    icon = Icons.Default.Clear,
+//                    size = 20.dp,
+//                    onClick = {
+//                        onEndIconClick(value)
+//                    }
+//                )
+//            }
+//        } else null,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Text,
             imeAction = ImeAction.Search
@@ -1047,6 +1067,13 @@ fun SearchBoxNew(
     onSearchClick: (String) -> Unit,
     showFilterIcon: Boolean = false,
     onFilterClick: () -> Unit = {},
+    leadingIcon: (@Composable (() -> Unit))? = {
+        AppIcon(
+            icon = Icons.Default.Search,
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    },
 ) {
     Row(
         modifier = modifier
@@ -1062,6 +1089,7 @@ fun SearchBoxNew(
             value = value,
             onValueChange = onValueChange,
             onSearchClick = onSearchClick,
+            leadingIcon = leadingIcon,
         )
         if (showFilterIcon) {
             Spacer(Modifier.width(8.dp))

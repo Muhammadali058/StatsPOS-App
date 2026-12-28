@@ -9,6 +9,7 @@ data class AdminSettings(
     var useWeightScale: Boolean? = null,
     var showDashboard: Boolean? = null,
     var detailedSearchInPOS: Boolean? = null,
+    var searchByWords: Boolean? = null,
 
     val clientId:Int? = null,
     val branchId:Int? = null,

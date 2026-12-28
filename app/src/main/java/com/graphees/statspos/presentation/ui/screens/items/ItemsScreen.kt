@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -32,38 +37,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.items.Items
-import com.graphees.statspos.presentation.ui.components.AccessDeniedBox
-import com.graphees.statspos.presentation.ui.components.AppAddButton
-import com.graphees.statspos.presentation.ui.components.AppIcon
-import com.graphees.statspos.presentation.ui.components.AppIconButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.AutoCompleteItemsTextbox
+import com.graphees.statspos.presentation.ui.components.others.AccessDeniedBox
+import com.graphees.statspos.presentation.ui.components.others.AppAddButton
+import com.graphees.statspos.presentation.ui.components.others.AppIcon
+import com.graphees.statspos.presentation.ui.components.others.AppIconButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.AutoCompleteItemsTextbox
 import com.graphees.statspos.presentation.ui.components.barcode.BarcodeScannerDialog
-import com.graphees.statspos.presentation.ui.components.BottomSheet
-import com.graphees.statspos.presentation.ui.components.ChipsRow
-import com.graphees.statspos.presentation.ui.components.ComboBox
-import com.graphees.statspos.presentation.ui.components.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.DeleteIconButton
-import com.graphees.statspos.presentation.ui.components.Dropdown
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.FilterIcon
-import com.graphees.statspos.presentation.ui.components.HeadingMedium
-import com.graphees.statspos.presentation.ui.components.LabelMedium
-import com.graphees.statspos.presentation.ui.components.ListCard
-import com.graphees.statspos.presentation.ui.components.ListHeading
-import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.ListImageView
-import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.PasswordDialog
-import com.graphees.statspos.presentation.ui.components.PlaceHolder
-import com.graphees.statspos.presentation.ui.components.PullToRefreshList
-import com.graphees.statspos.presentation.ui.components.SubChipsRow
+import com.graphees.statspos.presentation.ui.components.others.BottomSheet
+import com.graphees.statspos.presentation.ui.components.others.ChipsRow
+import com.graphees.statspos.presentation.ui.components.others.ComboBox
+import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
+import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
+import com.graphees.statspos.presentation.ui.components.others.Dropdown
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.FilterIcon
+import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
+import com.graphees.statspos.presentation.ui.components.others.LabelMedium
+import com.graphees.statspos.presentation.ui.components.others.ListCard
+import com.graphees.statspos.presentation.ui.components.others.ListHeading
+import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
+import com.graphees.statspos.presentation.ui.components.images.ListImageView
+import com.graphees.statspos.presentation.ui.components.others.ListLabel
+import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
+import com.graphees.statspos.presentation.ui.components.others.PlaceHolder
+import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
+import com.graphees.statspos.presentation.ui.components.others.SubChipsRow
+import com.graphees.statspos.presentation.ui.components.others.TextboxBasic
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.items.ItemsViewModel
@@ -261,33 +270,54 @@ fun ItemsScreen(
                         modifier = Modifier
                             .weight(1f)
                     ) {
-                        SearchBox(
-                            modifier = Modifier
-                                .background(MaterialTheme.colorScheme.surface)
-                                .padding(ConstantPaddings.BODY_HORIZONTAL)
-                                .padding(vertical = 8.dp),
+//                        SearchBox(
+//                            modifier = Modifier
+//                                .background(MaterialTheme.colorScheme.surface)
+//                                .padding(ConstantPaddings.BODY_HORIZONTAL)
+//                                .padding(vertical = 8.dp),
+//                            value = state.search,
+//                            onValueChange = viewModel::onSearchChange,
+//                            onItemSelected = {
+//                                viewModel.getItem(it)
+//                                keyboardController?.hide()
+//                            },
+//                            onGoClick = {
+//                                viewModel.getItem(it)
+//                                keyboardController?.hide()
+//                            },
+//                            onBarcodeClick = {
+//                                showBarcodeScanner = true
+//                            },
+//                            onFilterClick = {
+//                                showBottomSheet = true
+//                            }
+//                        )
+                        SearchBoxNew(
                             value = state.search,
                             onValueChange = viewModel::onSearchChange,
-                            onItemSelected = {
+                            onSearchClick = {
                                 viewModel.getItem(it)
                                 keyboardController?.hide()
                             },
-                            onGoClick = {
-                                viewModel.getItem(it)
-                                keyboardController?.hide()
-                            },
-                            onBarcodeClick = {
-                                showBarcodeScanner = true
-                            },
+                            showFilterIcon = true,
                             onFilterClick = {
                                 showBottomSheet = true
+                            },
+                            leadingIcon = {
+                                AppIconButton(
+                                    icon = R.drawable.ic_barcode,
+                                    size = 20.dp,
+                                    onClick = {
+                                        showBarcodeScanner = true
+                                    }
+                                )
                             }
                         )
                         ChipsRow(
                             modifier = Modifier
                                 .background(MaterialTheme.colorScheme.surface)
                                 .padding(ConstantPaddings.BODY_HORIZONTAL)
-                                .padding(bottom = 12.dp),
+                                .padding(bottom = 12.dp, top = 2.dp),
                             items = HP.categories,
                             selectedItem = state.category,
                             onItemSelected = {

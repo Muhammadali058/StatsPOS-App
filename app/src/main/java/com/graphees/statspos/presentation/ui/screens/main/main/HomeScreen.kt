@@ -3,7 +3,6 @@ package com.graphees.statspos.presentation.ui.screens.main.main
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +65,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -76,22 +74,22 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
-import com.graphees.statspos.presentation.ui.components.AppDropdownMenu
-import com.graphees.statspos.presentation.ui.components.AppIcon
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.AppSwitch
-import com.graphees.statspos.presentation.ui.components.AppText
-import com.graphees.statspos.presentation.ui.components.BOTTOM_DESTINATIONS
-import com.graphees.statspos.presentation.ui.components.BottomBar
-import com.graphees.statspos.presentation.ui.components.DropdownItem
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.ImageView
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.PullToRefreshLayout
-import com.graphees.statspos.presentation.ui.components.SubscriptionExpiredBottomSheet
-import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.components.TopItem
-import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
+import com.graphees.statspos.presentation.ui.components.others.AppDropdownMenu
+import com.graphees.statspos.presentation.ui.components.others.AppIcon
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.AppSwitch
+import com.graphees.statspos.presentation.ui.components.others.AppText
+import com.graphees.statspos.presentation.ui.components.others.BOTTOM_DESTINATIONS
+import com.graphees.statspos.presentation.ui.components.others.BottomBar
+import com.graphees.statspos.presentation.ui.components.others.DropdownItem
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.images.ImageView
+import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.others.PullToRefreshLayout
+import com.graphees.statspos.presentation.ui.components.others.SubscriptionExpiredBottomSheet
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.TopItem
+import com.graphees.statspos.presentation.ui.components.others.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
@@ -106,7 +104,6 @@ import com.graphees.statspos.presentation.ui.screens.purchase.main_screen.Purcha
 import com.graphees.statspos.presentation.ui.screens.reports.ReportsBody
 import com.graphees.statspos.presentation.ui.screens.sales.main_screen.SalesScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
-import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.ui.utils.Navigator
 import com.graphees.statspos.presentation.ui.utils.findActivity
 import com.graphees.statspos.presentation.ui.utils.rememberNavigationState
@@ -551,7 +548,8 @@ fun HomeScreen(
                         entries = navigationState.toEntries(
                             entryProvider {
                                 entry<BottomRoutes.Home> {
-                                    HomeReportsBodyOld(
+                                    HomeScreen(
+                                        sharedViewModel = sharedViewModel,
                                         onTopRouteClick = { key ->
                                             onTopRouteClick(key)
                                         }
@@ -869,9 +867,9 @@ fun NavigationDrawer(
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun HomeReportsBodyOld(
+private fun HomeScreen(
+    sharedViewModel: SharedViewModel,
     onTopRouteClick: (TopRoutes) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -901,6 +899,18 @@ private fun HomeReportsBodyOld(
                 showErrorDialog = false
             },
         )
+    }
+
+    val sharedViewModelState by sharedViewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(sharedViewModelState.refreshHomeScreen) {
+        if (sharedViewModelState.refreshHomeScreen) {
+            viewModel.loadMainReports {
+                viewModel.loadHomeReport {
+
+                }
+            }
+            sharedViewModel.homeScreenRefreshed()
+        }
     }
 
     Box(

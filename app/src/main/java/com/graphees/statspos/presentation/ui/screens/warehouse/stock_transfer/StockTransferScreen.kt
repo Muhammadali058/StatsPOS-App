@@ -11,8 +11,8 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.TabLayout
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.TabLayout
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 
 @Composable

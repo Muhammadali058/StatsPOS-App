@@ -19,12 +19,11 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.SegmentedTabsLayout
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.accounts.fixed_accounts.AddUpdateFixedAccountScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.customers.CustomersViewModel
 import com.graphees.statspos.presentation.viewmodels.reports.manage_cash.FixedAccountsViewModel
 import kotlinx.serialization.Serializable
 

@@ -37,18 +37,17 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.MOPSection
-import com.graphees.statspos.presentation.ui.components.TextboxOutlined
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.DateTextbox
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.MOPSection
+import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.banks.BankEntryViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.entries.EntryViewModel
 import com.graphees.statspos.utils.EntryType
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
@@ -194,8 +193,9 @@ fun BankEntryScreen(
                             text = "Post"
                         ) {
                             viewModel.passEntry {
+                                context.showToast("Entry posted successfully")
                                 sharedViewModel.notifyDataChanged()
-                                context.showToast("Enter posted successfully")
+                                sharedViewModel.refreshHomeScreen()
                                 onBack()
                             }
                         }

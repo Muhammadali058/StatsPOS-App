@@ -6,7 +6,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
+import com.graphees.statspos.presentation.ui.components.others.SegmentedTabsLayoutScrollable
 import com.graphees.statspos.presentation.ui.screens.reports.accounts.AccountsReportsBody
 import com.graphees.statspos.presentation.ui.screens.reports.items.ItemsReportsBody
 import com.graphees.statspos.presentation.ui.screens.reports.profit.ProfitReportsBody

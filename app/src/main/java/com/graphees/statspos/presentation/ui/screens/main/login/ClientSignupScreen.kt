@@ -44,11 +44,11 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Clients
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.Textbox2
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.Textbox2
 import com.graphees.statspos.presentation.ui.theme.text2Light
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.main.login.ClientsViewModel

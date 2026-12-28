@@ -16,6 +16,8 @@ class SharedViewModel @Inject constructor() : ViewModel() {
         val billPosted: Boolean = false,
         val item: Items? = null,
 
+        val refreshHomeScreen: Boolean = false,
+
         // When branch change
         val refreshItemsScreen: Boolean = false,
         val refreshSalesScreen: Boolean = false,
@@ -42,11 +44,23 @@ class SharedViewModel @Inject constructor() : ViewModel() {
         state.update { it.copy(billSaved = true) }
     }
 
+    fun refreshHomeScreen() {
+        state.update { it.copy(refreshHomeScreen = true) }
+    }
+
     fun consumeDataChanged() {
         state.update {
             it.copy(
                 dataChanged = false,
                 item = null,
+            )
+        }
+    }
+
+    fun homeScreenRefreshed() {
+        state.update {
+            it.copy(
+                refreshHomeScreen = false,
             )
         }
     }

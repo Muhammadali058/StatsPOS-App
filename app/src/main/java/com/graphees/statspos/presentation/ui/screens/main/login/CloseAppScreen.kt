@@ -7,7 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import com.graphees.statspos.presentation.ui.components.AppText
+import com.graphees.statspos.presentation.ui.components.others.AppText
 
 @Composable
 fun CloseAppScreen() {

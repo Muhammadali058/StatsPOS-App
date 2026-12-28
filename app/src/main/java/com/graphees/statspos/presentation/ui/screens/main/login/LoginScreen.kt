@@ -1,6 +1,5 @@
 package com.graphees.statspos.presentation.ui.screens.main.login
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,13 +43,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.main.Branches
-import com.graphees.statspos.presentation.ui.components.AppCheckbox
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppIcon
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.PasswordTextbox
-import com.graphees.statspos.presentation.ui.components.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.others.AppCheckbox
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppIcon
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.PasswordTextbox
+import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
 import com.graphees.statspos.presentation.ui.screens.main.main.BranchesList
 import com.graphees.statspos.presentation.ui.theme.StatsPOSTheme
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings

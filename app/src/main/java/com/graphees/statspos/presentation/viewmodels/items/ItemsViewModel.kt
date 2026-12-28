@@ -341,6 +341,7 @@ private fun resultError(error: String?) {
         addProperty("subCategoryId", state.value.subCategory.id)
         addProperty("vendorId", state.value.vendorId)
         addProperty("text", state.value.search)
+        addProperty("searchByWords", HP.adminSettings.searchByWords)
     }
 
     // endregion

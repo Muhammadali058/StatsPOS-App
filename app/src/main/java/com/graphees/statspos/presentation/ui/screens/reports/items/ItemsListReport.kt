@@ -3,7 +3,7 @@ package com.graphees.statspos.presentation.ui.screens.reports.items
 import android.content.Context
 import com.graphees.statspos.domain.models.reports.TotalReport
 import com.graphees.statspos.domain.models.reports.items.ItemsReport
-import com.graphees.statspos.presentation.ui.components.PageXofYEventHandler
+import com.graphees.statspos.presentation.ui.components.others.PageXofYEventHandler
 import com.graphees.statspos.presentation.ui.utils.REPORT_BODY_FONT_SIZE
 import com.graphees.statspos.presentation.ui.utils.REPORT_HEADER_FONT_SIZE
 import com.graphees.statspos.presentation.ui.utils.REPORT_HEADINGS_FONT_SIZE

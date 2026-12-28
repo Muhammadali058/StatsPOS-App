@@ -32,10 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
-import com.graphees.statspos.presentation.ui.components.AppIcon
-import com.graphees.statspos.presentation.ui.components.AppIconButton
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
+import com.graphees.statspos.presentation.ui.components.others.AppIcon
+import com.graphees.statspos.presentation.ui.components.others.AppIconButton
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.SegmentedTabsLayoutScrollable
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings.DEFAULT_RADIUS
 import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
 import com.graphees.statspos.utils.HP

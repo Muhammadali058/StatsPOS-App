@@ -42,15 +42,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.DropdownItem
-import com.graphees.statspos.presentation.ui.components.AddIcon
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.ComboBox
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.TextboxOutlined
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AddIcon
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.ComboBox
+import com.graphees.statspos.presentation.ui.components.others.DateTextbox
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.accounts.fixed_accounts.AddUpdateFixedAccountScreen
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
@@ -230,7 +230,8 @@ private fun Home(
                         ) {
                             viewModel.passEntry {
                                 sharedViewModel.notifyDataChanged()
-                                context.showToast("Enter posted successfully")
+                                sharedViewModel.refreshHomeScreen()
+                                context.showToast("Entry posted successfully")
                                 onBack()
                             }
                         }

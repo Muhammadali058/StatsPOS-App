@@ -42,21 +42,20 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.domain.models.accounts.EntryVoucher
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
-import com.graphees.statspos.presentation.ui.components.AppButton
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.ListHeading
-import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.ListMainHeading
-import com.graphees.statspos.presentation.ui.components.ListMainLabel
-import com.graphees.statspos.presentation.ui.components.ListReportIcon
-import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppButton
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.DateTextbox
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.ListHeading
+import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
+import com.graphees.statspos.presentation.ui.components.others.ListLabel
+import com.graphees.statspos.presentation.ui.components.others.ListMainHeading
+import com.graphees.statspos.presentation.ui.components.others.ListMainLabel
+import com.graphees.statspos.presentation.ui.components.others.ListReportIcon
+import com.graphees.statspos.presentation.ui.components.others.ListWhatsappIcon
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.reports.accounts.ledgerReport
 import com.graphees.statspos.presentation.ui.theme.green
 import com.graphees.statspos.presentation.ui.theme.red
@@ -88,10 +87,11 @@ private sealed class LedgerRoutes : NavKey {
 
 @Composable
 fun LedgerScreen(
+    sharedViewModel: SharedViewModel,
     account: Accounts,
     onBack: () -> Unit,
 ) {
-    val sharedViewModel = hiltViewModel<SharedViewModel>()
+//    val sharedViewModel = hiltViewModel<SharedViewModel>()
     val ledgerViewModel = hiltViewModel<LedgerViewModel>()
 
     val backStack = rememberNavBackStack(LedgerRoutes.Home)

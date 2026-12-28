@@ -11,15 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayout
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.SegmentedTabsLayout
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.warehouse.gatepass.AddUpdateGatepassScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.gatepass.GatepassItemsScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.gatepass.GatepassScreen
@@ -29,7 +28,6 @@ import com.graphees.statspos.presentation.ui.screens.warehouse.stock_transfer.Wa
 import com.graphees.statspos.presentation.ui.screens.warehouse.warehouse.AddUpdateWarehouseScreen
 import com.graphees.statspos.presentation.ui.screens.warehouse.warehouse.WarehousesScreen
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
-import com.graphees.statspos.presentation.viewmodels.accounts.entries.receipt.ReceiptEntriesViewModel
 import com.graphees.statspos.presentation.viewmodels.warehouse.gatepass.GatepassViewModel
 import com.graphees.statspos.presentation.viewmodels.warehouse.warehouse.WarehousesViewModel
 import kotlinx.serialization.Serializable

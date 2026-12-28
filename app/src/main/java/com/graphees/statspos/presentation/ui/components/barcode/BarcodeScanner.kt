@@ -70,7 +70,7 @@ import androidx.core.view.doOnLayout
 import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.graphees.statspos.presentation.ui.components.AppButton
+import com.graphees.statspos.presentation.ui.components.others.AppButton
 import java.util.concurrent.Executors
 
 @Composable

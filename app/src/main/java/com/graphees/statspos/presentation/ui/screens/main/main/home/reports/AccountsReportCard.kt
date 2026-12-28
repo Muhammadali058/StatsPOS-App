@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.R
-import com.graphees.statspos.presentation.ui.components.HomeReportCard
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.others.HomeReportCard
+import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.screens.reports.TodayBox
 import com.graphees.statspos.presentation.viewmodels.reports.ReportsViewModel
 import com.graphees.statspos.utils.HP

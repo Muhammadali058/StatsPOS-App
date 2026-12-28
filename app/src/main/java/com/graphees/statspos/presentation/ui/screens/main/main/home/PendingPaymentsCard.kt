@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,13 +40,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.presentation.ui.components.ListCallIcon
-import com.graphees.statspos.presentation.ui.components.ListWhatsappIcon
+import com.graphees.statspos.presentation.ui.components.others.ListCallIcon
+import com.graphees.statspos.presentation.ui.components.others.ListWhatsappIcon
 import com.graphees.statspos.presentation.ui.theme.green
 import com.graphees.statspos.presentation.ui.theme.red
 import com.graphees.statspos.presentation.ui.utils.openCall
 import com.graphees.statspos.utils.HP
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun PendingPaymentsCard(

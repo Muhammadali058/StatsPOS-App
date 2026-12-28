@@ -1,4 +1,4 @@
-package com.graphees.statspos.presentation.ui.components
+package com.graphees.statspos.presentation.ui.components.images
 
 import android.Manifest
 import android.content.Context
@@ -71,6 +71,7 @@ import coil3.toBitmap
 import com.graphees.statspos.R
 import com.graphees.statspos.utils.HP
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

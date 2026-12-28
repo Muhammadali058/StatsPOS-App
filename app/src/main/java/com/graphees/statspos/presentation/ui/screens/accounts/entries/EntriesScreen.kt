@@ -1,7 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.accounts.entries
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -20,9 +19,9 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.SegmentedTabsLayoutScrollable
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.SegmentedTabsLayoutScrollable
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.ExpenseEntriesScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.expense.NewExpenseEntryScreen
 import com.graphees.statspos.presentation.ui.screens.accounts.entries.journal.JournalEntriesScreen

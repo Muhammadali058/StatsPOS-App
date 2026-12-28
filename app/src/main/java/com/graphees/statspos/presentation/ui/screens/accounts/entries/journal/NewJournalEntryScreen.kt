@@ -40,15 +40,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.DropdownItem
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.DateTextbox
-import com.graphees.statspos.presentation.ui.components.Dropdown
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.TextboxOutlined
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.DateTextbox
+import com.graphees.statspos.presentation.ui.components.others.Dropdown
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.others.TextboxOutlined
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.accounts.entries.journal.NewJournalEntryViewModel
@@ -172,8 +172,9 @@ fun NewJournalEntryScreen(
                             text = "Post"
                         ) {
                             viewModel.passEntry {
-                                context.showToast("Enter posted successfully")
+                                context.showToast("Entry posted successfully")
                                 sharedViewModel.notifyDataChanged()
+                                sharedViewModel.refreshHomeScreen()
 //                            keyboardController?.hide()
                             }
                         }
@@ -266,31 +267,6 @@ private fun Body(
             label = {
                 Text("Naration")
             },
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun Prev() {
-    Column(
-        Modifier
-            .fillMaxSize(),
-    ) {
-        Body(
-            null,
-            debitAccountName = "",
-            creditAccountName = "",
-            amount = "",
-            date = LocalDate.now(),
-            naration = "",
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
         )
     }
 }

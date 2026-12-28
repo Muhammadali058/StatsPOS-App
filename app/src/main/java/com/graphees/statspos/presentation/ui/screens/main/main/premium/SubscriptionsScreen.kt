@@ -33,11 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.graphees.statspos.presentation.ui.components.AppCard
-import com.graphees.statspos.presentation.ui.components.AppOutlinedButton
-import com.graphees.statspos.presentation.ui.components.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.AppCard
+import com.graphees.statspos.presentation.ui.components.others.AppOutlinedButton
+import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.viewmodels.main.PaymentViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent

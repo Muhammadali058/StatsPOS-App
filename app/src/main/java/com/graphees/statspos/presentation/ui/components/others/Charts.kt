@@ -135,7 +135,7 @@ fun TrendChart(
                     .fillMaxWidth()
                     .padding(8.dp)
             ) {
-                DailySalesChart(chartReport)
+                DailyBarChart(chartReport)
             }
         }
     }
@@ -245,13 +245,13 @@ fun TrendChartNew(
                 .fillMaxWidth()
                 .padding(8.dp)
         ) {
-            DailySalesChart(chartReport)
+            DailyBarChart(chartReport)
         }
     }
 }
 
 @Composable
-private fun DailySalesChart(data: List<ChartReport>) {
+private fun DailyBarChart(data: List<ChartReport>) {
     if (data.isNotEmpty()) {
         val modelProducer = remember { CartesianChartModelProducer() }
         LaunchedEffect(data) {

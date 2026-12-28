@@ -47,29 +47,28 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.purchase.Purchase
 import com.graphees.statspos.domain.models.purchase.PurchaseBillItems
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
-import com.graphees.statspos.presentation.ui.components.AppAddButton
-import com.graphees.statspos.presentation.ui.components.AppCircularProgressIndicator
-import com.graphees.statspos.presentation.ui.components.AppFloatingActionButton
-import com.graphees.statspos.presentation.ui.components.AppIcon
-import com.graphees.statspos.presentation.ui.components.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.BottomSheet
-import com.graphees.statspos.presentation.ui.components.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.DeleteIconButton
-import com.graphees.statspos.presentation.ui.components.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.HeadingMedium
-import com.graphees.statspos.presentation.ui.components.LabelMedium
-import com.graphees.statspos.presentation.ui.components.ListCard
-import com.graphees.statspos.presentation.ui.components.ListHeading
-import com.graphees.statspos.presentation.ui.components.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.ListImageView
-import com.graphees.statspos.presentation.ui.components.ListLabel
-import com.graphees.statspos.presentation.ui.components.PasswordDialog
-import com.graphees.statspos.presentation.ui.components.ProgressBarLayout
-import com.graphees.statspos.presentation.ui.components.PullToRefreshList
-import com.graphees.statspos.presentation.ui.components.AppSaveButton
-import com.graphees.statspos.presentation.ui.components.SearchBoxNew
-import com.graphees.statspos.presentation.ui.components.TopAppBar
-import com.graphees.statspos.presentation.ui.components.UpgradeToPremiumBottomSheet
+import com.graphees.statspos.presentation.ui.components.others.AppAddButton
+import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
+import com.graphees.statspos.presentation.ui.components.others.AppIcon
+import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.BottomSheet
+import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
+import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
+import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
+import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
+import com.graphees.statspos.presentation.ui.components.others.LabelMedium
+import com.graphees.statspos.presentation.ui.components.others.ListCard
+import com.graphees.statspos.presentation.ui.components.others.ListHeading
+import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
+import com.graphees.statspos.presentation.ui.components.images.ListImageView
+import com.graphees.statspos.presentation.ui.components.others.ListLabel
+import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
+import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
+import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
+import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
+import com.graphees.statspos.presentation.ui.components.others.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.UpgradeToPremiumBottomSheet
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.HelpScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.PaymentScreen
@@ -464,6 +463,7 @@ private fun Home(
                                         AppSaveButton(text = "Post") {
                                             purchaseViewModel.postBill { id ->
                                                 sharedViewModel.notifyBillPosted()
+                                                sharedViewModel.refreshHomeScreen()
                                                 onBack()
                                             }
                                         }

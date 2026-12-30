@@ -1,8 +1,13 @@
 package com.graphees.statspos.presentation.ui.screens.sales.sales_bill
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,13 +17,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -32,9 +44,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -49,28 +63,19 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.sales.Sales
 import com.graphees.statspos.domain.models.sales.SalesBillItems
 import com.graphees.statspos.domain.models.sales.SalesBills
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.AppAddButton
 import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.others.AppDropdownMenu
 import com.graphees.statspos.presentation.ui.components.others.AppIcon
-import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
-import com.graphees.statspos.presentation.ui.components.others.AppSwitch
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
 import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.others.DropdownItem
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
-import com.graphees.statspos.presentation.ui.components.others.LabelMedium
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.SalesBillItemCard
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
@@ -345,7 +350,9 @@ private fun Home(
                 onNavigationClick = {
                     goBackWithResult()
                 },
-                title = "Total: ${HP.formatDecimal(salesState.total, mustDecimals = 1)}",
+//                title = "Total: ${HP.formatDecimal(salesState.total, mustDecimals = 1)}",
+                title = salesState.customerName.ifEmpty { "Walk-in Customer" },
+                subTitle = "Total items: ${salesItemsState.totalItems}",
                 actions = {
                     Row {
                         IconButton(
@@ -464,66 +471,35 @@ private fun Home(
                     }
                 }
 
-                // Save & Post Buttons
+                // Summary, Total, Save & Post Buttons
                 if (salesState.hasLoadedOnce) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    ) {
-                        if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
-                            AppSwitch(
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                checked = salesState.print,
-                                onCheckedChange = salesViewModel::onPrintChange,
-                                label = "Print"
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-                        Row {
-                            if (!isPostedBill) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(if (salesItemsState.list.isNotEmpty()) 0.5f else 1f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (salesState.isSaving) {
-                                        AppCircularProgressIndicator()
-                                    } else {
-                                        AppSaveButton(text = "Temp Close") {
-                                            salesViewModel.tempClose {
-                                                sharedViewModel.notifyBillSaved()
-                                                onBack()
-                                            }
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.width(8.dp))
+                    SalesBottomPanel(
+                        totalItems = salesItemsState.totalItems,
+                        totalQty = salesItemsState.totalQty,
+                        totalCrtn = salesItemsState.totalCrtn,
+                        totalItemDisc = salesItemsState.totalItemDisc,
+                        total = salesState.total,
+                        print = salesState.print,
+                        onPrintChange = salesViewModel::onPrintChange,
+                        showTempClose = !isPostedBill,
+                        showPost = salesItemsState.list.isNotEmpty(),
+                        isSaving = salesState.isSaving,
+                        isPosting = salesState.isPosting,
+                        onTempClose = {
+                            salesViewModel.tempClose {
+                                sharedViewModel.notifyBillSaved()
+                                onBack()
                             }
-                            if (salesItemsState.list.isNotEmpty()) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (salesState.isPosting) {
-                                        AppCircularProgressIndicator()
-                                    } else {
-                                        AppSaveButton(text = "Post") {
-                                            salesViewModel.postBill { id ->
-                                                printBill(id)
-                                                sharedViewModel.notifyBillPosted()
-                                                sharedViewModel.refreshHomeScreen()
-                                                onBack()
-                                            }
-                                        }
-                                    }
-                                }
+                        },
+                        onPost = {
+                            salesViewModel.postBill { id ->
+                                printBill(id)
+                                sharedViewModel.notifyBillPosted()
+                                sharedViewModel.refreshHomeScreen()
+                                onBack()
                             }
-                        }
-                    }
+                        },
+                    )
                 }
             }
 
@@ -662,29 +638,216 @@ private fun SalesBillItemsBody(
             ) {
                 onAddButtonClick(0L, false, getSalesObject())
             }
+        }
+    }
+}
 
+@Composable
+private fun SalesBottomPanel(
+    totalItems: Int,
+    totalQty: Double,
+    totalCrtn: Int,
+    totalItemDisc: Double,
+    total: Double,
+    print: Boolean,
+    onPrintChange: (Boolean) -> Unit,
+    showTempClose: Boolean,
+    showPost: Boolean,
+    isSaving: Boolean,
+    isPosting: Boolean,
+    onTempClose: () -> Unit,
+    onPost: () -> Unit,
+) {
+    val buttonShape = RoundedCornerShape(12.dp)
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(ConstantPaddings.BODY_HORIZONTAL)
+                .padding(vertical = 12.dp)
+        ) {
+            // Summary & Print
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    .padding(vertical = 8.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                HeadingMedium(text = "Items: ")
-                LabelMedium(text = state.totalItems.toString())
-                Spacer(Modifier.width(8.dp))
-                HeadingMedium(text = "Qty: ")
-                LabelMedium(text = HP.formatDecimal(state.totalQty))
-                if (HP.settings.saleCartons == true) {
+                BillSummary(
+                    modifier = Modifier
+                        .weight(1f),
+                    totalItems = totalItems,
+                    totalQty = totalQty,
+                    totalCrtn = totalCrtn,
+                    totalItemDisc = totalItemDisc,
+                )
+
+                if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
                     Spacer(Modifier.width(8.dp))
-                    HeadingMedium(text = "Crtn: ")
-                    LabelMedium(text = state.totalCrtn.toString())
+                    Text(
+                        text = "Print bill",
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Switch(
+                        checked = print,
+                        onCheckedChange = onPrintChange,
+                        modifier = Modifier
+                            .scale(.75f)
+                            .size(width = 44.dp, height = 32.dp),
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                            uncheckedBorderColor = MaterialTheme.colorScheme.onSurface,
+                        )
+                    )
                 }
-                Spacer(Modifier.width(8.dp))
-                HeadingMedium(text = "Disc: ")
-                LabelMedium(text = HP.formatDecimal(state.totalItemDisc))
+            }
+
+            Spacer(Modifier.height(8.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceDim.copy(0.6f))
+            Spacer(Modifier.height(10.dp))
+
+            // Total
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Total",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    modifier = Modifier
+                        .weight(1f),
+                    text = "Rs. ${HP.formatDecimal(total, addComma = true)}",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 28.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.End,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Buttons
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (showTempClose) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.36f)
+                            .height(52.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSaving) {
+                            AppCircularProgressIndicator()
+                        } else {
+                            OutlinedButton(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                onClick = onTempClose,
+                                shape = buttonShape,
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) {
+                                Text(
+                                    text = "Temp Close",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (showPost) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.64f)
+                            .height(52.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isPosting) {
+                            AppCircularProgressIndicator()
+                        } else {
+                            Button(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                onClick = onPost,
+                                shape = buttonShape,
+                            ) {
+                                Text(
+                                    text = "Post Bill",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+// Wraps to a second line when the values do not fit beside the print switch
+@Composable
+private fun BillSummary(
+    modifier: Modifier = Modifier,
+    totalItems: Int,
+    totalQty: Double,
+    totalCrtn: Int,
+    totalItemDisc: Double,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+//        SummaryValue(label = "Items: ", value = totalItems.toString())
+        SummaryValue(label = "Qty: ", value = HP.formatDecimal(totalQty))
+        if (HP.settings.saleCartons == true) {
+            SummaryValue(label = "Crtn: ", value = totalCrtn.toString())
+        }
+        SummaryValue(label = "Disc: ", value = HP.formatDecimal(totalItemDisc))
+    }
+}
+
+@Composable
+private fun SummaryValue(label: String, value: String) {
+    Row {
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+            fontSize = 13.sp,
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -706,164 +869,15 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(
+            SalesBillItemCard(
                 item = item,
-                onItemClick = onItemClick,
-                onDeleteClick = onDeleteClick,
+                onClick = {
+                    onItemClick(item)
+                },
+                onDeleteClick = {
+                    onDeleteClick(item)
+                },
             )
         }
     }
 }
-
-@Composable
-private fun ListCard(
-    modifier: Modifier = Modifier,
-    item: SalesBillItems,
-    onItemClick: (SalesBillItems) -> Unit,
-    onDeleteClick: (SalesBillItems) -> Unit,
-) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
-        onClick = {
-            onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        Text(
-                            modifier = Modifier,
-                            text = item.itemname.toString(),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        Spacer(Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                        ) {
-                            ListHeading(text = "Total: ")
-                            ListLabel(text = HP.formatDecimal(item.total))
-                        }
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-                    DeleteIconButton {
-                        onDeleteClick(item)
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Qty",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Rate",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Disc",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = HP.formatDecimal(item.qty),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.rate),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.disc),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                }
-                if (HP.settings.saleCartons == true) {
-                    Spacer(Modifier.height(4.dp))
-                    ListHorizontalDivider()
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListHeading(
-                            text = "Crtn",
-                            Modifier.weight(0.5f),
-                            color = primaryColor,
-                        )
-                        ListHeading(
-                            text = "Crtn Rate",
-                            Modifier.weight(1f),
-                            color = primaryColor,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListLabel(
-                            text = item.crtn.toString(),
-                            Modifier.weight(0.5f),
-                            color = secondaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.crtnRate),
-                            Modifier.weight(1f),
-                            color = secondaryColor,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-

@@ -160,7 +160,7 @@ fun ItemsReportsBody(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(ConstantPaddings.BODY_HORIZONTAL)
         ) {
             Column(
@@ -170,91 +170,78 @@ fun ItemsReportsBody(
                 Column(
                     Modifier
                         .weight(1f)
-                        .verticalScroll(scrollState)
-                        .imePadding(),
+                        .imePadding()
+                        .verticalScroll(scrollState),
                 ) {
                     Spacer(Modifier.height(12.dp))
-                    ReportCard(
-                        heading = "Items List",
-                        subHeading = "Save & share items list in pdf format",
-                        content = {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(4.dp)
-                            ) {
-                                ReportButtons(
-                                    onTotalListClick = {
-                                        viewModel.onTotalItemsClick { stockItemsReport, totalReport ->
-                                            showItemsReport(stockItemsReport, totalReport)
-                                        }
-                                    },
-                                    onFilterListClick = {
-                                        viewModel.onFilterItemsClick { stockItemsReport, totalReport ->
-                                            showItemsReport(stockItemsReport, totalReport)
-                                        }
-                                    },
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                Dropdowns(
-                                    listType = state.itemsListType,
-                                    categoryName = state.categoryName,
-                                    subCategoryName = state.subCategoryName,
-                                    categoryId = state.categoryId,
-                                    vendorName = state.vendorName,
-                                    onCategoryNameChange = viewModel::onCategoryNameChange,
-                                    onSubCategoryNameChange = viewModel::onSubCategoryNameChange,
-                                    onVendorNameChange = viewModel::onVendorNameChange,
-                                    onListTypeChange = viewModel::onListTypeChange,
-                                    onCategoryIdChange = viewModel::onCategoryIdChange,
-                                    onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
-                                    onVendorIdChange = viewModel::onVendorIdChange,
-                                    onCategoryClick = {
-                                        viewModel.onCategoryClick { itemsReport, totalReport ->
-                                            showItemsReport(itemsReport, totalReport)
-                                        }
-                                    },
-                                    onSubCategoryClick = {
-                                        viewModel.onSubCategoryClick { itemsReport, totalReport ->
-                                            showItemsReport(itemsReport, totalReport)
-                                        }
-                                    },
-                                    onVendorClick = {
-                                        viewModel.onVendorClick { itemsReport, totalReport ->
-                                            showItemsReport(itemsReport, totalReport)
-                                        }
-                                    },
-                                )
-                                ItemnameBox(
-                                    value = state.itemname,
-                                    onValueChange = viewModel::onItemnameChange,
-                                    onItemSelected = {
-                                        viewModel.getItem(it)
-                                        keyboardController?.hide()
-                                    },
-                                    onSearchClick = {
-                                        viewModel.getItem(it)
-                                        keyboardController?.hide()
-                                    },
-                                    onEndIconClick = {
-//                                        viewModel.onItemnameChange("")
-                                        viewModel.onItemClick { itemsReport, totalReport ->
-                                            showItemsReport(itemsReport, totalReport)
-                                        }
-                                    },
-                                    onBarcodeClick = {
-                                        showBarcodeScanner = true
-                                    },
-                                    onSearchItemClick = onSearchItemClick,
-                                    onItemClick = {
-                                        viewModel.onItemClick { itemsReport, totalReport ->
-                                            showItemsReport(itemsReport, totalReport)
-                                        }
-                                    },
-                                )
-                                Spacer(Modifier.height(4.dp))
+                    ReportButtons(
+                        onTotalListClick = {
+                            viewModel.onTotalItemsClick { stockItemsReport, totalReport ->
+                                showItemsReport(stockItemsReport, totalReport)
                             }
-                        }
+                        },
+                        onFilterListClick = {
+                            viewModel.onFilterItemsClick { stockItemsReport, totalReport ->
+                                showItemsReport(stockItemsReport, totalReport)
+                            }
+                        },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Dropdowns(
+                        listType = state.itemsListType,
+                        categoryName = state.categoryName,
+                        subCategoryName = state.subCategoryName,
+                        categoryId = state.categoryId,
+                        vendorName = state.vendorName,
+                        onCategoryNameChange = viewModel::onCategoryNameChange,
+                        onSubCategoryNameChange = viewModel::onSubCategoryNameChange,
+                        onVendorNameChange = viewModel::onVendorNameChange,
+                        onListTypeChange = viewModel::onListTypeChange,
+                        onCategoryIdChange = viewModel::onCategoryIdChange,
+                        onSubCategoryIdChange = viewModel::onSubCategoryIdChange,
+                        onVendorIdChange = viewModel::onVendorIdChange,
+                        onCategoryClick = {
+                            viewModel.onCategoryClick { itemsReport, totalReport ->
+                                showItemsReport(itemsReport, totalReport)
+                            }
+                        },
+                        onSubCategoryClick = {
+                            viewModel.onSubCategoryClick { itemsReport, totalReport ->
+                                showItemsReport(itemsReport, totalReport)
+                            }
+                        },
+                        onVendorClick = {
+                            viewModel.onVendorClick { itemsReport, totalReport ->
+                                showItemsReport(itemsReport, totalReport)
+                            }
+                        },
+                    )
+                    ItemnameBox(
+                        value = state.itemname,
+                        onValueChange = viewModel::onItemnameChange,
+                        onItemSelected = {
+                            viewModel.getItem(it)
+                            keyboardController?.hide()
+                        },
+                        onSearchClick = {
+                            viewModel.getItem(it)
+                            keyboardController?.hide()
+                        },
+                        onEndIconClick = {
+//                                        viewModel.onItemnameChange("")
+                            viewModel.onItemClick { itemsReport, totalReport ->
+                                showItemsReport(itemsReport, totalReport)
+                            }
+                        },
+                        onBarcodeClick = {
+                            showBarcodeScanner = true
+                        },
+                        onSearchItemClick = onSearchItemClick,
+                        onItemClick = {
+                            viewModel.onItemClick { itemsReport, totalReport ->
+                                showItemsReport(itemsReport, totalReport)
+                            }
+                        },
                     )
                     Spacer(Modifier.height(12.dp))
                 }

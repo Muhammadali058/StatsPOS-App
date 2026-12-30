@@ -87,9 +87,10 @@ private sealed class LedgerRoutes : NavKey {
 
 @Composable
 fun CashAccountScreen(
+    sharedViewModel: SharedViewModel,
     onBack: () -> Unit,
 ) {
-    val sharedViewModel = hiltViewModel<SharedViewModel>()
+//    val sharedViewModel = hiltViewModel<SharedViewModel>()
     val cashAccountViewModel = hiltViewModel<CashAccountViewModel>()
 
     val backStack = rememberNavBackStack(LedgerRoutes.Home)

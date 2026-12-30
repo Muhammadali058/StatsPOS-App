@@ -75,6 +75,13 @@ fun SalesReportCard(
         }
     }
 
+    LaunchedEffect(Unit) {
+        if (!state.hasLoadedOnce) {
+            viewModel.loadChartReport()
+            viewModel.setHasLoadedOnce(true)
+        }
+    }
+
     Box(
         Modifier
             .fillMaxSize(),

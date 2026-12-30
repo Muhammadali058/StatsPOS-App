@@ -52,7 +52,9 @@ import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.PurchaseBillItemCard
 import com.graphees.statspos.presentation.ui.components.others.SearchBox
+import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.purchase.invoices.purchaseBillA4
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
@@ -231,7 +233,7 @@ fun ViewPurchaseBillItemsScreen(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = {
                             viewModel.onSearchChange(it, {})
@@ -295,9 +297,12 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(item = item) {
-                onItemClick(it)
-            }
+            PurchaseBillItemCard(
+                item = item,
+                onClick = {
+                    onItemClick(item)
+                },
+            )
         }
     }
 }
@@ -418,179 +423,3 @@ private fun ListCard1(
         }
     }
 }
-
-
-
-@Composable
-private fun ListCard(
-    modifier: Modifier = Modifier,
-    item: PurchaseBillItems,
-    onItemClick: (PurchaseBillItems) -> Unit
-) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
-        onClick = {
-            onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Text(
-                    modifier = Modifier,
-                    text = item.itemname.toString(),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    ListHeading(text = "Total: ")
-                    ListLabel(text = HP.formatDecimal(item.total))
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        ListHeading(
-                            text = "Qty: ",
-                            color = primaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.qty),
-                            color = secondaryColor,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        ListHeading(
-                            text = "Cost: ",
-                            color = primaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.finalCost),
-                            color = secondaryColor,
-                        )
-                    }
-                }
-
-                if(HP.settings.saleCartons == true){
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f),
-                        ) {
-                            ListHeading(
-                                text = "Crtn: ",
-                                color = primaryColor,
-                            )
-                            ListLabel(
-                                text = item.crtn.toString(),
-                                color = secondaryColor,
-                            )
-                        }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f),
-                        ) {
-                            ListHeading(
-                                text = "Cost Crtn: ",
-                                color = primaryColor,
-                            )
-                            ListLabel(
-                                text = if (item.crtn!! != 0) HP.formatDecimal((item.finalCost!! * item.crtnSize!!)) else "0",
-                                color = secondaryColor,
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Gross Cost",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Disc",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Tax",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = HP.formatDecimal(item.cost),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.calculatedDisc),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.tax),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                }
-            }
-        }
-    }
-}
-
-

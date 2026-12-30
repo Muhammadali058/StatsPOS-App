@@ -72,6 +72,8 @@ class PurchaseReportsViewModel @Inject constructor(
         val summaryReport: List<SummaryReport>? = null,
         val totalReport: TotalReport? = null,
 
+        val hasLoadedOnce: Boolean = false,
+
         val isLoading: Boolean = false,
         val error: String? = null,
     )
@@ -236,11 +238,11 @@ class PurchaseReportsViewModel @Inject constructor(
         loadChartReport()
     }
 
-    // endregion
-
-    init {
-        loadChartReport()
+    fun setHasLoadedOnce(value: Boolean) {
+        state.update { it.copy(hasLoadedOnce = value) }
     }
+
+    // endregion
 
     // region Button Clicks
     fun onTotalBillsClick(onSuccess: (List<PurchaseBillWiseReport>, TotalReport) -> Unit, onSummary: (List<SummaryReport>, TotalReport) -> Unit) {

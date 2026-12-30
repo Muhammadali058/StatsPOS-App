@@ -369,6 +369,7 @@ fun MainScreen(
             }
             entry<TopRoutes.CashAccount> {
                 CashAccountScreen (
+                    sharedViewModel = sharedViewModel,
                     onBack = {
                         backStack.removeLastOrNull()
                     }

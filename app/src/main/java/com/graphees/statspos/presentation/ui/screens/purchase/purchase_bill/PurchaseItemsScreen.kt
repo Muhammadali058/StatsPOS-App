@@ -1,22 +1,29 @@
 package com.graphees.statspos.presentation.ui.screens.purchase.purchase_bill
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,25 +55,17 @@ import com.graphees.statspos.R
 import com.graphees.statspos.domain.models.purchase.Purchase
 import com.graphees.statspos.domain.models.purchase.PurchaseBillItems
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.AppAddButton
 import com.graphees.statspos.presentation.ui.components.others.AppCircularProgressIndicator
 import com.graphees.statspos.presentation.ui.components.others.AppIcon
-import com.graphees.statspos.presentation.ui.components.others.AppSaveButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
 import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
-import com.graphees.statspos.presentation.ui.components.others.LabelMedium
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.ProgressBarLayout
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.PurchaseBillItemCard
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
@@ -81,6 +81,7 @@ import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
 import com.graphees.statspos.utils.showToast
 import kotlinx.serialization.Serializable
+import kotlin.text.ifEmpty
 
 private sealed class Routes : NavKey {
     @Serializable
@@ -319,7 +320,9 @@ private fun Home(
                 onNavigationClick = {
                     goBackWithResult()
                 },
-                title = "Total: ${HP.formatDecimal(purchaseState.total, mustDecimals = 1)}",
+//                title = "Total: ${HP.formatDecimal(purchaseState.total, mustDecimals = 1)}",
+                title = purchaseState.vendorName.ifEmpty { "Vendor not selected" },
+                subTitle = "Total items: ${purchaseItemsState.totalItems}",
                 actions = {
                     Row {
                         IconButton(
@@ -387,55 +390,31 @@ private fun Home(
                     }
                 }
 
-                // Save & Post Buttons
+                // Summary, Total, Save & Post Buttons
                 if (purchaseState.hasLoadedOnce) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    ) {
-                        Row {
-                            if (!isPostedBill) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(if (purchaseItemsState.list.isNotEmpty()) 0.5f else 1f),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (purchaseState.isSaving) {
-                                        AppCircularProgressIndicator()
-                                    } else {
-                                        AppSaveButton(text = "Temp Close") {
-                                            purchaseViewModel.tempClose {
-                                                sharedViewModel.notifyBillSaved()
-                                                onBack()
-                                            }
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.width(8.dp))
+                    PurchaseBottomPanel(
+                        totalItems = purchaseItemsState.totalItems,
+                        totalQty = purchaseItemsState.totalQty,
+                        totalCrtn = purchaseItemsState.totalCrtn,
+                        total = purchaseState.total,
+                        showTempClose = !isPostedBill,
+                        showPost = purchaseItemsState.list.isNotEmpty(),
+                        isSaving = purchaseState.isSaving,
+                        isPosting = purchaseState.isPosting,
+                        onTempClose = {
+                            purchaseViewModel.tempClose {
+                                sharedViewModel.notifyBillSaved()
+                                onBack()
                             }
-                            if (purchaseItemsState.list.isNotEmpty()) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth(),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (purchaseState.isPosting) {
-                                        AppCircularProgressIndicator()
-                                    } else {
-                                        AppSaveButton(text = "Post") {
-                                            purchaseViewModel.postBill { id ->
-                                                sharedViewModel.notifyBillPosted()
-                                                sharedViewModel.refreshHomeScreen()
-                                                onBack()
-                                            }
-                                        }
-                                    }
-                                }
+                        },
+                        onPost = {
+                            purchaseViewModel.postBill { id ->
+                                sharedViewModel.notifyBillPosted()
+                                sharedViewModel.refreshHomeScreen()
+                                onBack()
                             }
-                        }
-                    }
+                        },
+                    )
                 }
             }
 
@@ -578,26 +557,178 @@ private fun PurchaseBillItemsBody(
             ) {
                 onAddButtonClick(0L, false, getPurchaseObject())
             }
+        }
+    }
+}
 
+@Composable
+private fun PurchaseBottomPanel(
+    totalItems: Int,
+    totalQty: Double,
+    totalCrtn: Int,
+    total: Double,
+    showTempClose: Boolean,
+    showPost: Boolean,
+    isSaving: Boolean,
+    isPosting: Boolean,
+    onTempClose: () -> Unit,
+    onPost: () -> Unit,
+) {
+    val buttonShape = RoundedCornerShape(12.dp)
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(ConstantPaddings.BODY_HORIZONTAL)
+                .padding(vertical = 12.dp)
+        ) {
+            // Summary
+            BillSummary(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                totalItems = totalItems,
+                totalQty = totalQty,
+                totalCrtn = totalCrtn,
+            )
+
+            Spacer(Modifier.height(10.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceDim.copy(0.6f))
+            Spacer(Modifier.height(10.dp))
+
+            // Total
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(ConstantPaddings.BODY_HORIZONTAL)
-                    .padding(vertical = 8.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                HeadingMedium(text = "Items: ")
-                LabelMedium(text = state.totalItems.toString())
-                Spacer(Modifier.width(8.dp))
-                HeadingMedium(text = "Qty: ")
-                LabelMedium(text = HP.formatDecimal(state.totalQty))
-                if (HP.settings.saleCartons == true) {
-                    Spacer(Modifier.width(8.dp))
-                    HeadingMedium(text = "Crtn: ")
-                    LabelMedium(text = state.totalCrtn.toString())
+                Text(
+                    text = "Total",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    modifier = Modifier
+                        .weight(1f),
+                    text = "Rs. ${HP.formatDecimal(total, addComma = true)}",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = 28.sp,
+                    lineHeight = 34.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.End,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            // Buttons
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (showTempClose) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.36f)
+                            .height(52.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSaving) {
+                            AppCircularProgressIndicator()
+                        } else {
+                            OutlinedButton(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                onClick = onTempClose,
+                                shape = buttonShape,
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                                contentPadding = PaddingValues(horizontal = 8.dp),
+                            ) {
+                                Text(
+                                    text = "Temp Close",
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (showPost) {
+                    Box(
+                        modifier = Modifier
+                            .weight(0.64f)
+                            .height(52.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isPosting) {
+                            AppCircularProgressIndicator()
+                        } else {
+                            Button(
+                                modifier = Modifier
+                                    .fillMaxSize(),
+                                onClick = onPost,
+                                shape = buttonShape,
+                            ) {
+                                Text(
+                                    text = "Post Bill",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BillSummary(
+    modifier: Modifier = Modifier,
+    totalItems: Int,
+    totalQty: Double,
+    totalCrtn: Int,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+//        SummaryValue(label = "Items: ", value = totalItems.toString())
+        SummaryValue(label = "Qty: ", value = HP.formatDecimal(totalQty))
+        if (HP.settings.saleCartons == true) {
+            SummaryValue(label = "Crtn: ", value = totalCrtn.toString())
+        }
+    }
+}
+
+@Composable
+private fun SummaryValue(label: String, value: String) {
+    Row {
+        Text(
+            text = label,
+            color = MaterialTheme.colorScheme.onSurface.copy(0.6f),
+            fontSize = 13.sp,
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -619,201 +750,15 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(
+            PurchaseBillItemCard(
                 item = item,
-                onItemClick = onItemClick,
-                onDeleteClick = onDeleteClick,
+                onClick = {
+                    onItemClick(item)
+                },
+                onDeleteClick = {
+                    onDeleteClick(item)
+                },
             )
-        }
-    }
-}
-
-
-@Composable
-private fun ListCard(
-    modifier: Modifier = Modifier,
-    item: PurchaseBillItems,
-    onItemClick: (PurchaseBillItems) -> Unit,
-    onDeleteClick: (PurchaseBillItems) -> Unit,
-) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
-        onClick = {
-            onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        Text(
-                            modifier = Modifier,
-                            text = item.itemname.toString(),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        Spacer(Modifier.height(4.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                        ) {
-                            ListHeading(text = "Total: ")
-                            ListLabel(text = HP.formatDecimal(item.total))
-                        }
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-                    DeleteIconButton {
-                        onDeleteClick(item)
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        ListHeading(
-                            text = "Qty: ",
-                            color = primaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.qty),
-                            color = secondaryColor,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        ListHeading(
-                            text = "Cost: ",
-                            color = primaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.finalCost),
-                            color = secondaryColor,
-                        )
-                    }
-                }
-
-                if (HP.settings.saleCartons == true) {
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f),
-                        ) {
-                            ListHeading(
-                                text = "Crtn: ",
-                                color = primaryColor,
-                            )
-                            ListLabel(
-                                text = item.crtn.toString(),
-                                color = secondaryColor,
-                            )
-                        }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f),
-                        ) {
-                            ListHeading(
-                                text = "Cost Crtn: ",
-                                color = primaryColor,
-                            )
-                            ListLabel(
-                                text = if (item.crtn!! != 0) HP.formatDecimal((item.finalCost!! * item.crtnSize!!)) else "0",
-                                color = secondaryColor,
-                            )
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Gross Cost",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Disc",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Tax",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = HP.formatDecimal(item.cost),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.calculatedDisc),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.tax),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                }
-            }
         }
     }
 }

@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -32,30 +29,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.purchase.PurchaseBill
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
-import com.graphees.statspos.presentation.ui.components.others.AppIconButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.BillCard
+import com.graphees.statspos.presentation.ui.components.others.BillDetail
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
 import com.graphees.statspos.presentation.ui.components.others.ComboBox
 import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
 import com.graphees.statspos.presentation.ui.components.others.DateTextbox
-import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
+import com.graphees.statspos.presentation.ui.components.others.DateTextboxNew
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.FilterIcon
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.others.SearchBox
 import com.graphees.statspos.presentation.ui.components.others.SearchTextbox
+import com.graphees.statspos.presentation.ui.components.others.SearchTextboxNew
 import com.graphees.statspos.presentation.ui.screens.purchase.invoices.purchaseBillA4
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
@@ -503,7 +495,7 @@ private fun SearchBox(
             .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SearchTextbox(
+        SearchTextboxNew(
             modifier = Modifier
                 .weight(1f),
             value = value,
@@ -515,12 +507,12 @@ private fun SearchBox(
             onFilterClick()
         }
     }
-    Spacer(Modifier.height(4.dp))
+    Spacer(Modifier.height(8.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth(),
     ) {
-        DateTextbox(
+        DateTextboxNew(
             modifier = Modifier
                 .weight(1f),
             date = fromDate,
@@ -528,7 +520,7 @@ private fun SearchBox(
             label = "From Date"
         )
         Spacer(Modifier.width(8.dp))
-        DateTextbox(
+        DateTextboxNew(
             modifier = Modifier
                 .weight(1f),
             date = toDate,
@@ -589,180 +581,28 @@ private fun ListCard(
     onEditClick: (PurchaseBills) -> Unit,
     onDeleteClick: (PurchaseBills) -> Unit,
 ) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
+    BillCard(
+        modifier = modifier,
+        name = item.vendorName.orEmpty().ifBlank { "Vendor not selected" },
+        imageUrl = item.imageUrl,
+        date = item.date,
+        billOn = item.purchaseOn,
+        billType = item.purchaseType,
+        details = listOf(
+            BillDetail("Sr.", item.id?.toString()),
+            BillDetail("Inv No.", item.invoiceNo?.toString()),
+            BillDetail("User", item.username),
+            BillDetail("MOP", item.mop),
+        ),
+        total = item.grossTotal!! - item.totalDisc!!,
         onClick = {
             onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            )
-            {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        Text(
-                            modifier = Modifier,
-                            text = item.vendorName.toString().ifEmpty { "Vendor not selected" },
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                        ) {
-                            ListHeading("Total: ")
-                            ListLabel(HP.formatDecimal((item.grossTotal!! - item.totalDisc!!)))
-                        }
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-                    AppIconButton(
-                        icon = Icons.Default.Edit,
-                        onClick = {
-                            onEditClick(item)
-                        },
-                        buttonSize = 26.dp,
-                        size = 20.dp,
-                    )
-                }
-
-                Spacer(Modifier.height(8.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Sr.",
-                        Modifier.weight(0.5f),
-                        color = primaryColor
-                    )
-                    ListHeading(
-                        text = "Inv No.",
-                        Modifier.weight(0.5f),
-                        color = primaryColor
-                    )
-                    ListHeading(
-                        text = "User",
-                        Modifier.weight(1f),
-                        color = primaryColor
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = item.id.toString(),
-                        Modifier.weight(0.5f),
-                        color = secondaryColor
-                    )
-                    ListLabel(
-                        text = item.invoiceNo.toString(),
-                        Modifier.weight(0.5f),
-                        color = secondaryColor
-                    )
-                    ListLabel(
-                        text = item.username.toString(),
-                        Modifier.weight(1f),
-                        color = secondaryColor
-                    )
-                }
-
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-        ListHorizontalDivider()
-        Spacer(Modifier.height(8.dp))
-
-        Column (
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                ListHeading("Date: ")
-                ListLabel(item.date.toString())
-            }
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListHeading("On", Modifier.weight(1f), color = primaryColor)
-                        ListHeading("Type", Modifier.weight(1f), color = primaryColor)
-                        ListHeading("MOP", Modifier.weight(1f), color = primaryColor)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListLabel(
-                            item.purchaseOn.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                        ListLabel(
-                            item.purchaseType.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                        ListLabel(
-                            item.mop.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                    }
-                }
-
-                Spacer(Modifier.width(8.dp))
-                DeleteIconButton {
-                    onDeleteClick(item)
-                }
-            }
-        }
-    }
+        },
+        onEditClick = {
+            onEditClick(item)
+        },
+        onDeleteClick = {
+            onDeleteClick(item)
+        },
+    )
 }

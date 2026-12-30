@@ -839,6 +839,58 @@ fun DateTextbox(
 }
 
 @Composable
+fun DateTextboxNew(
+    modifier: Modifier = Modifier,
+    date: LocalDate,
+    onDateChange: (LocalDate) -> Unit,
+    label: String = "Date",
+) {
+    var showDateDialog by remember { mutableStateOf(false) }
+    if (showDateDialog) {
+        CustomDatePickerDialog(
+            initialValue = date,
+            onDismiss = {
+                showDateDialog = false
+            },
+            onSelected = {
+                onDateChange(it)
+            }
+        )
+    }
+
+    val textColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val shape = RoundedCornerShape(8.dp)
+
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .border(1.dp, textColor.copy(0.12f), shape)
+            .clickable {
+                showDateDialog = true
+            }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text = label,
+            color = textColor.copy(0.65f),
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = HP.getFormatedDate(date),
+            color = textColor,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 fun TextboxCB(
     modifier: Modifier = Modifier,
     value: String,

@@ -95,10 +95,9 @@ import com.graphees.statspos.presentation.ui.screens.BottomRoutes
 import com.graphees.statspos.presentation.ui.screens.TopRoutes
 import com.graphees.statspos.presentation.ui.screens.items.ItemsScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.home.ItemsToExpireCard
-import com.graphees.statspos.presentation.ui.screens.main.main.home.LessSellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.LowStockItemsCard
-import com.graphees.statspos.presentation.ui.screens.main.main.home.MostSellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.PendingPaymentsCard
+import com.graphees.statspos.presentation.ui.screens.main.main.home.SellingItemsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.home.extras.createPaymentReminderImage
 import com.graphees.statspos.presentation.ui.screens.main.main.home.reports.HomeReportsCard
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.SubscriptionExpiredBottomSheet
@@ -218,7 +217,7 @@ fun HomeScreen(
 
     // Navigation
     val navigationState = rememberNavigationState(
-        startRoute = BottomRoutes.Reports,
+        startRoute = BottomRoutes.Home,
         topLevelRoutes = BOTTOM_DESTINATIONS.keys,
         serializersModules = SerializersModule {
             polymorphic(NavKey::class) {
@@ -823,35 +822,35 @@ fun NavigationDrawer(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row {
-                AppIcon(R.drawable.dark_mode, size = 18.dp)
-                Spacer(Modifier.width(16.dp))
-                AppText(
-                    text = "Night mode",
-                    style = TextStyle(
-                        fontSize = 14.sp
-                    )
-                )
-            }
-            AppSwitch(
-                label = "",
-                checked = darkModeChecked,
-                onCheckedChange = {
-                    darkModeChecked = it
-                    if (darkModeChecked)
-                        viewModel.setTheme(ThemeMode.DARK)
-                    else
-                        viewModel.setTheme(ThemeMode.LIGHT)
-                }
-            )
-        }
+//        Row(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(16.dp),
+//            verticalAlignment = Alignment.CenterVertically,
+//            horizontalArrangement = Arrangement.SpaceBetween,
+//        ) {
+//            Row {
+//                AppIcon(R.drawable.dark_mode, size = 18.dp)
+//                Spacer(Modifier.width(16.dp))
+//                AppText(
+//                    text = "Night mode",
+//                    style = TextStyle(
+//                        fontSize = 14.sp
+//                    )
+//                )
+//            }
+//            AppSwitch(
+//                label = "",
+//                checked = darkModeChecked,
+//                onCheckedChange = {
+//                    darkModeChecked = it
+//                    if (darkModeChecked)
+//                        viewModel.setTheme(ThemeMode.DARK)
+//                    else
+//                        viewModel.setTheme(ThemeMode.LIGHT)
+//                }
+//            )
+//        }
     }
 }
 
@@ -1046,29 +1045,24 @@ private fun HomeScreen(
                                 Spacer(Modifier.height(8.dp))
                             }
 
-                            MostSellingItemsCard(
+                            SellingItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 8.dp),
-                                items = state.mostSellingItems,
-                            )
-                            LessSellingItemsCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
-                                items = state.lessSellingItems,
-                            )
-                            ItemsToExpireCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp),
-                                items = state.itemsToExpire,
+                                mostSellingItems = state.mostSellingItems,
+                                lessSellingItems = state.lessSellingItems,
                             )
                             LowStockItemsCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 8.dp),
                                 items = state.lowStockItems,
+                            )
+                            ItemsToExpireCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                items = state.itemsToExpire,
                             )
                         }
 

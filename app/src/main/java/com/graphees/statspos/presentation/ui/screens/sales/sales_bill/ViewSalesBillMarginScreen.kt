@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -34,23 +34,19 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.sales.SalesBillItems
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
-import com.graphees.statspos.presentation.ui.components.others.LabelMedium
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
-import com.graphees.statspos.presentation.ui.components.others.ListMainHeading
-import com.graphees.statspos.presentation.ui.components.others.ListMainLabel
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
-import com.graphees.statspos.presentation.ui.components.others.SearchBox
+import com.graphees.statspos.presentation.ui.components.others.SalesProfitItemCard
+import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
+import com.graphees.statspos.presentation.ui.components.others.profitBackground
+import com.graphees.statspos.presentation.ui.components.others.profitHeading
+import com.graphees.statspos.presentation.ui.components.others.profitTextColor
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.sales.sales_bill.SalesItemsViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent
 import com.graphees.statspos.utils.checkEvent
+import kotlin.math.abs
 
 @Composable
 fun ViewSalesBillMarginScreen(
@@ -107,12 +103,7 @@ fun ViewSalesBillMarginScreen(
                 onNavigationClick = {
                     onBack()
                 },
-                title = "Total Profit: ${
-                    HP.formatDecimal(
-                        rate = (state.totalProfit - totalDisc),
-                        mustDecimals = 1,
-                    )
-                }",
+                title = "Bill Profit",
             )
         },
     ) { innerPadding ->
@@ -130,7 +121,7 @@ fun ViewSalesBillMarginScreen(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = {
                             viewModel.onSearchChange(it, {a, b->})
@@ -155,54 +146,101 @@ fun ViewSalesBillMarginScreen(
                     )
                 }
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface)
-                        .padding(8.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            HeadingMedium(text = "Total Bill: ")
-                            LabelMedium(text = HP.formatDecimal(state.totalBill))
-                        }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            HeadingMedium(text = "Total Cost: ")
-                            LabelMedium(text = HP.formatDecimal(state.totalCost))
-                        }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            HeadingMedium(text = "Gross Profit: ")
-                            LabelMedium(text = HP.formatDecimal(state.totalProfit))
-                        }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            HeadingMedium(text = "Bill Discount: ")
-                            LabelMedium(text = HP.formatDecimal(totalDisc))
-                        }
-                    }
-                }
+                ProfitBottomPanel(
+                    totalBill = state.totalBill,
+                    totalCost = state.totalCost,
+                    grossProfit = state.totalProfit,
+                    billDiscount = totalDisc,
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun ProfitBottomPanel(
+    totalBill: Double,
+    totalCost: Double,
+    grossProfit: Double,
+    billDiscount: Double,
+) {
+    val totalProfit = grossProfit - billDiscount
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+        ) {
+            SummaryAmount("Total Bill", totalBill, Modifier.weight(1f))
+            Spacer(Modifier.width(24.dp))
+            SummaryAmount("Total Cost", totalCost, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+        ) {
+            SummaryAmount("Gross Profit", grossProfit, Modifier.weight(1f))
+            Spacer(Modifier.width(24.dp))
+            SummaryAmount("Bill Discount", billDiscount, Modifier.weight(1f))
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(profitBackground(totalProfit), RoundedCornerShape(8.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Total ${profitHeading(totalProfit)}",
+                color = profitTextColor(totalProfit),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .weight(1f),
+            )
+            Text(
+                text = "Rs. ${HP.formatDecimal(abs(totalProfit), addComma = true)}",
+                color = profitTextColor(totalProfit),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+// Heading on the left, amount on the right
+@Composable
+private fun SummaryAmount(
+    heading: String,
+    amount: Double,
+    modifier: Modifier = Modifier,
+) {
+    val textColor = MaterialTheme.colorScheme.onPrimaryContainer
+
+    Row(
+        modifier = modifier,
+    ) {
+        Text(
+            text = heading,
+            color = textColor.copy(0.65f),
+            fontSize = 13.sp,
+            modifier = Modifier
+                .weight(1f),
+        )
+        Text(
+            text = HP.formatDecimal(amount, addComma = true),
+            color = textColor,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
@@ -223,154 +261,12 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(item = item) {
-                onItemClick(it)
-            }
+            SalesProfitItemCard(
+                item = item,
+                onClick = {
+                    onItemClick(item)
+                },
+            )
         }
     }
 }
-
-@Composable
-private fun ListCard(
-    modifier: Modifier = Modifier,
-    item: SalesBillItems,
-    onItemClick: (SalesBillItems) -> Unit
-) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
-        onClick = {
-            onItemClick(item)
-        }
-    ) {
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Text(
-                    modifier = Modifier,
-                    text = item.itemname.toString(),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    ListMainHeading(text = "Profit: ")
-                    ListMainLabel(text = HP.formatDecimal(item.profit))
-                }
-
-                Spacer(Modifier.height(8.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(.7f)
-                    ) {
-                        ListHeading(text = "Qty: ", color = primaryColor)
-                        ListLabel(text = HP.formatDecimal(item.qty), color = secondaryColor)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                    ) {
-                        ListHeading(text = "Rate: ", color = primaryColor)
-                        ListLabel(text = HP.formatDecimal(item.rate), color = secondaryColor)
-                    }
-                }
-                if (HP.settings.saleCartons == true) {
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .weight(.7f)
-                        ) {
-                            ListHeading(text = "Crtn: ", color = primaryColor)
-                            ListLabel(text = item.crtn.toString(), color = secondaryColor)
-                        }
-                        Row(
-                            modifier = Modifier
-                                .weight(1f)
-                        ) {
-                            ListHeading(text = "Crtn Rate: ", color = primaryColor)
-                            ListLabel(text = HP.formatDecimal(item.crtnRate), color = secondaryColor)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(.7f)
-                    ) {
-                        ListHeading(text = "Disc: ", color = primaryColor)
-                        ListLabel(text = HP.formatDecimal(item.disc), color = secondaryColor)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                    ) {
-                        ListHeading(text = "Total: ")
-                        ListLabel(text = HP.formatDecimal(item.total))
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(.7f)
-                    ) {
-                        ListHeading(text = "Cost: ", color = primaryColor)
-                        ListLabel(text = HP.formatDecimal(item.cost), color = secondaryColor)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                    ) {
-                        ListHeading(text = "Total Cost: ")
-                        ListLabel(text = HP.formatDecimal(item.cost!! * (item.qty!! + (item.crtn!! * item.crtnSize!!))))
-                    }
-                }
-            }
-        }
-    }
-}
-

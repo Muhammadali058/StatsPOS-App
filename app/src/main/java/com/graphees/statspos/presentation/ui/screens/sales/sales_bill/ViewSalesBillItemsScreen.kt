@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -19,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -31,9 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.reports.accounts.AccountReport
@@ -44,14 +40,11 @@ import com.graphees.statspos.presentation.ui.components.others.AppIcon
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.HeadingMedium
 import com.graphees.statspos.presentation.ui.components.others.LabelMedium
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
+import com.graphees.statspos.presentation.ui.components.others.SalesBillItemCard
 import com.graphees.statspos.presentation.ui.components.others.SearchBox
+import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.sales.invoices.salesBillA4
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
@@ -256,7 +249,7 @@ fun ViewSalesBillItemsScreen(
                     modifier = Modifier
                         .weight(1f)
                 ) {
-                    SearchBox(
+                    SearchBoxNew(
                         value = state.search,
                         onValueChange = {
                             viewModel.onSearchChange(it) { _, _ -> }
@@ -323,147 +316,12 @@ private fun BodyList(
             Spacer(Modifier.height(4.dp))
         }
         items(items) { item ->
-            ListCard(item = item) {
-                onItemClick(it)
-            }
+            SalesBillItemCard(
+                item = item,
+                onClick = {
+                    onItemClick(item)
+                },
+            )
         }
     }
 }
-
-@Composable
-private fun ListCard(
-    modifier: Modifier = Modifier,
-    item: SalesBillItems,
-    onItemClick: (SalesBillItems) -> Unit
-) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
-        onClick = {
-            onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            ) {
-                Text(
-                    modifier = Modifier,
-                    text = item.itemname.toString(),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-
-                Spacer(Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                ) {
-                    ListHeading(text = "Total: ")
-                    ListLabel(text = HP.formatDecimal(item.total))
-                }
-
-                Spacer(Modifier.height(4.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(4.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Qty",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Rate",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                    ListHeading(
-                        text = "Disc",
-                        Modifier.weight(1f),
-                        color = primaryColor,
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = HP.formatDecimal(item.qty),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.rate),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                    ListLabel(
-                        text = HP.formatDecimal(item.disc),
-                        Modifier.weight(1f),
-                        color = secondaryColor,
-                    )
-                }
-                if (HP.settings.saleCartons == true) {
-                    Spacer(Modifier.height(4.dp))
-                    ListHorizontalDivider()
-                    Spacer(Modifier.height(4.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListHeading(
-                            text = "Crtn",
-                            Modifier.weight(0.5f),
-                            color = primaryColor,
-                        )
-                        ListHeading(
-                            text = "Crtn Rate",
-                            Modifier.weight(1f),
-                            color = primaryColor,
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListLabel(
-                            text = item.crtn.toString(),
-                            Modifier.weight(0.5f),
-                            color = secondaryColor,
-                        )
-                        ListLabel(
-                            text = HP.formatDecimal(item.crtnRate),
-                            Modifier.weight(1f),
-                            color = secondaryColor,
-                        )
-                    }
-                }
-
-            }
-        }
-    }
-}
-

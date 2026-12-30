@@ -3,20 +3,16 @@ package com.graphees.statspos.presentation.ui.screens.purchase.main_screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,30 +21,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.graphees.statspos.domain.models.purchase.PurchaseBill
 import com.graphees.statspos.domain.models.purchase.PurchaseBills
-import com.graphees.statspos.presentation.ui.components.images.ListImageView
 import com.graphees.statspos.presentation.ui.components.others.AppAddButton
 import com.graphees.statspos.presentation.ui.components.others.AppSnackbarHost
+import com.graphees.statspos.presentation.ui.components.others.BillCard
+import com.graphees.statspos.presentation.ui.components.others.BillDetail
 import com.graphees.statspos.presentation.ui.components.others.BottomSheet
 import com.graphees.statspos.presentation.ui.components.others.ConfirmDialog
-import com.graphees.statspos.presentation.ui.components.others.DeleteIconButton
 import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
-import com.graphees.statspos.presentation.ui.components.others.ListCard
-import com.graphees.statspos.presentation.ui.components.others.ListHeading
-import com.graphees.statspos.presentation.ui.components.others.ListHorizontalDivider
-import com.graphees.statspos.presentation.ui.components.others.ListLabel
 import com.graphees.statspos.presentation.ui.components.others.PasswordDialog
-import com.graphees.statspos.presentation.ui.components.others.PrintIconButton
 import com.graphees.statspos.presentation.ui.components.others.PullToRefreshList
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
@@ -337,167 +325,29 @@ private fun ListCard(
     onDeleteClick: (PurchaseBills) -> Unit,
     onPrintClick: (PurchaseBills) -> Unit,
 ) {
-    val primaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.7f)
-    val secondaryColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(0.6f)
-
-    ListCard(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = ConstantPaddings.LIST_PADDING_VERTICAL),
+    BillCard(
+        modifier = modifier,
+        name = item.vendorName.orEmpty().ifBlank { "Vendor not selected" },
+        imageUrl = item.imageUrl,
+        date = item.date,
+        billOn = item.purchaseOn,
+        billType = item.purchaseType,
+        details = listOf(
+            BillDetail("Bill No", item.id?.toString()),
+            BillDetail("User", item.username),
+            BillDetail("MOP", item.mop),
+        ),
+        total = item.grossTotal!! - item.totalDisc!!,
         onClick = {
             onItemClick(item)
-        }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Image
-            ListImageView(
-                imageUrl = item.imageUrl,
-                modifier = Modifier
-                    .size(60.dp),
-                showIfNull = true,
-            ) {
-                Spacer(Modifier.width(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .weight(1f),
-            )
-            {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f),
-                    ) {
-                        Text(
-                            modifier = Modifier,
-                            text = item.vendorName.toString().ifEmpty { "Vendor not selected" },
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                        ) {
-                            ListHeading("Total: ")
-                            ListLabel(HP.formatDecimal((item.grossTotal!! - item.totalDisc!!)))
-                        }
-                    }
-
-                    if (HP.userRights.printDuplicates == true) {
-                        Spacer(Modifier.width(8.dp))
-                        PrintIconButton {
-                            onPrintClick(item)
-                        }
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-                ListHorizontalDivider()
-                Spacer(Modifier.height(8.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListHeading(
-                        text = "Bill No",
-                        Modifier.weight(0.5f),
-                        color = primaryColor
-                    )
-                    ListHeading(
-                        text = "User",
-                        Modifier.weight(1f),
-                        color = primaryColor
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                ) {
-                    ListLabel(
-                        text = item.id.toString(),
-                        Modifier.weight(0.5f),
-                        color = secondaryColor
-                    )
-                    ListLabel(
-                        text = item.username.toString(),
-                        Modifier.weight(1f),
-                        color = secondaryColor
-                    )
-                }
-
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-        ListHorizontalDivider()
-        Spacer(Modifier.height(8.dp))
-
-        Column (
-            modifier = Modifier
-                .fillMaxWidth(),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                ListHeading("Date: ")
-                ListLabel(item.date.toString())
-            }
-            Spacer(Modifier.height(4.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListHeading("On", Modifier.weight(1f), color = primaryColor)
-                        ListHeading("Type", Modifier.weight(1f), color = primaryColor)
-                        ListHeading("MOP", Modifier.weight(1f), color = primaryColor)
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                    ) {
-                        ListLabel(
-                            item.purchaseOn.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                        ListLabel(
-                            item.purchaseType.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                        ListLabel(
-                            item.mop.toString(),
-                            Modifier.weight(1f),
-                            color = secondaryColor
-                        )
-                    }
-                }
-
-                Spacer(Modifier.width(8.dp))
-                DeleteIconButton {
-                    onDeleteClick(item)
-                }
-            }
-        }
-    }
+        },
+        onPrintClick = if (HP.userRights.printDuplicates == true) {
+            { onPrintClick(item) }
+        } else {
+            null
+        },
+        onDeleteClick = {
+            onDeleteClick(item)
+        },
+    )
 }

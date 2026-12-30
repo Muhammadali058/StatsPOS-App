@@ -1,5 +1,7 @@
 package com.graphees.statspos.presentation.ui.screens.reports.profit
 
+import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -65,6 +68,17 @@ fun ProfitReportsBody(
     sharedViewModel: SharedViewModel,
     onSearchItemClick: () -> Unit,
 ) {
+    // Without this the system pans the whole window (top bar included) when the keyboard opens.
+    // The keyboard space is handled by imePadding() on the scrollable content instead.
+    val window = LocalActivity.current?.window
+    DisposableEffect(window) {
+        val previousMode = window?.attributes?.softInputMode
+        window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        onDispose {
+            previousMode?.let { window.setSoftInputMode(it) }
+        }
+    }
+
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel = hiltViewModel<ProfitReportsViewModel>()
@@ -296,9 +310,9 @@ fun ProfitReportsBody(
                 Column(
                     Modifier
                         .weight(1f)
+                        .imePadding()
                         .verticalScroll(scrollState)
-                        .padding(ConstantPaddings.BODY_HORIZONTAL)
-                        .imePadding(),
+                        .padding(ConstantPaddings.BODY_HORIZONTAL),
                 ) {
                     ReportButtons(
                         onTotalBillsClick = {
@@ -458,6 +472,7 @@ fun ProfitReportsBody(
                         summary = state.summary,
                         onSummaryChange = viewModel::onSummaryChange,
                     )
+                    Spacer(Modifier.height(12.dp))
                 }
             }
 

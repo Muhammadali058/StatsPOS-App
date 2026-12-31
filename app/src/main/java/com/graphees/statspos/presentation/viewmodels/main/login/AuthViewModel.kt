@@ -95,6 +95,11 @@ class AuthViewModel : ViewModel() {
 
     var otpAutoVerified by mutableStateOf(false)
 
+    // The code that Firebase read from the SMS by itself.
+    // The OTP screen shows it in the six boxes.
+    var detectedOtp by mutableStateOf<String?>(null)
+        private set
+
     fun sendOtp(
         phone: String,
         activity: Activity,
@@ -102,15 +107,23 @@ class AuthViewModel : ViewModel() {
         onAutoVerified: () -> Unit,
         onOtpFailed: (String) -> Unit,
     ) {
+        // Forget the code of the previous SMS
+        detectedOtp = null
         state.update { it.copy(sendingOtp = true) }
         Log.d("TAG Otp sent", "sendOtp: Called")
         val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
 
             // ✅ AUTO VERIFIED (NO OTP SCREEN NEEDED)
             override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                // smsCode is null when Firebase verified the number without an SMS
+                detectedOtp = credential.smsCode
+
+                // Show the loading circle in place of the Verify button
+                state.update { it.copy(verifyingOtp = true) }
+
                 auth.signInWithCredential(credential)
                     .addOnCompleteListener { result ->
-                        state.update { it.copy(sendingOtp = false) }
+                        state.update { it.copy(sendingOtp = false, verifyingOtp = false) }
 
                         if (result.isSuccessful) {
                             otpAutoVerified = true

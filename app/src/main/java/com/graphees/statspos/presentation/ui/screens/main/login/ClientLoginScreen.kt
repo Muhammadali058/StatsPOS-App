@@ -1,6 +1,8 @@
 package com.graphees.statspos.presentation.ui.screens.main.login
 
+import android.app.Activity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,9 +33,13 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -53,6 +62,7 @@ import com.graphees.statspos.presentation.ui.screens.main.main.BranchesList
 import com.graphees.statspos.presentation.ui.theme.text2Light
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.viewmodels.main.LocalDataViewModel
+import com.graphees.statspos.presentation.viewmodels.main.login.AuthViewModel
 import com.graphees.statspos.presentation.viewmodels.main.login.ClientsViewModel
 import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.UiEvent
@@ -62,12 +72,16 @@ import com.graphees.statspos.utils.showToast
 @Composable
 fun ClientLoginScreen(
     viewModel: ClientsViewModel,
+    authViewModel: AuthViewModel,
     onClientLogin: (client: Clients) -> Unit,
+    navToOtp: (client: Clients) -> Unit,
+    onMobileVerified: (client: Clients) -> Unit,
     onSignup: () -> Unit,
-    onForgotClick: () -> Unit,
     onHelpClick: () -> Unit,
 ) {
+    val activity = LocalContext.current as Activity
     val localDataViewModel = hiltViewModel<LocalDataViewModel>()
+    val authState by authViewModel.state.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsState(UiEvent.Idle)
     val snackbarHostState = remember { SnackbarHostState() }
@@ -75,6 +89,10 @@ fun ClientLoginScreen(
     var client by remember { mutableStateOf<Clients?>(null) }
     var branches by remember { mutableStateOf<List<Branches>>(emptyList()) }
     var showBranchesList by remember { mutableStateOf(false) }
+
+    // false = login by username, true = login by mobile number
+    var isMobileLogin by rememberSaveable { mutableStateOf(false) }
+
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -111,9 +129,33 @@ fun ClientLoginScreen(
             Body(
                 username = state.username,
                 password = state.password,
-                isLoading = state.isLoading,
+                contact = state.contact,
+                isMobileLogin = isMobileLogin,
+                isLoading = state.isLoading || authState.sendingOtp,
+                onLoginTypeChange = { isMobileLogin = it },
                 onUsernameChange = viewModel::onUsernameChange,
                 onPasswordChange = viewModel::onPasswordChange,
+                onContactChange = { value ->
+                    viewModel.onContactChange(value.filter { it.isDigit() }.take(11))
+                },
+                onSendOtp = {
+                    // First check that the number belongs to a client, then send the OTP
+                    viewModel.validationToRecoverAccount { mobileClient ->
+                        authViewModel.sendOtp(
+                            phone = state.contact,
+                            activity = activity,
+                            onOtpSent = {
+                                navToOtp(mobileClient)
+                            },
+                            onAutoVerified = {
+                                onMobileVerified(mobileClient)
+                            },
+                            onOtpFailed = { error ->
+                                viewModel.showError(error)
+                            },
+                        )
+                    }
+                },
                 onClientLogin = {
                     viewModel.clientLogin { loginClient, totalBranches ->
                         if(!loginClient.isOnline!! && totalBranches.size > 1){
@@ -128,7 +170,6 @@ fun ClientLoginScreen(
                 onSignup = {
                     onSignup()
                 },
-                onForgotClick = onForgotClick,
                 onHelpClick = onHelpClick,
             )
 
@@ -157,12 +198,16 @@ fun ClientLoginScreen(
 private fun Body(
     username: String,
     password: String,
+    contact: String,
+    isMobileLogin: Boolean,
+    onLoginTypeChange: (isMobileLogin: Boolean) -> Unit,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
+    onContactChange: (String) -> Unit,
+    onSendOtp: () -> Unit,
     isLoading: Boolean,
     onClientLogin: () -> Unit,
     onSignup: () -> Unit,
-    onForgotClick: () -> Unit,
     onHelpClick: () -> Unit,
 ) {
     Column(
@@ -185,44 +230,86 @@ private fun Body(
             AppIcon(
                 icon = R.drawable.statspos,
                 modifier = Modifier
-                    .size(140.dp),
+                    .size(120.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
-            Title("Username")
-            Textbox2(
-                value = username,
-                onValueChange = onUsernameChange,
-                placeholder = "Username",
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_user),
-                        contentDescription = null,
-                        tint = text2Light,
-                        modifier = Modifier
-                            .size(22.dp)
-                    )
-                }
+            Spacer(Modifier.height(16.dp))
+            LoginTypeSwitch(
+                isMobileLogin = isMobileLogin,
+                enabled = !isLoading,
+                onLoginTypeChange = onLoginTypeChange,
             )
 
-            Title("Password")
-            Textbox2(
-                value = password,
-                onValueChange = onPasswordChange,
-                placeholder = "Password",
-                isPassword = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password
-                ),
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.password),
-                        contentDescription = null,
-                        tint = text2Light,
-                        modifier = Modifier
-                            .size(18.dp)
-                    )
-                },
-            )
+            if (isMobileLogin) {
+                // region Login by mobile number
+                Title("Mobile number")
+                Textbox2(
+                    value = contact,
+                    onValueChange = onContactChange,
+                    placeholder = "03001234567",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.Call,
+                            contentDescription = null,
+                            tint = text2Light,
+                            modifier = Modifier
+                                .size(20.dp)
+                        )
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "We will send a 6-digit code to this number.",
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = text2Light,
+                    ),
+                )
+                // endregion
+            } else {
+                // region Login by username
+                Title("Username")
+                Textbox2(
+                    value = username,
+                    onValueChange = onUsernameChange,
+                    placeholder = "Username",
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_user),
+                            contentDescription = null,
+                            tint = text2Light,
+                            modifier = Modifier
+                                .size(22.dp)
+                        )
+                    }
+                )
+
+                Title("Password")
+                Textbox2(
+                    value = password,
+                    onValueChange = onPasswordChange,
+                    placeholder = "Password",
+                    isPassword = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password
+                    ),
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.password),
+                            contentDescription = null,
+                            tint = text2Light,
+                            modifier = Modifier
+                                .size(18.dp)
+                        )
+                    },
+                )
+                // endregion
+            }
 
             Spacer(Modifier.height(16.dp))
             if (isLoading) {
@@ -230,30 +317,24 @@ private fun Body(
             } else {
                 Button(
                     onClick = {
-                        onClientLogin()
+                        if (isMobileLogin) {
+                            onSendOtp()
+                        } else {
+                            onClientLogin()
+                        }
                     },
+                    // "Send OTP" is longer than "Login", so it needs a wider button
                     modifier = Modifier
-                        .width(120.dp)
+                        .width(if (isMobileLogin) 160.dp else 120.dp)
                 ) {
-                    Text("Login")
+                    Text(
+                        text = if (isMobileLogin) "Send OTP" else "Login",
+                        maxLines = 1,
+                    )
                 }
             }
 
             Spacer(Modifier.height(8.dp))
-            TextButton(
-                onClick = {
-                    onForgotClick()
-                },
-            ) {
-                Text(
-                    text = "Forgot master login?",
-                    modifier = Modifier,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Left,
-                    ),
-                )
-            }
 
             TextButton(
                 onClick = {
@@ -308,6 +389,70 @@ private fun Body(
         }
         // endregion
 
+    }
+}
+
+// The switch at the top: "Username" or "Mobile number"
+@Composable
+private fun LoginTypeSwitch(
+    isMobileLogin: Boolean,
+    enabled: Boolean,
+    onLoginTypeChange: (isMobileLogin: Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(4.dp),
+    ) {
+        LoginTypeOption(
+            text = "Username",
+            isSelected = !isMobileLogin,
+            enabled = enabled,
+            onClick = { onLoginTypeChange(false) },
+            modifier = Modifier.weight(1f),
+        )
+        LoginTypeOption(
+            text = "Mobile number",
+            isSelected = isMobileLogin,
+            enabled = enabled,
+            onClick = { onLoginTypeChange(true) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+// One side of the switch. The selected side is filled with the primary colour.
+@Composable
+private fun LoginTypeOption(
+    text: String,
+    isSelected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val backgroundColor =
+        if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent
+    val textColor =
+        if (isSelected) MaterialTheme.colorScheme.onPrimary else text2Light
+
+    Box(
+        modifier = modifier
+            .height(38.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(backgroundColor)
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 13.sp,
+                fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,
+                color = textColor,
+            ),
+        )
     }
 }
 

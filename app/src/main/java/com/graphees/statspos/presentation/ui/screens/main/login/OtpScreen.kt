@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -34,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +57,8 @@ import kotlinx.coroutines.delay
 fun OtpScreen(
     authViewModel: AuthViewModel,
     contact:String,
+    verifyButtonText: String = "Verify",
+    onBack: () -> Unit,
     onOtpVerified: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -74,6 +78,13 @@ fun OtpScreen(
                 showErrorDialog = true
             }
         )
+    }
+
+    // When Firebase reads the code from the SMS, fill it in the boxes
+    LaunchedEffect(authViewModel.detectedOtp) {
+        authViewModel.detectedOtp?.let { detectedOtp ->
+            otp = detectedOtp
+        }
     }
 
     if (showErrorDialog) {
@@ -109,31 +120,73 @@ fun OtpScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(Modifier.height(48.dp))
+                // region Back button
+                val backShape = RoundedCornerShape(12.dp)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .size(34.dp)
+                        .border(
+                            0.5.dp,
+                            MaterialTheme.colorScheme.onSecondaryContainer,
+                            backShape
+                        )
+                        .clickable { onBack() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBackIosNew,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier
+                            .size(22.dp)
+                    )
+                }
+                // endregion
+
+                Spacer(Modifier.height(32.dp))
 
                 Text(
                     text = "Verify your number",
                     fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
 
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    text = "Enter 6-digit code sent to your phone",
+                    text = "Enter the 6-digit code sent to",
                     fontSize = 14.sp,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
 
-                Spacer(Modifier.height(24.dp))
+                // Show the number as 0300 1234567
+                Text(
+                    text = contact.take(4) + " " + contact.drop(4),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+
+                TextButton(onClick = onBack) {
+                    Text(
+                        text = "Change number",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
 
                 OtpInputField(
+                    otp = otp,
                     otpLength = 6,
-                    onOtpComplete = {
+                    onOtpChange = {
                         otp = it
                     }
                 )
@@ -165,7 +218,7 @@ fun OtpScreen(
                     AppCircularProgressIndicator()
                 }else {
                     AppSaveButton(
-                        text = "Verify",
+                        text = verifyButtonText,
                         onClick = {
                             if (otp.isEmpty() || otp.length < 6)
                                 return@AppSaveButton
@@ -181,11 +234,10 @@ fun OtpScreen(
 
 @Composable
 fun OtpInputField(
+    otp: String,
     otpLength: Int = 6,
-    onOtpComplete: (String) -> Unit
+    onOtpChange: (String) -> Unit
 ) {
-
-    var otp by remember { mutableStateOf("") }
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -194,12 +246,9 @@ fun OtpInputField(
     BasicTextField(
         value = otp,
         onValueChange = { value ->
-            if (value.length <= otpLength) {
-                otp = value
-
-                if (value.length == otpLength) {
-                    onOtpComplete(value)
-                }
+            // Allow digits only, and send every change so a deleted digit is noticed too
+            if (value.length <= otpLength && value.all { it.isDigit() }) {
+                onOtpChange(value)
             }
         },
         keyboardOptions = KeyboardOptions(
@@ -212,7 +261,7 @@ fun OtpInputField(
 
     // 🔥 Visible UI
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .clickable {
@@ -229,17 +278,21 @@ fun OtpInputField(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .width(48.dp)
+                    .weight(1f)
                     .height(56.dp)
                     .border(
                         width = 2.dp,
-                        color = if (isActive) Color.Black else Color.Gray,
+                        color = if (isActive)
+                            MaterialTheme.colorScheme.primary
+                        else
+                            MaterialTheme.colorScheme.surfaceDim,
                         shape = RoundedCornerShape(8.dp)
                     )
             ) {
                 Text(
                     text = char,
-                    fontSize = 20.sp
+                    fontSize = 20.sp,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -278,7 +331,7 @@ fun ResendOtpSection(
         if (timeLeft > 0) {
             Text(
                 text = "Resend code in ${timeLeft}s",
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         } else {
             TextButton(onClick = {
@@ -288,7 +341,10 @@ fun ResendOtpSection(
                 timeLeft = initialTime
                 isRunning = true
             }) {
-                Text("Resend OTP")
+                Text(
+                    text = "Resend OTP",
+                    color = MaterialTheme.colorScheme.primary
+                )
             }
         }
     }

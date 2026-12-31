@@ -109,6 +109,11 @@ class ClientsViewModel @Inject constructor(
     fun onConfirmPasswordChange(value: String) {
         state.update { it.copy(confirmPassword = value) }
     }
+
+    // Empty all the text boxes, used after Reset
+    fun clearFields() {
+        state.update { ScreenState() }
+    }
     // endregion
 
     // region Network calls
@@ -208,6 +213,39 @@ class ClientsViewModel @Inject constructor(
 
                     val client = Gson().get<Clients>(result.data.get("client").asJsonObject)
                     onSuccess(client)
+                }
+            }
+        }
+    }
+
+    // Login by mobile number. Runs after the OTP is verified:
+    // get the branches of the client, then save the client on this phone,
+    // the same way as login by username does.
+    fun completeMobileLogin(
+        client: Clients,
+        onSuccess: (branches: List<Branches>) -> Unit,
+    ) {
+        viewModelScope.launch {
+            if (state.value.isLoading)
+                return@launch
+
+            beforeRequest()
+
+            when (val result = clientsRepository.getBranches(client.id!!)) {
+                is Resource.Error -> resultError(result.error)
+                is Resource.Information -> resultInformation(result.message)
+                is Resource.Success -> {
+                    resultSuccess()
+
+                    val branches = Gson().getListOf<Branches>(result.data.get("branches").asJsonArray)
+
+                    if (branches.isEmpty()) {
+                        showMessage("No branch found for this account")
+                        return@launch
+                    }
+
+                    dataStore.setClient(client, branches)
+                    onSuccess(branches)
                 }
             }
         }

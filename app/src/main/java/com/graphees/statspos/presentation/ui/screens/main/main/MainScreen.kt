@@ -64,6 +64,7 @@ import com.graphees.statspos.utils.checkEvent
 @Composable
 fun MainScreen(
     onLogout: () -> Unit,
+    onReset: () -> Unit,
 ) {
     // region Request permission for notifications
     val context = LocalContext.current
@@ -171,6 +172,7 @@ fun MainScreen(
                 HomeScreen(
                     sharedViewModel = sharedViewModel,
                     onLogout = onLogout,
+                    onReset = onReset,
                     onTopRouteClick = { key ->
                         navigate(key)
                     },

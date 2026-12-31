@@ -121,7 +121,9 @@ fun ClientSignupScreen(
                         password = state.password,
                         confirmPassword = state.confirmPassword,
                         onBusinessNameChange = viewModel::onBusinessNameChange,
-                        onContactChange = viewModel::onContactChange,
+                        onContactChange = { value ->
+                            viewModel.onContactChange(value.filter { it.isDigit() }.take(11))
+                        },
                         onUsernameChange = viewModel::onUsernameChange,
                         onPasswordChange = viewModel::onPasswordChange,
                         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
@@ -356,22 +358,4 @@ private fun Title(
         )
         Spacer(Modifier.height(8.dp))
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun BodyPreview() {
-    Body(
-        Modifier,
-        businessName = "",
-        contact = "",
-        username = "",
-        password = "",
-        confirmPassword = "",
-        {},
-        {},
-        {},
-        {},
-        {},
-    )
 }

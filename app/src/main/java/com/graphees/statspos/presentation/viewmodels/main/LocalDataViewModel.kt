@@ -17,6 +17,11 @@ class LocalDataViewModel @Inject constructor(
     private var dataStore: LocalDataStore
 ) : ViewModel() {
 
+    // Wait until the client, branch and other settings are saved on the phone
+    suspend fun waitUntilSaved() {
+        dataStore.waitUntilSaved()
+    }
+
     // clientId
     fun getClientId(): Flow<Int> {
         return dataStore.getClientId()

@@ -1,8 +1,6 @@
 package com.graphees.statspos.presentation.ui.screens.main.main
 
-import android.app.Activity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -137,6 +135,7 @@ import kotlinx.serialization.modules.polymorphic
 fun HomeScreen(
     sharedViewModel: SharedViewModel,
     onLogout: () -> Unit,
+    onReset: () -> Unit,
     onTopRouteClick: (NavKey) -> Unit,
 ) {
     val context = LocalContext.current
@@ -177,7 +176,6 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showErrorDialog by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val activity = LocalActivity.current as Activity
     var branches by remember { mutableStateOf<List<Branches>>(emptyList()) }
     var showBranchesList by remember { mutableStateOf(false) }
     var menuExpanded by remember { mutableStateOf(false) }
@@ -481,10 +479,7 @@ fun HomeScreen(
                                     },
                                     onClick = {
                                         menuExpanded = false
-                                        scope.launch {
-                                            localDataViewModel.setClientId(0)
-                                            activity.finish()
-                                        }
+                                        onReset()
                                     }
                                 )
 
@@ -646,10 +641,10 @@ fun HomeScreen(
                                 HP.branchId = branch.id!!
                                 viewModel.loadMainData {
                                     sharedViewModel.notifyBranchChanged()
+                                    sharedViewModel.refreshHomeScreen()
                                 }
                             } else {
                                 localDataViewModel.setBaseUrl(branch.baseUrl.toString())
-                                context.showToast("Branch changed restart app")
                                 onTopRouteClick(TopRoutes.CloseApp)
                             }
                         }

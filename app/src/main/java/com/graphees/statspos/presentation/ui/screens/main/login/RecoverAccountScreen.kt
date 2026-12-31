@@ -183,7 +183,9 @@ fun RecoverAccountScreen(
                         Title("Contact")
                         Textbox2(
                             value = state.contact,
-                            onValueChange = viewModel::onContactChange,
+                            onValueChange = { value ->
+                                viewModel.onContactChange(value.filter { it.isDigit() }.take(11))
+                            },
                             placeholder = "03001234567",
                             leadingIcon = {
                                 Icon(

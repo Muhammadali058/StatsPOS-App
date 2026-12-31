@@ -31,6 +31,12 @@ class LocalDataStore @Inject constructor(
         private val themeKey = stringPreferencesKey("theme")
     }
 
+    // Changes are saved one after another. This empty change waits in the same line,
+    // so when it is done, every change before it is saved too.
+    suspend fun waitUntilSaved() {
+        dataStore.edit { }
+    }
+
     // clientId
     fun getClientId(): Flow<Int>{
         return dataStore.data.map { preferences -> preferences[clientIdKey] ?: 0 }

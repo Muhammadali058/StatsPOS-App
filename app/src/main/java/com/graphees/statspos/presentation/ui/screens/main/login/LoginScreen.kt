@@ -100,7 +100,7 @@ fun LoginScreen(
         SocketManager.init()
         SocketManager.connect()
 
-        test()
+//        test()
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -180,7 +180,6 @@ fun LoginScreen(
 
                     if (!DB.isOnlineMode) {
                         localDataViewModel.setBaseUrl(branch.baseUrl.toString())
-                        context.showToast("Branch changed restart app")
                         onBranchChange()
                     }
                 }

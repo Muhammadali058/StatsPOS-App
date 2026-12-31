@@ -103,6 +103,8 @@ fun App() {
         val branches = viewModel.getBranches().first()
         val baseUrl = viewModel.getBaseUrl().first()
 
+        HP.mainClientId = clientId
+
         if (clientId != 0) {
             viewModel.getLoginInfo { remember, username, password ->
                 HP.clientId = clientId

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,6 +48,8 @@ import com.graphees.statspos.presentation.ui.components.others.SearchBox
 import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.sales.invoices.salesBillA4
+import com.graphees.statspos.presentation.ui.screens.sales.invoices.salesBillThermal
+import com.graphees.statspos.presentation.ui.screens.sales.main_screen.PrintSizesList
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
 import com.graphees.statspos.presentation.ui.utils.openPdf
 import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
@@ -73,6 +76,10 @@ fun ViewSalesBillItemsScreen(
     var showErrorDialog by remember { mutableStateOf(false) }
     var shareBill by remember { mutableStateOf(false) }
     var showPrintPasswordDialog by remember { mutableStateOf(false) }
+    var bill by remember { mutableStateOf<List<SalesBill>?>(null) }
+    var ledger by remember { mutableStateOf<List<AccountReport>?>(null) }
+    var printSize by remember { mutableIntStateOf(HP.printSettings.defaultPrintSize!!) }
+    var showPrintSizes by remember { mutableStateOf(false) }
     LaunchedEffect(event) {
         checkEvent(
             event = event,
@@ -109,52 +116,81 @@ fun ViewSalesBillItemsScreen(
         )
     }
 
-    fun showBill(
-        bill: List<SalesBill>,
-        ledger: List<AccountReport>?,
-    ) {
-        val file = salesBillA4(
-            context = context,
-            bill = bill,
-            ledger = ledger,
-        )
+    fun shareBill() {
+        salesBill.run {
+            viewModel.getBill(
+                invoiceId = id!!,
+                billType = if (isPostedBill) 1 else 3,
+                isPendingBill = !isPostedBill,
+            ) { bill, ledger ->
+                val file = salesBillA4(
+                    context = context,
+                    bill = bill,
+                    ledger = ledger,
+                )
 
-        if (shareBill)
-            shareFileToWhatsApp(context, file, salesBill.contact!!)
-        else
-            openPdf(context, file)
+                shareFileToWhatsApp(context, file, salesBill.contact!!)
+            }
+        }
     }
 
     fun printBill() {
         salesBill.run {
-            if (shareBill) {
+            if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
+                SocketManager.printSalesBill(
+                    invoiceId = id!!,
+                    isPendingBill = !isPostedBill,
+                    billType = if (isPostedBill) 2 else 3
+                )
+            } else {
                 viewModel.getBill(
                     invoiceId = id!!,
                     billType = if (isPostedBill) 1 else 3,
                     isPendingBill = !isPostedBill,
                 ) { bill, ledger ->
-                    showBill(bill, ledger)
-                }
-            } else {
-                if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
-                    SocketManager.printSalesBill(
-                        invoiceId = id!!,
-                        isPendingBill = !isPostedBill,
-                        billType = if (isPostedBill) 2 else 3
-                    )
-                } else {
-                    viewModel.getBill(
-                        invoiceId = id!!,
-                        billType = if (isPostedBill) 1 else 3,
-                        isPendingBill = !isPostedBill,
-                    ) { bill, ledger ->
-                        showBill(bill, ledger)
+                    if (printSize == 1) {
+                        val file = salesBillThermal(
+                            context = context,
+                            bill = bill,
+                            ledger = ledger,
+                        )
+
+                        openPdf(context, file)
+                    } else if (printSize == 2) {
+                        val file = salesBillA4(
+                            context = context,
+                            bill = bill,
+                            ledger = ledger,
+                        )
+
+                        openPdf(context, file)
                     }
                 }
             }
         }
     }
 
+    fun printBillCommand(){
+        if (HP.printSettings.defaultPrintSize == 3) {
+            showPrintSizes = true
+        } else {
+            printBill()
+        }
+    }
+
+    if (showPrintSizes) {
+        PrintSizesList(
+            onDismiss = {
+                showPrintSizes = false
+            },
+            onClick = { size ->
+                showPrintSizes = false
+
+                printSize = size
+                printBill()
+            }
+        )
+    }
 
     if (showPrintPasswordDialog) {
         PasswordDialog(
@@ -164,7 +200,11 @@ fun ViewSalesBillItemsScreen(
             },
             onConfirm = {
                 showPrintPasswordDialog = false
-                printBill()
+
+                if(shareBill)
+                    shareBill()
+                else
+                    printBillCommand()
             }
         )
     }
@@ -180,33 +220,13 @@ fun ViewSalesBillItemsScreen(
                 actions = {
                     Row {
                         if (HP.userRights.printDuplicates == true) {
-//                            AppIconButton(
-//                                icon = Icons.Default.Print,
-//                                onClick = {
-//                                    shareBill = false
-//                                    showPrintPasswordDialog = true
-//                                },
-//                                buttonSize = 26.dp,
-//                                size = 20.dp
-//                            )
-
-//                            AppIconButton(
-//                                icon = Icons.Default.Share,
-//                                onClick = {
-//                                    shareBill = true
-//                                    printBill()
-//                                },
-//                                buttonSize = 26.dp,
-//                                size = 20.dp,
-//                            )
-
                             IconButton(onClick = {
                                 if (HP.adminPasswords.usePrintDuplicates == true) {
                                     shareBill = false
                                     showPrintPasswordDialog = true
                                 } else {
                                     shareBill = false
-                                    printBill()
+                                    printBillCommand()
                                 }
                             }) {
                                 AppIcon(
@@ -220,7 +240,7 @@ fun ViewSalesBillItemsScreen(
                                     showPrintPasswordDialog = true
                                 } else {
                                     shareBill = true
-                                    printBill()
+                                    shareBill()
                                 }
                             }) {
                                 AppIcon(

@@ -272,27 +272,3 @@ private fun ContactItem(
         )
     }
 }
-
-// region Previews
-@Composable
-private fun HelpPreviewContent(darkTheme: Boolean = false) {
-    StatsPOSTheme(darkTheme = darkTheme) {
-        HelpContent(
-            contact = "0300-1234567",
-            email = "support@example.com",
-            onBack = {},
-            onCallClick = {},
-            onWhatsappClick = {},
-            onEmailClick = {},
-        )
-    }
-}
-
-@Preview(name = "Light")
-@Composable
-private fun HelpPreview() = HelpPreviewContent()
-
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun HelpDarkPreview() = HelpPreviewContent(darkTheme = true)
-// endregion

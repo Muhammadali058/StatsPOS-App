@@ -158,9 +158,6 @@ fun SalesPendingBillsBody(
                     showPrintSizes = true
                 } else {
                     showBill()
-//                    viewModel.getBill(id!!) { bill, ledger ->
-//                        showBill(bill, ledger)
-//                    }
                 }
             }
         }
@@ -403,9 +400,8 @@ private fun ListCard(
     )
 }
 
-
 @Composable
-private fun PrintSizesList(
+fun PrintSizesList(
     onClick: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {

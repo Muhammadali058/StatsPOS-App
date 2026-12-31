@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +60,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.graphees.statspos.R
+import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import com.graphees.statspos.domain.models.sales.Sales
+import com.graphees.statspos.domain.models.sales.SalesBill
 import com.graphees.statspos.domain.models.sales.SalesBillItems
 import com.graphees.statspos.domain.models.sales.SalesBills
 import com.graphees.statspos.presentation.ui.components.others.AppAddButton
@@ -80,7 +82,12 @@ import com.graphees.statspos.presentation.ui.components.others.SearchBoxNew
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
 import com.graphees.statspos.presentation.ui.screens.items.SearchItemsScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.premium.UpgradeToPremiumBottomSheet
+import com.graphees.statspos.presentation.ui.screens.sales.invoices.salesBillA4
+import com.graphees.statspos.presentation.ui.screens.sales.invoices.salesBillThermal
+import com.graphees.statspos.presentation.ui.screens.sales.main_screen.PrintSizesList
 import com.graphees.statspos.presentation.ui.utils.ConstantPaddings
+import com.graphees.statspos.presentation.ui.utils.openPdf
+import com.graphees.statspos.presentation.ui.utils.shareFileToWhatsApp
 import com.graphees.statspos.presentation.viewmodels.SharedViewModel
 import com.graphees.statspos.presentation.viewmodels.sales.sales_bill.AddUpdateSalesViewModel
 import com.graphees.statspos.presentation.viewmodels.sales.sales_bill.SalesItemsViewModel
@@ -244,6 +251,10 @@ private fun Home(
     var showUpgradeToPremiumSheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showBottomSheet by remember { mutableStateOf(false) }
+    var bill by remember { mutableStateOf<List<SalesBill>?>(null) }
+    var ledger by remember { mutableStateOf<List<AccountReport>?>(null) }
+    var printSize by remember { mutableIntStateOf(HP.printSettings.defaultPrintSize!!) }
+    var showPrintSizes by remember { mutableStateOf(false) }
 
     LaunchedEffect(event) {
         checkEvent(
@@ -329,15 +340,55 @@ private fun Home(
         )
     }
 
-    fun printBill(id: Long) {
-        if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true && salesState.print) {
+    fun printBill(bill: List<SalesBill>, ledger: List<AccountReport>?) {
+        if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
             SocketManager.printSalesBill(
-                invoiceId = id,
+                invoiceId = bill[0].id!!,
                 isPendingBill = false,
                 billType = 1
             )
+        } else {
+            if (printSize == 1) {
+                val file = salesBillThermal(
+                    context = context,
+                    bill = bill,
+                    ledger = ledger,
+                )
+
+                openPdf(context, file)
+            } else if (printSize == 2) {
+                val file = salesBillA4(
+                    context = context,
+                    bill = bill,
+                    ledger = ledger,
+                )
+
+                openPdf(context, file)
+            }
         }
+
+        sharedViewModel.notifyBillPosted()
+        sharedViewModel.refreshHomeScreen()
+        onBack()
     }
+
+    if (showPrintSizes) {
+        PrintSizesList(
+            onDismiss = {
+                showPrintSizes = false
+            },
+            onClick = { size ->
+                showPrintSizes = false
+
+                printSize = size
+
+                bill?.let {
+                    printBill(it, ledger)
+                }
+            }
+        )
+    }
+
 
     Scaffold(
         snackbarHost = {
@@ -427,7 +478,7 @@ private fun Home(
                                 }
 
                                 if (isPostedBill) {
-                                    salesViewModel.postBill {
+                                    salesViewModel.postBill { bill, ledger ->
                                         sharedViewModel.notifyBillPosted()
                                     }
                                 }
@@ -492,11 +543,25 @@ private fun Home(
                             }
                         },
                         onPost = {
-                            salesViewModel.postBill { id ->
-                                printBill(id)
-                                sharedViewModel.notifyBillPosted()
-                                sharedViewModel.refreshHomeScreen()
-                                onBack()
+                            salesViewModel.postBill { newBill, newLedger ->
+                                if (salesState.print) {
+                                    bill = newBill
+                                    ledger = newLedger
+
+                                    if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
+                                        printBill(newBill, newLedger)
+                                    } else {
+                                        if (HP.printSettings.defaultPrintSize == 3) {
+                                            showPrintSizes = true
+                                        } else {
+                                            printBill(newBill, newLedger)
+                                        }
+                                    }
+                                } else {
+                                    sharedViewModel.notifyBillPosted()
+                                    sharedViewModel.refreshHomeScreen()
+                                    onBack()
+                                }
                             }
                         },
                     )
@@ -688,30 +753,30 @@ private fun SalesBottomPanel(
                     totalItemDisc = totalItemDisc,
                 )
 
-                if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Print bill",
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
+//                if (HP.appSettings.onlinePrints == true && HP.userRights.onlinePrints == true) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "Print bill",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(Modifier.width(4.dp))
+                Switch(
+                    checked = print,
+                    onCheckedChange = onPrintChange,
+                    modifier = Modifier
+                        .scale(.75f)
+                        .size(width = 44.dp, height = 32.dp),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
+                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surface,
+                        uncheckedBorderColor = MaterialTheme.colorScheme.onSurface,
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Switch(
-                        checked = print,
-                        onCheckedChange = onPrintChange,
-                        modifier = Modifier
-                            .scale(.75f)
-                            .size(width = 44.dp, height = 32.dp),
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                            uncheckedThumbColor = MaterialTheme.colorScheme.onSurface,
-                            checkedTrackColor = MaterialTheme.colorScheme.primary,
-                            uncheckedTrackColor = MaterialTheme.colorScheme.surface,
-                            uncheckedBorderColor = MaterialTheme.colorScheme.onSurface,
-                        )
-                    )
-                }
+                )
+//                }
             }
 
             Spacer(Modifier.height(8.dp))

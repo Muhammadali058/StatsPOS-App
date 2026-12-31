@@ -29,6 +29,8 @@ import java.util.Locale
 import kotlin.math.abs
 
 object HP {
+    var mainClientId: Int = 0
+
     const val ITEMS_PER_PAGE = 50
     var darkTheme = false
 

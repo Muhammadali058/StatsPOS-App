@@ -12,6 +12,7 @@ data class AppSubscription(
 
     // Extras
     var expiryDays: Int? = null,
+    var clientName: String? = null,
 ) {
     /** Days the app can still be used, it keeps working for 7 days after expiry */
     fun daysUntilLocked() = (expiryDays ?: 0) + 7

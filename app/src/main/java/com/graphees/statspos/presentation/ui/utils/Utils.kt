@@ -423,7 +423,7 @@ fun openWhatsapp(
 ) {
     val message1 = Uri.encode(
         """
-        Welcome: SP${HP.clientId} ${HP.client.clientName},
+        Welcome: SP${HP.mainClientId} ${HP.appSubscription.clientName},
         Your msg here...
         $message
         """.trimIndent()
@@ -443,7 +443,7 @@ fun openWhatsapp(
 /** Opens a chat with support, with the client's details already written */
 fun openSupportWhatsapp(context: Context) {
     val message = "السلام علیکم!\n مجھے StatsPOS کے بارے میں مدد چاہیے۔\n" +
-            "SP${HP.clientId} ${HP.client.clientName.orEmpty()}"
+            "SP${HP.mainClientId} ${HP.appSubscription.clientName.orEmpty()}"
 
     openWhatsapp(
         context = context,
@@ -491,7 +491,7 @@ fun sendEmail(
     subject: String = "StatsPOS Support",
     message:String = "",
 ) {
-    val body = "Hello, SP${HP.clientId} ${HP.client.clientName} here.\n\n"
+    val body = "Hello, SP${HP.mainClientId} ${HP.appSubscription.clientName} here.\n\n"
 
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
@@ -529,159 +529,6 @@ fun openGoogleMaps(
         )
         context.startActivity(browserIntent)
     }
-}
-
-//fun cropPdf1(pdfFile: File): File {
-//
-//    val outputFile = File(
-//        pdfFile.parentFile,
-//        "${pdfFile.nameWithoutExtension}_cropped.pdf"
-//    )
-//
-//    val parcelFileDescriptor = ParcelFileDescriptor.open(
-//        pdfFile,
-//        ParcelFileDescriptor.MODE_READ_ONLY
-//    )
-//
-//    val renderer = PdfRenderer(parcelFileDescriptor)
-//    val outputPdf = PdfDocument()
-//
-//    try {
-//
-//        for (pageIndex in 0 until renderer.pageCount) {
-//
-//            val page = renderer.openPage(pageIndex)
-//
-//            // Render at 2x resolution
-//            val scale = 2f
-//
-//            val bitmapWidth = (page.width * scale).toInt()
-//            val bitmapHeight = (page.height * scale).toInt()
-//
-//            val bitmap = createBitmap(bitmapWidth, bitmapHeight)
-//
-//            bitmap.eraseColor(Color.WHITE)
-//
-//            page.render(
-//                bitmap,
-//                null,
-//                null,
-//                PdfRenderer.Page.RENDER_MODE_FOR_PRINT
-//            )
-//
-//            page.close()
-//
-//            // Find only the bottom of the content
-//            val bottom = findContentBottom(bitmap)
-//
-//            // Extra whitespace after the content.
-//            // Increase this if you want more space at the bottom.
-//            val bottomMargin = (20 * scale).toInt()
-//
-//            val croppedBottom = (
-//                    bottom + bottomMargin
-//                    ).coerceAtMost(bitmap.height)
-//
-//            // Keep ORIGINAL WIDTH
-//            val croppedWidth = page.width
-//
-//            // Convert pixel height back to PDF points
-//            val croppedHeight = (
-//                    croppedBottom / scale
-//                    ).toInt()
-//
-//            val pageInfo = PdfDocument.PageInfo.Builder(
-//                croppedWidth,
-//                croppedHeight,
-//                pageIndex
-//            ).create()
-//
-//            val outputPage = outputPdf.startPage(pageInfo)
-//
-//            val canvas = outputPage.canvas
-//
-//            val sourceRect = Rect(
-//                0,
-//                0,
-//                bitmap.width,
-//                croppedBottom
-//            )
-//
-//            val destinationRect = Rect(
-//                0,
-//                0,
-//                croppedWidth,
-//                croppedHeight
-//            )
-//
-//            canvas.drawBitmap(
-//                bitmap,
-//                sourceRect,
-//                destinationRect,
-//                null
-//            )
-//
-//            outputPdf.finishPage(outputPage)
-//
-//            bitmap.recycle()
-//        }
-//
-//        outputPdf.writeTo(outputFile.outputStream())
-//
-//    } finally {
-//        outputPdf.close()
-//        renderer.close()
-//        parcelFileDescriptor.close()
-//    }
-//
-//    return outputFile
-//}
-
-private fun findContentBottom(bitmap: Bitmap): Int {
-
-    val width = bitmap.width
-    val height = bitmap.height
-
-    // Pixel must be darker than this to be considered content
-    val threshold = 245
-
-    // Number of non-white pixels required in a row
-    // to consider that row as actual content.
-    val minimumContentPixels = (width * 0.005f).toInt().coerceAtLeast(2)
-
-    var lastContentRow = 0
-
-    for (y in 0 until height) {
-
-        var contentPixels = 0
-
-        for (x in 0 until width) {
-
-            val pixel = bitmap[x, y]
-
-            val r = Color.red(pixel)
-            val g = Color.green(pixel)
-            val b = Color.blue(pixel)
-
-            if (
-                r < threshold ||
-                g < threshold ||
-                b < threshold
-            ) {
-                contentPixels++
-            }
-
-            if (contentPixels >= minimumContentPixels) {
-                break
-            }
-        }
-
-        if (contentPixels >= minimumContentPixels) {
-            lastContentRow = y
-        }
-    }
-
-    return lastContentRow + 1
 }
 
 private class ContentPositionExtractor : PDFTextStripper() {

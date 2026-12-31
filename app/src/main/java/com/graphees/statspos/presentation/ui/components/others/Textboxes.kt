@@ -579,12 +579,18 @@ fun AutoCompleteItemsTextbox(
     var expanded by remember { mutableStateOf(false) }
 
     val filteredItems = remember(value) {
-        items.filter {
-            if (HP.appSettings.innerItemSearch == true)
-                it.contains(value, ignoreCase = true)
-            else
-                it.startsWith(value, ignoreCase = true)
+        // All items that have the searched text anywhere in the name
+        val matchingItems = items.filter { itemName ->
+            itemName.contains(value, ignoreCase = true)
         }
+
+        // Split them: names that start with the text, and names that have it in the middle or end
+        val (startingItems, otherItems) = matchingItems.partition { itemName ->
+            itemName.startsWith(value, ignoreCase = true)
+        }
+
+        // Show the names that start with the text first
+        startingItems + otherItems
     }
 
     var textFieldSize by remember { mutableStateOf(IntSize.Zero) }

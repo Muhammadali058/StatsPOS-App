@@ -189,31 +189,3 @@ private fun SubscriptionExpiredContent(
         }
     }
 }
-
-// region Previews
-@Composable
-private fun ExpiredScreenPreviewContent(darkTheme: Boolean = false) {
-    StatsPOSTheme(darkTheme = darkTheme) {
-        SubscriptionExpiredContent(
-            subscription = AppSubscription(
-                isActive = true,
-                paymentDate = "2026-11-16T00:00:00.000Z",
-                expiryDate = "2026-12-16T00:00:00.000Z",
-                expiryDays = -12,
-            ),
-            isLoading = false,
-            snackbarHostState = remember { SnackbarHostState() },
-            onCheckAgain = {},
-            onBack = {},
-        )
-    }
-}
-
-@Preview(name = "Light")
-@Composable
-private fun ExpiredScreenPreview() = ExpiredScreenPreviewContent()
-
-@Preview(name = "Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ExpiredScreenDarkPreview() = ExpiredScreenPreviewContent(darkTheme = true)
-// endregion

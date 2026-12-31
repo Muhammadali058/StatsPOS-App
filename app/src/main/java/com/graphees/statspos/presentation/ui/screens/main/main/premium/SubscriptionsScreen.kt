@@ -250,37 +250,3 @@ private fun StatusPill(status: SubscriptionStatus) {
         )
     }
 }
-
-// region Previews
-@Composable
-private fun PreviewContent(daysLeft: Int, darkTheme: Boolean = false) {
-    StatsPOSTheme(darkTheme = darkTheme) {
-        SubscriptionsContent(
-            subscription = AppSubscription(
-                isActive = true,
-                paymentDate = "2026-11-01T00:00:00.000Z",
-                expiryDate = "2027-12-04T00:00:00.000Z",
-                expiryDays = daysLeft,
-            ),
-            onBack = {},
-            onCancelClick = {},
-        )
-    }
-}
-
-@Preview(name = "Active")
-@Composable
-private fun ActivePreview() = PreviewContent(daysLeft = 341)
-
-@Preview(name = "Active dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun ActiveDarkPreview() = PreviewContent(daysLeft = 341, darkTheme = true)
-
-@Preview(name = "Expiring soon")
-@Composable
-private fun ExpiringSoonPreview() = PreviewContent(daysLeft = 5)
-
-@Preview(name = "Expired")
-@Composable
-private fun ExpiredPreview() = PreviewContent(daysLeft = -3)
-// endregion

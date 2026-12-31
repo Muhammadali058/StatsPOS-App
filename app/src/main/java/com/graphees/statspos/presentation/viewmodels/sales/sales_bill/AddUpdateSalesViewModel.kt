@@ -17,6 +17,7 @@ import com.graphees.statspos.utils.get
 import com.graphees.statspos.utils.getListOf
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.graphees.statspos.domain.models.reports.accounts.AccountReport
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -229,7 +230,7 @@ class AddUpdateSalesViewModel @Inject constructor(
     // endregion
 
     // region Network calls
-    fun postBill(onSuccess: (id:Long) -> Unit) {
+    fun postBill(onSuccess: (bill: List<SalesBill>, ledger: List<AccountReport>?) -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)
                 return@launch
@@ -262,9 +263,14 @@ class AddUpdateSalesViewModel @Inject constructor(
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {
                     val bill = Gson().getListOf<SalesBill>(result.data.get("bill").asJsonArray)
+                    var ledger: List<AccountReport>? = null
+
+                    if(HP.settings.showLedgerInBill == true){
+                        ledger = Gson().getListOf<AccountReport>(result.data.get("ledger").asJsonArray)
+                    }
 
 //                    clearTextboxes()
-                    onSuccess(bill[0].id!!)
+                    onSuccess(bill, ledger)
                 }
             }
         }

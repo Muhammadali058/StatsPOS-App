@@ -130,29 +130,6 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun getClient(onSuccess: (Clients) -> Unit) {
-        viewModelScope.launch {
-            if (state.value.isLoading)
-                return@launch
-
-            beforeRequest()
-
-            val clientId = dataStore.getClientId().first()
-
-            when (val result = clientsRepo.getClient(clientId)) {
-                is Resource.Error -> resultError(result.error)
-                is Resource.Information -> resultInformation(result.message)
-                is Resource.Success -> {
-                    resultSuccess()
-
-                    val client = Gson().get<Clients>(result.data.asJsonObject)
-                    HP.client = client
-                    onSuccess(client)
-                }
-            }
-        }
-    }
-
     fun loadMainData(onSuccess: (Boolean) -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)

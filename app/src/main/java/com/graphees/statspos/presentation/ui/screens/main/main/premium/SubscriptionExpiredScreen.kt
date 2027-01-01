@@ -1,6 +1,5 @@
 package com.graphees.statspos.presentation.ui.screens.main.main.premium
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -42,7 +40,6 @@ import com.graphees.statspos.presentation.ui.components.others.ErrorDialog
 import com.graphees.statspos.presentation.ui.components.others.SubscriptionHeader
 import com.graphees.statspos.presentation.ui.components.others.SupportCard
 import com.graphees.statspos.presentation.ui.components.others.TopAppBar
-import com.graphees.statspos.presentation.ui.theme.StatsPOSTheme
 import com.graphees.statspos.presentation.viewmodels.main.PaymentViewModel
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.UiEvent

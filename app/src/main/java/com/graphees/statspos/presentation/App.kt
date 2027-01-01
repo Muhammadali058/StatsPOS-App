@@ -26,8 +26,6 @@ import com.graphees.statspos.presentation.ui.screens.main.login.ClientSignupScre
 import com.graphees.statspos.presentation.ui.screens.main.login.CloseAppScreen
 import com.graphees.statspos.presentation.ui.screens.main.login.LoginScreen
 import com.graphees.statspos.presentation.ui.screens.main.login.OtpScreen
-import com.graphees.statspos.presentation.ui.screens.main.login.RecoverAccountScreen
-import com.graphees.statspos.presentation.ui.screens.main.login.UpdateClientScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.BranchesList
 import com.graphees.statspos.presentation.ui.screens.main.main.MainScreen
 import com.graphees.statspos.presentation.ui.screens.main.main.SplashScreen
@@ -39,6 +37,7 @@ import com.graphees.statspos.presentation.viewmodels.main.login.ClientsViewModel
 import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.SocketManager
+import com.graphees.statspos.utils.showToast
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -131,6 +130,24 @@ fun App() {
         }
     }
 
+    // The login has expired: open the login screen
+    LaunchedEffect(Unit) {
+        DB.loginExpired.collect { isExpired ->
+            if (isExpired) {
+                DB.loginExpired.value = false
+
+                if (backStack.lastOrNull() !is Screens.Login) {
+                    activity.showToast("Your login has expired. Please log in again.")
+
+                    viewModel.getLoginInfo { remember, username, password ->
+                        navigate(Screens.Login(remember, username, password))
+                        backStack.removeAll { it !is Screens.Login }
+                    }
+                }
+            }
+        }
+    }
+
     fun showLoginScreen(client: Clients) {
         HP.clientId = client.id!!
         DB.isOnlineMode = client.isOnline!!
@@ -158,6 +175,7 @@ fun App() {
     fun resetClient() {
         viewModel.setClientId(0)
         HP.clientId = 0
+        DB.token = ""
 
         // Delete the username and password saved by "Remember"
         viewModel.saveLoginInfo(false, "", "")
@@ -282,23 +300,6 @@ fun App() {
                     }
                 )
             }
-            entry<Screens.RecoverAccount> {
-                RecoverAccountScreen(
-                    authViewModel = authViewModel,
-                    viewModel = clientsViewModel,
-                    onBack = {
-                        backStack.removeLastOrNull()
-                    },
-                    navToOtp = { client ->
-                        navigate(Screens.Otp(client))
-                        backStack.remove(Screens.RecoverAccount)
-                    },
-                    onOtpVerified = { client ->
-                        navigate(Screens.UpdateClient(client))
-                        backStack.remove(Screens.RecoverAccount)
-                    },
-                )
-            }
             entry<Screens.Otp> { key->
                 OtpScreen (
                     authViewModel = authViewModel,
@@ -323,20 +324,13 @@ fun App() {
                     },
                 )
             }
-            entry<Screens.UpdateClient> { key->
-                UpdateClientScreen (
-                    client = key.client,
-                    onUpdate = { client->
-                        showLoginScreen(client)
-                    }
-                )
-            }
             entry<Screens.Main> {
                 MainScreen(
                     onReset = {
                         resetClient()
                     },
                     onLogout = {
+                        DB.token = ""
                         scope.launch {
                             viewModel.getLoginInfo { remember, username, password ->
                                 navigate(Screens.Login(remember, username, password))

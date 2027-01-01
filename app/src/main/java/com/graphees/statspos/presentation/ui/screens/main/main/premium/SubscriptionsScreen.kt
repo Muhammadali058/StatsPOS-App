@@ -102,7 +102,7 @@ fun SubscriptionsScreen(
             },
             onConfirm = {
                 showConfirmDialog = false
-                viewModel.updateAppSubscription {
+                viewModel.cancelAppSubscription {
                     context.showToast("Subscription cancelled")
                     onBack()
                 }

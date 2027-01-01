@@ -99,19 +99,14 @@ class PaymentViewModel @Inject constructor(
         }
     }
 
-    fun updateAppSubscription(onSuccess: () -> Unit) {
+    fun cancelAppSubscription(onSuccess: () -> Unit) {
         viewModelScope.launch {
             if (state.value.isLoading)
                 return@launch
 
             beforeRequest()
 
-            val appSubscription = AppSubscription(
-                id = HP.appSubscription.id,
-                isActive = false,
-            )
-
-            when (val result = api.updateAppSubscription(appSubscription)) {
+            when (val result = api.cancelAppSubscription(HP.appSubscription.id!!)) {
                 is Resource.Error -> resultError(result.error)
                 is Resource.Information -> resultInformation(result.message)
                 is Resource.Success -> {

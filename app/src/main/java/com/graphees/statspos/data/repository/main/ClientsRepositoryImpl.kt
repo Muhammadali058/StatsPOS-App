@@ -1,16 +1,14 @@
 package com.graphees.statspos.data.repository.main
 
+import com.google.gson.JsonObject
 import com.graphees.statspos.data.remote.main.ClientsApi
+import com.graphees.statspos.domain.models.main.AppSubscription
+import com.graphees.statspos.domain.models.main.Clients
 import com.graphees.statspos.domain.repository.main.ClientsRepository
+import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.Resource
 import com.graphees.statspos.utils.safeApiCall
-import com.google.gson.JsonObject
-import com.graphees.statspos.domain.models.accounts.Accounts
-import com.graphees.statspos.domain.models.main.AppSubscription
-import com.graphees.statspos.domain.models.main.Clients
-import com.graphees.statspos.utils.DB
-import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class ClientsRepositoryImpl @Inject constructor(
@@ -20,15 +18,6 @@ class ClientsRepositoryImpl @Inject constructor(
         safeApiCall { api.clientLogin(body) }
 
     override suspend fun clientSignup(body: JsonObject): Resource<JsonObject>  = safeApiCall { api.clientSignup(body) }
-
-    override suspend fun updateClient(client: Clients): Resource<JsonObject> {
-        val body = DB.getJsonObject(client)
-        return safeApiCall {
-            api.updateClient(
-                body
-            )
-        }
-    }
 
     override suspend fun isClientContactExists(contact: String): Resource<JsonObject> {
         val body = JsonObject().apply {
@@ -49,18 +38,6 @@ class ClientsRepositoryImpl @Inject constructor(
 
         return safeApiCall {
             api.getBranches(
-                body
-            )
-        }
-    }
-
-    override suspend fun getClient(clientId: Int): Resource<JsonObject> {
-        val body = JsonObject().apply {
-            addProperty("id", clientId)
-        }
-
-        return safeApiCall {
-            api.getClient(
                 body
             )
         }
@@ -91,19 +68,12 @@ class ClientsRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun paymentRequest(body: JsonObject): Resource<JsonObject> {
-        body.addProperty("id", HP.appSubscription.id!!)
-        body.addProperty("paymentRequest", true)
-
-        return safeApiCall {
-            api.paymentRequest(body)
+    override suspend fun cancelAppSubscription(id: Int): Resource<JsonObject> {
+        val body = JsonObject().apply {
+            addProperty("id", id)
         }
-    }
-
-    override suspend fun updateAppSubscription(appSubscription: AppSubscription): Resource<JsonObject> {
-        val body = DB.getJsonObject(appSubscription)
         return safeApiCall {
-            api.updateAppSubscription(body)
+            api.cancelAppSubscription(body)
         }
     }
 }

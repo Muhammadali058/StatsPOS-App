@@ -10,6 +10,7 @@ import com.graphees.statspos.domain.models.utilities.users.Users
 import com.graphees.statspos.domain.repository.main.ClientsRepository
 import com.graphees.statspos.domain.repository.main.MainRepository
 import com.graphees.statspos.domain.repository.utilities.UsersRepository
+import com.graphees.statspos.utils.DB
 import com.graphees.statspos.utils.HP
 import com.graphees.statspos.utils.LocalDataStore
 import com.graphees.statspos.utils.Resource
@@ -131,6 +132,9 @@ class LoginViewModel @Inject constructor(
                         HP.clientId = HP.user.clientId!!
                         HP.branchId = HP.user.branchId!!
                         HP.branchGroupId = HP.user.branchGroupId!!
+
+                        // An older server sends no token, then everything works as before
+                        DB.token = result.data.get("token")?.asString ?: ""
 
                         loadMainData {
                             viewModelScope.launch {

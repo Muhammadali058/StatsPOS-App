@@ -15,6 +15,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -35,6 +36,23 @@ object AppModule{
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            val shop = DB.API.toHttpUrlOrNull()
+
+            // The token belongs to the server of the shop.
+            // An offline shop also uses the main server, which does not know this token
+            val isShopServer = request.url.host == shop?.host && request.url.port == shop.port
+
+            if (DB.token.isNotEmpty() && isShopServer)
+                chain.proceed(
+                    request.newBuilder()
+                        .header("Authorization", "Bearer ${DB.token}")
+                        .build()
+                )
+            else
+                chain.proceed(request)
+        }
         .build()
 
     @MainApi

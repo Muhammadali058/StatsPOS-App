@@ -3,6 +3,7 @@ package com.graphees.statspos.utils
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.graphees.statspos.domain.models.main.Branches
+import kotlinx.coroutines.flow.MutableStateFlow
 import retrofit2.Response
 
 object DB {
@@ -17,6 +18,12 @@ object DB {
 
     var HOST = MAIN_HOST
     var API = "${HOST}/api/"
+
+    // Token of the user login, sent with every request to the server of the shop
+    var token = ""
+
+    // true: the server refused the token, so the login screen opens
+    val loginExpired = MutableStateFlow(false)
 
     fun setBaseUrl(host: String) {
         HOST = host
@@ -66,6 +73,13 @@ suspend fun <T> safeApiCall(
                 Resource.Error("Empty response body")
             }
         } else {
+            // The login has expired. Only the first refused request opens the login screen
+            val sentToken = response.raw().request.header("Authorization")
+            if (response.code() == 401 && sentToken == "Bearer ${DB.token}") {
+                DB.token = ""
+                DB.loginExpired.value = true
+            }
+
             val errorBodyString = response.errorBody()?.string()
             val jsonObject = Gson().fromJson(errorBodyString, JsonObject::class.java)
 
